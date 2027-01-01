@@ -46,18 +46,18 @@ export default function LeaveSheet({ group, userId, close }: { group: MyGroup; u
   }
   return (
     <Sheet title={`Leave ${group.name}?`} close={close}>
-      {loading && <div role="status" className={`${PANEL} mt-4 text-[15px] text-white/70`}>Checking what you owe…</div>}
+      {loading && <div role="status" className={`${PANEL} mt-4 text-[15px] text-[#C9C4B8]`}>Checking what you owe…</div>}
       {loadFailed && <div className={`${WARN} mt-4 text-[15px] leading-snug`}>We couldn&apos;t check if you owe anything. If you do, leaving doesn&apos;t clear it.</div>}
       {accounts.map((a) => (
         <div key={a.hostName} className={`${WARN} mt-4`}>
-          <p className="text-base font-extrabold text-[#E8C98F]">{a.owes ? `You still owe ${a.hostName}` : `${a.hostName} still owes you`} {formatMoneyPence(Math.abs(a.total))}</p>
+          <p className="text-[17px] font-bold text-[#E8C98F]">{a.owes ? `You still owe ${a.hostName}` : `${a.hostName} still owes you`} {formatMoneyPence(Math.abs(a.total))}</p>
           <p className="text-[15px] leading-snug text-white/75">{a.owes ? `Leaving doesn't clear it. ${a.hostName} will still see it.` : `${a.hostName} will still see it, but you won't.`}</p>
           {a.owes && <Link href="/account#balance" onClick={close} className={`${SMALL} mt-3 w-full`}>Pay it first</Link>}
         </div>
       ))}
-      <div className={`${PANEL} mt-3 divide-y divide-white/[0.08] !py-1`}>
+      <div className={`${PANEL} mt-3 divide-y divide-white/[0.08] !py-0`}>
         {[["Your nights stay", "So everybody else's totals are still right"], ["You won't see the group any more", "The host can let you back in"]].map(([what, why]) => (
-          <p key={what} className="py-3 leading-tight"><span className="block text-base font-extrabold">{what}</span><span className="text-[15px] text-white/65">{why}</span></p>
+          <p key={what} className="py-3 leading-tight"><span className="block text-[17px] font-bold">{what}</span><span className="text-[15px] text-[#C9C4B8]">{why}</span></p>
         ))}
       </div>
       {wrong && <p role="alert" className="mt-3 text-[15px] font-bold leading-snug text-red-300">{wrong}</p>}

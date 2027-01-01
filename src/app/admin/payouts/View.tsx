@@ -5,7 +5,7 @@
 // records the payout (game_settlements) and pushes the winner.
 
 import { drawForGroup } from "@/lib/groups/settings-db";
-import { Banknote } from "@/components/icons";
+import { Brass } from "@/components/icons";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { ledgersByBanker, loadAllSettlements, openPence } from "@/lib/ledger";
 import { bankerOf, nightPence } from "@/lib/night-money";
@@ -110,41 +110,28 @@ export default async function View({ groupId, searchParams }: {
   });
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
-      {/* Faint console grid behind the header, fading out downwards. Green,
-          not cyan: this is the one admin tool that deals in real money. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(57,255,20,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(57,255,20,0.04)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
-      />
-      <div className="relative max-w-3xl mx-auto">
+    <main className="flex-1 bg-[#070909] text-white md:min-h-0 md:overflow-auto">
+      <div className="mx-auto w-full max-w-[520px] px-5 pb-12 pt-3">
         <BackLink
           fallbackHref={singleGame ? `/games/history/${encodeURIComponent(singleGame.id)}` : "/admin"}
-          fallbackLabel={singleGame ? "Game" : "Admin"}
-          className="mb-6"
+          fallbackLabel={singleGame ? "Game" : "Host tools"}
+          className="mb-3"
         />
-
-        <header className="mb-6 animate-fade-up">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#7DFF62]/10 rounded-xl border border-[#7DFF62]/25 shrink-0">
-              <Banknote className="text-[#7DFF62]" size={22} aria-hidden="true" />
-            </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">
-              Pay winners
-            </h1>
-          </div>
-          <p className="text-white/60 text-sm md:text-base mt-3">
-            {singleGame
-              ? `${singleGame.date} · ${singleGame.location}`
-              : gameParam
-                ? "That night wasn't found."
-                : `Everyone ${allMine ? "you still owe" : "still to be paid"}, from every night that isn't settled.`}
-          </p>
-        </header>
+        <div className="flex items-center gap-3">
+          <Brass name="trophy" size={30} />
+          <h1 className="text-[26px] font-bold leading-tight">Pay winners</h1>
+        </div>
+        <p className="mb-3 mt-1.5 text-[17px] leading-snug text-[#C9C4B8]">
+          {singleGame
+            ? `${singleGame.date}, ${singleGame.location}`
+            : gameParam
+              ? "That night wasn't found."
+              : `Everyone ${allMine ? "you still owe" : "still to be paid"}, from every night that isn't settled.`}
+        </p>
 
         {boards.map((b, i) => (
           <section key={b.banker} className={i > 0 ? "mt-9" : undefined}>
-            {!allMine && <h2 className="mb-3 text-2xl font-black leading-none tracking-tight">{isMe(b.banker) ? "From you" : `From ${b.banker}`}</h2>}
+            {!allMine && <h2 className="mb-1 text-[22px] font-bold leading-tight">{isMe(b.banker) ? "From you" : `From ${b.banker}`}</h2>}
             <PayoutsBoard
               items={b.items}
               payer={isMe(b.banker) ? null : b.banker}

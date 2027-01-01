@@ -27,13 +27,13 @@ export default function TakeOver({ group, close }: { group: MyGroup; close: () =
   };
   return (
     <Sheet title={`Take over from ${group.host}?`} close={close}>
-      <div className={`${PANEL} mt-4 divide-y divide-white/[0.08] !py-1`}>
+      <div className={`${PANEL} mt-4 divide-y divide-white/[0.08] !py-0`}>
         {[
           [`${group.host} gets two weeks to answer`, "They'll see it whenever they open the group, and get an alert if they have them on"],
           ["If they don't, you're the host", `${group.host} stays on as a co-host`],
           ["The money doesn't move", "Whoever holds it now still does. You can change that once you're the host"],
           [`Everybody in ${group.name} can see you've asked`, "You can take it back at any time"],
-        ].map(([what, why]) => <p key={what} className="py-3 leading-tight"><span className="block text-base font-extrabold">{what}</span><span className="text-[15px] text-white/65">{why}</span></p>)}
+        ].map(([what, why]) => <p key={what} className="py-3 leading-tight"><span className="block text-[17px] font-bold">{what}</span><span className="text-[15px] text-[#C9C4B8]">{why}</span></p>)}
       </div>
       {wrong && <p role="alert" className="mt-3 text-[15px] font-bold leading-snug text-red-300">{wrong}</p>}
       <div className="mt-4 grid gap-2.5">

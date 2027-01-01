@@ -6,7 +6,8 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight } from "@/components/icons";
+import { Brass, Check, ChevronRight } from "@/components/icons";
+import { choice, FIELD, GO, PLAIN } from "@/components/vault/kit";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -45,18 +46,13 @@ function changesFrom(now: Now, d: Draft): SettingsChange {
   return out;
 }
 
-const PICKED = "border-[#7DFF62]/70 bg-[#7DFF62]/15 text-[#7DFF62] shadow-[0_0_16px_rgba(57,255,20,0.2)]";
-const NOT_PICKED = "border-white/15 bg-black/30 text-white/75 hover:border-white/40 hover:text-white";
-const BOX = "w-full min-h-12 rounded-xl border border-white/15 bg-black/35 px-3.5 text-base font-bold text-white transition-colors focus:border-cyan-400/70 focus:outline-none";
+const BOX = FIELD;
 
-function Part({ title, dot, children }: { title: string; dot: string; children: ReactNode }) {
+function Part({ title, icon, children }: { title: string; icon: string; children: ReactNode }) {
   return (
-    <section className="mt-8">
-      <h2 className="mb-2.5 flex items-center gap-2.5 text-lg font-black tracking-tight">
-        <span aria-hidden="true" className={`size-2 rounded-full bg-current shadow-[0_0_12px_currentColor] ${dot}`} />
-        {title}
-      </h2>
-      <div className="divide-y divide-white/[0.08] rounded-2xl border border-white/10 bg-white/5 px-4">{children}</div>
+    <section className="mt-9">
+      <h2 className="flex items-center gap-2.5 text-[22px] font-bold leading-tight"><Brass name={icon} size={27} />{title}</h2>
+      <div className="divide-y divide-white/[0.08]">{children}</div>
     </section>
   );
 }
@@ -65,8 +61,8 @@ function Question({ title, why, children }: { title: string; why?: string; child
   const id = useId();
   return (
     <div className="py-4">
-      <h3 id={id} className="text-base font-black">{title}</h3>
-      {why && <p className="mt-0.5 text-[15px] leading-snug text-white/65">{why}</p>}
+      <h3 id={id} className="text-[17px] font-bold">{title}</h3>
+      {why && <p className="mt-0.5 text-[15px] leading-snug text-[#C9C4B8]">{why}</p>}
       <div className="mt-3">{children(id)}</div>
     </div>
   );
@@ -74,7 +70,7 @@ function Question({ title, why, children }: { title: string; why?: string; child
 
 function Pick({ on, pick, className = "", children, label }: { on: boolean; pick: () => void; className?: string; children: ReactNode; label?: string }) {
   return (
-    <button type="button" aria-pressed={on} aria-label={label} onClick={pick} className={`min-h-11 rounded-xl border font-bold transition-[color,background-color,border-color,box-shadow] ${on ? PICKED : NOT_PICKED} ${className}`}>
+    <button type="button" aria-pressed={on} aria-label={label} onClick={pick} className={`${choice(on)} ${className}`}>
       {children}
     </button>
   );
@@ -85,7 +81,7 @@ function People({ members, picked, pick, labelledBy }: { members: Member[]; pick
   const [first] = useState(picked);
   const inOrder = [...members].sort((a, b) => Number(b.id === first) - Number(a.id === first));
   return (
-    <div role="group" aria-labelledby={labelledBy} className="-mx-4 flex gap-1 overflow-x-auto px-3 pb-1 pt-3 [scrollbar-width:none]">
+    <div role="group" aria-labelledby={labelledBy} className="-mx-5 flex gap-1 overflow-x-auto px-4 pb-1 pt-3 [scrollbar-width:none]">
       {inOrder.map((m) => {
         const on = m.id === picked;
         return (
@@ -93,7 +89,7 @@ function People({ members, picked, pick, labelledBy }: { members: Member[]; pick
             <span className={`mx-auto block size-14 rounded-full border-2 transition-[border-color,box-shadow] ${on ? "border-[#7DFF62] shadow-[0_0_18px_rgba(57,255,20,0.4)]" : "border-white/20"}`}>
               <PlayerAvatar name={m.name} avatarUrl={m.avatarUrl} size={52} className="rounded-full" />
             </span>
-            <span className={`mt-1.5 block truncate text-sm font-bold ${on ? "text-[#7DFF62]" : "text-white/70"}`}>{m.name}</span>
+            <span className={`mt-1.5 flex items-center justify-center gap-1 text-[14.5px] font-bold ${on ? "text-[#7DFF62]" : "text-[#C9C4B8]"}`}>{on && <Check size={14} strokeWidth={3.5} aria-hidden="true" className="shrink-0" />}<span className="truncate">{m.name}</span></span>
           </button>
         );
       })}
@@ -167,16 +163,16 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
         <p><Words>{whenTheyPlay(d.days, d.weeks)}</Words></p>
         <p className="[overflow-wrap:anywhere]"><Words>{d.venue.trim() || "Your place"}</Words></p>
       </GroupCard>
-          <dl className="mt-3 flex flex-wrap gap-2">
+          <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
             {[["Buy-in", cash(d.buyIn)], ["Blinds", `${cash(d.smallBlind)} / ${cash(d.bigBlind)}`], ["Pay", nameOf(d.banker)]].map(([label, value]) => (
-              <div key={label} className="min-w-0 max-w-full grow rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                <dt className="whitespace-nowrap text-sm text-white/65">{label}</dt>
-                <dd className="truncate text-base font-black tabular-nums"><Words>{value}</Words></dd>
+              <div key={label} className="min-w-0 max-w-full grow">
+                <dt className="whitespace-nowrap text-[14.5px] text-[#C9C4B8]">{label}</dt>
+                <dd className="truncate text-[19px] font-bold tabular-nums"><Words>{value}</Words></dd>
               </div>
             ))}
           </dl>
 
-      <Part title="The group" dot="text-cyan-400">
+      <Part title="The group" icon="group">
         <Question title="What's it called?" why="Everyone in it sees this.">
           {(id) => <input aria-labelledby={id} value={d.name} maxLength={GROUP_NAME_MAX} onChange={(e) => set({ name: e.target.value })} className={BOX} />}
         </Question>
@@ -187,7 +183,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
         </Question>
       </Part>
 
-      <Part title="Money" dot="text-[#7DFF62]">
+      <Part title="Money" icon="money">
         <Question title="Who holds the money?" why="Losers pay them and they pay the winners. Nights so far stay with whoever held it then.">
           {(id) => <People labelledBy={id} members={members} picked={d.banker} pick={(banker) => set({ banker })} />}
         </Question>
@@ -202,7 +198,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
                   const on = CURRENCIES[code].symbol === symbol;
                   return (
                     <Pick key={code} on={on} pick={() => !on && set({ currency: code })} className="px-3.5">
-                      <span className="mr-1.5 text-lg font-black">{CURRENCIES[code].symbol}</span>{name}
+                      <span className="mr-1.5 text-[17px] font-bold">{CURRENCIES[code].symbol}</span>{name}
                     </Pick>
                   );
                 })}
@@ -216,7 +212,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
                   ))}
                 </div>
               )}
-              {d.currency !== "GBP" && <p className="mt-3 text-[15px] leading-snug text-amber-300">Monzo buttons only take pounds, so they&apos;ll be hidden. PayPal still works.</p>}
+              {d.currency !== "GBP" && <p className="mt-3 text-[15px] leading-snug text-[#FF9F2E]">Monzo buttons only take pounds, so they&apos;ll be hidden. PayPal still works.</p>}
             </>
           )}
         </Question>
@@ -224,11 +220,11 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
           {() => (
             <div className="grid grid-cols-3 gap-2">
               {([["buyIn", "Buy-in"], ["smallBlind", "Small blind"], ["bigBlind", "Big blind"]] as const).map(([key, label]) => (
-                <label key={key} className="min-w-0 text-sm font-bold text-white/70">
+                <label key={key} className="min-w-0 text-[15px] font-semibold text-[#C9C4B8]">
                   {label}
                   <span className="relative mt-1 block">
-                    <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-base font-black text-[#7DFF62]">{symbol}</span>
-                    <input inputMode="decimal" value={d[key]} maxLength={7} onChange={(e) => set({ [key]: e.target.value })} className={`${BOX} pl-7 pr-1 tabular-nums`} />
+                    <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-[17px] font-bold text-[#E8C98F]">{symbol}</span>
+                    <input inputMode="decimal" value={d[key]} maxLength={7} onChange={(e) => set({ [key]: e.target.value })} className={`${BOX} !pl-7 !pr-1 tabular-nums`} />
                   </span>
                 </label>
               ))}
@@ -237,7 +233,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
         </Question>
       </Part>
 
-      <Part title="Nights" dot="text-yellow-400">
+      <Part title="Nights" icon="nights">
         <Question title="Which days can you play?" why="New nights go up for a vote on these. Ones already up stay up.">
           {(id) => (
             <div role="group" aria-labelledby={id} className="grid grid-cols-7 gap-1">
@@ -245,7 +241,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
                 const on = d.days.includes(n);
                 // There's always at least one.
                 const next = on ? d.days.filter((x) => x !== n) : [...d.days, n].sort();
-                return <Pick key={n} on={on} label={name} pick={() => next.length > 0 && set({ days: next })} className="px-0 text-sm">{short}</Pick>;
+                return <Pick key={n} on={on} label={name} pick={() => next.length > 0 && set({ days: next })} className="px-0">{short}</Pick>;
               })}
             </div>
           )}
@@ -256,7 +252,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
               {([["first-last", "First and last weekend", "of each month"], ["every", "Every week", "all year"]] as [Weeks, string, string][]).map(([weeks, title, more]) => (
                 <Pick key={weeks} on={d.weeks === weeks} pick={() => set({ weeks })} className="px-3 py-2.5 text-left">
                   <span className="block leading-snug text-white">{title}</span>
-                  <span className="mt-0.5 block text-sm font-medium text-white/65">{more}</span>
+                  <span className="mt-0.5 block text-[14.5px] font-medium text-[#C9C4B8]">{more}</span>
                 </Pick>
               ))}
             </div>
@@ -273,20 +269,20 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
         </Question>
         <Link href="/admin/auto-confirm" className="group flex min-h-16 items-center gap-3 py-3">
           <span className="min-w-0 flex-1">
-            <span className="block text-base font-black">Locking in nights</span>
-            <span className="block text-[15px] text-white/65">{lockIn.quorum} people in, up to {lockIn.windowDays} {lockIn.windowDays === 1 ? "day" : "days"} ahead</span>
+            <span className="block text-[17px] font-bold">Locking in nights</span>
+            <span className="block text-[15px] text-[#C9C4B8]">{lockIn.quorum} people in, up to {lockIn.windowDays} {lockIn.windowDays === 1 ? "day" : "days"} ahead</span>
           </span>
           <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-white/50 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </Part>
 
       {canOpen && (
-        <Part title="Who can look" dot="text-pink-400">
+        <Part title="Who can look" icon="eye">
           <div role="group" aria-label="Who can look" className="grid grid-cols-2 gap-2 py-4">
             {([[false, "Just us", "Only people in the group"], [true, "Anyone with the link", "They can look, not change anything"]] as [boolean, string, string][]).map(([open, title, more]) => (
               <Pick key={title} on={d.open === open} pick={() => set({ open })} className="px-3 py-2.5 text-left">
                 <span className="block leading-snug text-white">{title}</span>
-                <span className="mt-0.5 block text-sm font-medium leading-snug text-white/65">{more}</span>
+                <span className="mt-0.5 block text-[14.5px] font-medium leading-snug text-[#C9C4B8]">{more}</span>
               </Pick>
             ))}
           </div>
@@ -302,15 +298,15 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
             animate={{ y: 0 }}
             exit={{ y: "120%" }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-[45] border-t border-[#7DFF62]/25 bg-[#0b0e14]/90 px-4 py-3 backdrop-blur-xl md:bottom-0"
+            className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-[45] border-t border-[#59636B] bg-[#070909] px-5 py-3 md:bottom-0"
           >
-            <div className="mx-auto max-w-xl">
-              {wrong && <p role="alert" className="mb-2 text-[15px] font-bold leading-snug text-amber-300">{wrong}</p>}
+            <div className="mx-auto max-w-[480px]">
+              {wrong && <p role="alert" className="mb-2 text-[15px] font-bold leading-snug text-[#FF9F2E]">{wrong}</p>}
               <div className="grid grid-cols-[1fr_2fr] gap-2.5">
-                <button type="button" disabled={saving} onClick={() => setD(draftOf(kept))} className="min-h-12 rounded-xl border border-white/15 bg-white/5 text-base font-bold text-white/85 transition-colors hover:border-white/40 disabled:opacity-50">
+                <button type="button" disabled={saving} onClick={() => setD(draftOf(kept))} className={PLAIN}>
                   Undo
                 </button>
-                <button type="button" disabled={saving || !!wrong} onClick={() => void save()} className="min-h-12 rounded-xl bg-[#7DFF62] text-base font-black text-[#04140a] shadow-[0_0_24px_rgba(57,255,20,0.35)] transition-[box-shadow,opacity] hover:shadow-[0_0_30px_rgba(57,255,20,0.55)] disabled:opacity-40 disabled:shadow-none">
+                <button type="button" disabled={saving || !!wrong} onClick={() => void save()} className={GO}>
                   {saving ? "Saving…" : "Save changes"}
                 </button>
               </div>

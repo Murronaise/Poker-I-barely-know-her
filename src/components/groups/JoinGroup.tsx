@@ -16,7 +16,7 @@ import { whenTheyPlay, whoPlays } from "@/lib/groups/words";
 import { validatePlayerName, PLAYER_NAME_MAX } from "@/lib/validation";
 import { askApp } from "./ask";
 import styles from "./groups.module.css";
-import GroupCard, { BOX, GO, LEAD, PANEL, PLAIN, QUIET, SMALL, TITLE } from "./GroupCard";
+import GroupCard, { BOX, GO, LEAD, PANEL, PLAIN, QUIET, SMALL, SMALL_GO, TITLE } from "./GroupCard";
 import MakeLogin from "./MakeLogin";
 import Stage, { WidePicture } from "./Stage";
 import { Face } from "./StartGroup";
@@ -121,7 +121,7 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
         </>}
       >
         <div className="-mt-14">
-          <h1 className="relative mb-2.5 text-center text-base font-bold text-white [text-shadow:0_2px_10px_#000]">{door.host} has saved you a seat</h1>
+          <h1 className="relative mb-2.5 text-center text-[17px] font-bold text-white [text-shadow:0_2px_10px_#000]">{door.host} has saved you a seat</h1>
           <GroupCard look={door} name={door.name} heading="h2"><p>{whenTheyPlay(door.days, door.weeks)}</p></GroupCard>
           <div className="mt-4 flex justify-center pl-2.5" aria-hidden="true">
             {names.slice(0, 7).map((n) => <Face key={n} name={n} className="-ml-2.5 !bg-[var(--f3)]" />)}
@@ -140,8 +140,8 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
           done={() => (setLoggedIn(true), join(pick))}
           above={<>
             <div className={`${styles.place} mx-auto mt-5 w-[210px] !text-center`}>
-              <span className="block truncate text-2xl font-black tracking-tight">{pick.name}</span>
-              <span className="block truncate text-sm font-semibold text-[#4c5a50]">{door.name}</span>
+              <span className="block text-[22px] font-bold leading-tight [overflow-wrap:anywhere]">{pick.name}</span>
+              <span className="block text-[14.5px] leading-tight font-semibold text-[#3d4a41]">{door.name}</span>
             </div>
             <h1 className={`${TITLE} mt-5 text-center`}>Nearly there, {pick.name}</h1>
             <p className={`${LEAD} mt-1 text-center`}>So you can get back in on any phone.</p>
@@ -179,27 +179,27 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
       <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-[21px]">
         {free.map((n) => (
           <button key={n.id} type="button" disabled={busy} onClick={() => void choose({ member: n.id, name: n.name })} className={styles.place}>
-            <span className="block truncate text-[19px] font-black tracking-tight">{n.name}</span>
-            <span className="text-sm font-semibold text-[#4c5a50]">{n.played ? "Played before" : "New to the table"}</span>
+            <span className="block text-[19px] font-bold leading-tight [overflow-wrap:anywhere]">{n.name}</span>
+            <span className="text-[14.5px] font-semibold text-[#3d4a41]">{n.played ? "Played before" : "New to the table"}</span>
           </button>
         ))}
         {free.length > 0 && typing === null && (
           <button type="button" onClick={() => { setWrong(""); setTyping(""); }} className={`${styles.place} ${styles.newcomer}`}>
-            <span className="block text-[19px] font-black tracking-tight">+ I&apos;m new</span>
-            <span className="text-sm font-semibold text-white/70">Type your name</span>
+            <span className="block text-[19px] font-bold ">+ I&apos;m new</span>
+            <span className="text-[14.5px] font-semibold text-[#C9C4B8]">Type your name</span>
           </button>
         )}
       </div>
       {(typing !== null || free.length === 0) && (
         <form className="rise-in mt-5 flex gap-2.5" onSubmit={(e) => { e.preventDefault(); asNew(); }}>
           <input autoFocus={typing !== null} value={typed} maxLength={PLAYER_NAME_MAX} onChange={(e) => { setTyping(e.target.value); setWrong(""); }} aria-label="Your name" placeholder="Your first name" autoComplete="given-name" className={`${BOX} min-w-0 flex-1`} />
-          <button type="submit" disabled={busy} className={`${SMALL} min-h-[50px] !border-0 !bg-[#7DFF62] px-5 !text-[#04140a]`}>{busy ? "Joining…" : "Join"}</button>
+          <button type="submit" disabled={busy} className={`${SMALL_GO} min-h-12 px-5`}>{busy ? "Joining…" : "Join"}</button>
         </form>
       )}
       {wrong && <p role="alert" className="mt-3 text-[15px] font-bold leading-snug text-red-300">{wrong}</p>}
       <div className={`${PANEL} mb-8 mt-7`}>
-        <h2 className="text-base font-extrabold">Not your usual name?</h2>
-        <p className="text-sm leading-snug text-white/70">You can be Tom here and Big Tom in another group.</p>
+        <h2 className="text-[17px] font-bold">Not your usual name?</h2>
+        <p className="text-[15px] leading-snug text-[#C9C4B8]">You can be Tom here and Big Tom in another group.</p>
       </div>
     </Stage>
   );
@@ -208,10 +208,12 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
 const Doors = ({ door }: { door: AtTheDoor }) => <WidePicture src={doorPicture(door.colour)} width={740} height={685} fade />;
 
 /** An empty chair, and the card in front of it. */
-function Seat({ door, name }: { door: AtTheDoor; name: string }) {
+function Seat({ door, name: whole }: { door: AtTheDoor; name: string }) {
+  // The card in the picture is small: a long name is cut to its first word.
+  const name = whole.length > 12 ? whole.split(" ")[0] : whole;
   return (
     <WidePicture src={seatPicture(door.colour)} width={780} height={534} fade>
-      <span aria-hidden="true" className="absolute left-[43%] top-[58.2%] grid h-[10.6%] w-[13.4%] place-items-center overflow-hidden whitespace-nowrap font-black leading-none tracking-tight text-[#1b2a20]" style={{ fontSize: `clamp(6px, ${Math.min(15, 78 / Math.max(name.length, 4))}px, 15px)` }}>
+      <span aria-hidden="true" className="absolute left-[43%] top-[58.2%] grid h-[10.6%] w-[13.4%] place-items-center overflow-hidden whitespace-nowrap font-bold leading-none  text-[#1b2a20]" style={{ fontSize: `clamp(6px, ${Math.min(15, 78 / Math.max(name.length, 4))}px, 15px)` }}>
         {name}
       </span>
     </WidePicture>
@@ -253,11 +255,11 @@ function Waiting({ code, door, name, change }: { code: string; door: AtTheDoor; 
           <button type="button" onClick={() => void turnOn()} className={PLAIN}><BellRing size={18} aria-hidden="true" />Tell me when I&apos;m in</button>
         )}
         <div className={`${PANEL} flex items-center gap-3`}>
-          <p className="min-w-0 flex-1 leading-tight"><span className="block text-base font-extrabold">In a hurry?</span><span className="text-sm text-white/65">{door.host} gets an alert as well</span></p>
+          <p className="min-w-0 flex-1 leading-tight"><span className="block text-[17px] font-bold">In a hurry?</span><span className="text-[15px] text-[#C9C4B8]">{door.host} gets an alert as well</span></p>
           <button type="button" disabled={nudged} onClick={() => void nudge()} className={SMALL}>{nudged ? "Nudged" : "Send a nudge"}</button>
         </div>
         <div className={`${PANEL} flex items-center gap-3`}>
-          <p className="min-w-0 flex-1 text-base font-extrabold leading-tight">Picked the wrong name?</p>
+          <p className="min-w-0 flex-1 text-[17px] font-bold leading-tight">Picked the wrong name?</p>
           <button type="button" onClick={change} className={SMALL}>Change it</button>
         </div>
       </div>

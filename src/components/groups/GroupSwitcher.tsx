@@ -27,7 +27,7 @@ export default function GroupSwitcher({ userId, children }: { userId: string | n
       <button
         type="button" onClick={() => setOpen("list")} aria-haspopup="dialog" aria-label={`${name}. Your groups${waiting ? ", something's waiting in another" : ""}`}
         style={inColour(here?.colour ?? "grey")}
-        className={`${styles.pill} relative flex h-[46px] min-w-0 items-center gap-2 rounded-[15px] py-1 pl-2 pr-3 text-[17px] font-extrabold text-white transition-shadow hover:shadow-[0_0_18px_rgba(255,255,255,0.18)]`}
+        className={`${styles.pill} relative flex h-[46px] min-w-0 items-center gap-2 rounded-[15px] py-1 pl-2 pr-3 text-[17px] font-bold text-white transition-shadow hover:shadow-[0_0_18px_rgba(255,255,255,0.18)]`}
       >
         <EmblemPicture emblem={here?.emblem ?? "spade"} size={32} />
         <span className="min-w-0 truncate md:max-lg:max-w-28 lg:max-w-56">{name}</span>

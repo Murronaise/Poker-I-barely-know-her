@@ -33,14 +33,14 @@ export default function Sheet({ title, close, children }: { title: string; close
     };
   }, []);
   return createPortal(
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} data-still="group-sheet" onClick={close} className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 backdrop-blur-[5px] md:items-center md:p-6">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} data-still="group-sheet" onClick={close} className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 md:items-center md:p-6">
       <motion.div
         ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} onClick={(e) => e.stopPropagation()}
         initial={{ y: 60 }} animate={{ y: 0 }} transition={{ type: "spring", damping: 30, stiffness: 340 }}
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[28px] border-t border-white/20 bg-[#15171A] px-[18px] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-3 text-[#FBF2E0] shadow-[0_-20px_60px_#000] outline-none md:rounded-[28px] md:border"
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[20px] border-t border-[#59636B] bg-[linear-gradient(#15171A,#070909_120px)] px-[18px] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-3 text-[#FBF2E0] shadow-[0_-20px_60px_#000] outline-none md:rounded-[20px] md:border"
       >
         <button type="button" onClick={close} aria-label="Close" className="mx-auto -mb-2 -mt-3 flex min-h-11 items-center px-8"><span className="block h-[5px] w-11 rounded-full bg-white/25" /></button>
-        <h2 id={id} className="text-[1.6rem] font-black leading-tight tracking-tight [overflow-wrap:anywhere]">{title}</h2>
+        <h2 id={id} className="text-[22px] font-bold leading-tight  [overflow-wrap:anywhere]">{title}</h2>
         {children}
       </motion.div>
     </motion.div>,

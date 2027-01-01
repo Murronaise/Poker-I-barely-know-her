@@ -1,19 +1,18 @@
 "use client";
 
-// "Form" card on the Me tab. The next-game card is <NextGameVoteCard> and the
+// "Form" on the Me tab. The next-game card is <NextGameVoteCard> and the
 // money card is <AccountBalance>, both rendered by the page alongside this.
 
 import { useMemo } from "react";
 import Link from "@/lib/groups/nav";
-import { motion } from "framer-motion";
-import { ChevronRight, Activity } from "@/components/icons";
+import { ChevronRight } from "@/components/icons";
 import { formatMoney } from "@/lib/money";
 import { isWin, isLoss } from "@/lib/win-rule";
 import { type HistoricalGame } from "@/lib/historical-games";
+import { ROW, RowWords } from "@/components/vault/Row";
 import Sparkline from "@/components/Sparkline";
 import { Skeleton } from "@/components/Skeleton";
 
-const CARD = "bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 md:p-6";
 
 export function FormCard({
   games,
@@ -48,11 +47,8 @@ export function FormCard({
   const recentTotal = recent.reduce((n, s) => n + s.net, 0);
 
   return (
-    <section aria-labelledby="form-heading" className={CARD}>
-      <div className="flex items-center gap-2 mb-1">
-        <Activity size={18} className="text-cyan-400" aria-hidden="true" />
-        <h2 id="form-heading" className="text-lg font-black tracking-tight">Form</h2>
-      </div>
+    <section aria-labelledby="form-heading">
+      <h2 id="form-heading" className="text-[19px] font-bold leading-tight">Form</h2>
 
       {loading ? (
         <div className="mt-3 space-y-3" aria-busy="true">
@@ -60,56 +56,32 @@ export function FormCard({
           <Skeleton className="h-8" />
         </div>
       ) : !last ? (
-        <p className="text-sm text-white/60 mt-2">No nights yet.</p>
+        <p className="mt-2 text-[15px] text-[#C9C4B8]">No nights yet.</p>
       ) : (
         <>
-          <Link
-            href={`/games/history/${encodeURIComponent(last.id)}`}
-            className="group mt-2 flex items-center justify-between gap-3"
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-bold text-white/55">Last result</p>
-              <p className={`text-2xl md:text-3xl font-black tabular-nums ${last.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
-                {formatMoney(last.net, { signed: true })}
-              </p>
-              <p className="text-xs text-white/55 truncate group-hover:text-[#7DFF62] transition-colors">{last.date}</p>
-            </div>
-            <ChevronRight size={18} className="text-white/50 group-hover:text-[#7DFF62] transition-colors shrink-0" aria-hidden="true" />
+          <Link href={`/games/history/${encodeURIComponent(last.id)}`} className={`${ROW} mt-1`}>
+            <RowWords title="Last result" detail={last.date} />
+            <span className={`shrink-0 text-[22px] font-bold ${last.net >= 0 ? "text-[#7DFF62]" : "text-[#FF6F61]"}`}>{formatMoney(last.net, { signed: true })}</span>
+            <ChevronRight size={17} className="shrink-0 text-white/60" aria-hidden="true" />
           </Link>
-
-          <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between gap-3">
+          <div className="flex min-h-[78px] items-center justify-between gap-3 pt-2">
             <div>
-              <p className="text-sm font-bold text-white/55 mb-1.5">
-                Last {recent.length} night{recent.length === 1 ? "" : "s"}
-              </p>
+              <p className="mb-1.5 text-[15px] font-medium text-[#C9C4B8]">Last {recent.length} night{recent.length === 1 ? "" : "s"}</p>
               <div className="flex items-center gap-1.5">
-                {chrono.map((s, i) => (
-                  <motion.span
+                {chrono.map((s) => (
+                  <span
                     key={s.id}
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: i * 0.06 }}
                     title={`${s.date}: ${formatMoney(s.net, { signed: true })}`}
-                    className={`w-6 h-6 rounded-md text-xs font-black flex items-center justify-center border ${
-                      isWin(s.net)
-                        ? "bg-[#7DFF62]/15 border-[#7DFF62]/40 text-[#7DFF62]"
-                        : isLoss(s.net)
-                          ? "bg-red-500/15 border-red-500/40 text-red-400"
-                          : "bg-white/10 border-white/20 text-white/60"
-                    }`}
+                    className={`grid size-7 place-items-center rounded-full text-[14px] font-bold shadow-[inset_0_0_0_1.5px_currentColor] ${isWin(s.net) ? "text-[#7DFF62]" : isLoss(s.net) ? "text-[#FF6F61]" : "text-[#C9C4B8]"}`}
                   >
                     {isWin(s.net) ? "W" : isLoss(s.net) ? "L" : "–"}
-                  </motion.span>
+                  </span>
                 ))}
               </div>
             </div>
             <div className="flex flex-col items-end gap-1">
-              {cumulative.length >= 2 && (
-                <Sparkline data={cumulative} positive={recentTotal >= 0} width={84} height={26} />
-              )}
-              <span className={`text-xs font-black tabular-nums ${recentTotal >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
-                {formatMoney(recentTotal, { signed: true })}
-              </span>
+              {cumulative.length >= 2 && <Sparkline data={cumulative} positive={recentTotal >= 0} width={84} height={26} />}
+              <span className={`text-[17px] font-bold ${recentTotal >= 0 ? "text-[#7DFF62]" : "text-[#FF6F61]"}`}>{formatMoney(recentTotal, { signed: true })}</span>
             </div>
           </div>
         </>

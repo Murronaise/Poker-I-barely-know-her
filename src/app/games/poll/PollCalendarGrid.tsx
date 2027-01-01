@@ -4,35 +4,11 @@
 // freshly-locked night. PollsCalendarClient still owns all the state
 // (pollsAggregated, confirmedDates, freshLocks) and every Supabase call;
 // this file only owns how the grid and its day cells look.
-//
-// FoilEdge and toIsoDate are small page-local pieces duplicated here rather
-// than shared — same convention already used for these across the app
-// (e.g. FoilEdge in src/app/account/page.tsx, toIsoDate in
-// src/components/home/use-next-game.ts and src/lib/bank-holidays.ts).
-
 import { useMemo } from "react";
-import { Lock, Star } from "@/components/icons";
+import { Check, HelpCircle, Lock, Star, X } from "@/components/icons";
 import { todayUk } from "@/lib/format";
 import type { OptionTally, PollOption, PollWithDetails, RsvpResponse } from "@/lib/polls";
 import LockInFlourish from "./LockInFlourish";
-
-// --- Foil edge: the thin lit strip along a card's top, same family as the
-// ticket cards on Home/Games. Static (no animation), so nothing to contain. ---
-const FOIL_TONES = {
-  green: "via-[#7DFF62]/70",
-  cyan: "via-cyan-300/60",
-  amber: "via-amber-300/70",
-  red: "via-red-400/70",
-} as const;
-
-function FoilEdge({ tone = "green" }: { tone?: keyof typeof FOIL_TONES }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent ${FOIL_TONES[tone]} to-transparent`}
-    />
-  );
-}
 
 // Reads back the local Y/M/D of whatever Date it's given — correct here only
 // because every caller already anchors its Date to the intended calendar day
@@ -48,28 +24,12 @@ function toIsoDate(d: Date): string {
 
 // --- Day Cell ---
 
-/**
- * Colour classes for one day cell, keyed only on vote state (never on
- * bank-holiday — that's shown separately via a small star icon so the
- * legend's 4 colours keep one meaning each, matching <VoteLegend />).
- */
-export function dayCellColorClasses(option: PollOption | undefined, myVote: RsvpResponse | null | undefined, isPast: boolean): string {
-  // Perf: up to ~190 of these render at once, so the ordinary branches are flat
-  // colours and borders only — no blur, no shadow. Glow is kept to "you're in"
-  // (one per vote you've cast) and hover, which only touches one cell at a time.
-  if (!option) return "border-transparent text-white/25 font-medium cursor-default";
-  if (isPast) {
-    if (myVote === "yes") return "border-white/20 bg-white/10 text-white/70 cursor-pointer";
-    if (myVote === "maybe") return "border-amber-500/20 bg-amber-500/[0.04] text-amber-500/45 cursor-pointer";
-    if (myVote === "no") return "border-red-500/15 bg-red-500/[0.04] text-red-500/45 cursor-pointer";
-    return "border-white/[0.06] bg-black/25 text-white/25 cursor-pointer";
-  }
-  if (myVote === "yes") return "border-[#7DFF62] bg-[#7DFF62] text-black font-black shadow-[0_0_12px_rgba(57,255,20,0.45)] hover:bg-[#5bff3f] cursor-pointer";
-  if (myVote === "maybe") return "border-amber-400/70 bg-amber-400/15 text-amber-200 font-bold hover:border-amber-300 hover:bg-amber-400/25 cursor-pointer";
-  // Diagonal stroke so "no" doesn't rely on red alone.
-  if (myVote === "no") return "border-red-500/50 bg-red-500/10 bg-[linear-gradient(135deg,transparent_47%,rgba(255,111,97,0.3)_47%,rgba(255,111,97,0.3)_53%,transparent_53%)] text-red-300/80 hover:border-red-500/80 cursor-pointer";
-  return "border-white/15 bg-white/[0.06] text-white/80 font-bold hover:border-[#7DFF62]/50 hover:bg-[#7DFF62]/[0.08] hover:text-white cursor-pointer";
-}
+/** What you said, as a mark and a colour. Used by the key above the calendar too. */
+export const MY_MARKS = {
+  yes: { icon: Check, colour: "text-[#7DFF62]" },
+  maybe: { icon: HelpCircle, colour: "text-[#FF9F2E]" },
+  no: { icon: X, colour: "text-[#FF6F61]" },
+} as const;
 
 /** "Friday, 18 December 2026, you're in" — full date plus vote state, for screen readers. */
 function dayAriaLabel(date: Date, option: PollOption | undefined, myVote: RsvpResponse | null | undefined, isConfirmed: boolean): string {
@@ -103,88 +63,44 @@ function DayCell({
   const today = todayUk();
   const isPast = date < today;
   const isToday = iso === toIsoDate(today);
-  const btnClass = dayCellColorClasses(option, myVote, isPast);
   const lockingIn = justLocked && isConfirmed && !isPast && !!option;
-  const iAmIn = myVote === "yes" && !isPast;
-  // Extra chrome is only for the rare cells (a locked night, today); every
-  // other day stays at the flat look from dayCellColorClasses.
-  const lockedLook = isConfirmed && !!option && !isFocused;
+  const Mark = option && myVote ? MY_MARKS[myVote] : null;
 
+  // Up to 190 of these at once, so they're flat: no blur, and a glow only on a night that's on.
   return (
     <button
       id={`day-${iso}`}
       aria-current={isFocused ? "date" : undefined}
       aria-label={dayAriaLabel(date, option, myVote, isConfirmed)}
       className={
-        "aspect-square min-h-11 max-[359px]:aspect-auto rounded-lg flex flex-col items-center justify-center relative transition-colors border text-sm tabular-nums select-none touch-manipulation scroll-mt-24 " +
-        btnClass +
-        (lockedLook
-          ? isPast
-            ? " ring-1 ring-[#7DFF62]/30"
-            : " ring-2 ring-[#7DFF62]/80 ring-offset-1 ring-offset-[#070909] shadow-[0_0_14px_rgba(57,255,20,0.45)]"
-          : "") +
-        (isToday && !isFocused && !lockedLook ? " ring-1 ring-cyan-300/60" : "") +
-        (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#070909] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "") +
+        "relative flex h-[62px] select-none flex-col items-center justify-end rounded-md pb-1 text-[17px] font-bold leading-tight touch-manipulation scroll-mt-24 transition-colors " +
+        (!option ? "cursor-default font-medium text-white/40" : isPast ? "bg-white/[0.04] text-white/55" : "bg-[linear-gradient(#23272A,#15171A)] text-white shadow-[inset_0_1px_0_#ffffff1c,0_2px_5px_#000] hover:brightness-125") +
+        (isFocused ? " outline-2 outline-[#E8C98F]" : isConfirmed && option ? ` outline-2 ${isPast ? "outline-[#7DFF62]/40" : "outline-[#7DFF62]"}` : "") +
         (lockingIn ? " z-20" : "") // the sparks and "Game on" spill over neighbouring days
       }
       onClick={() => option && onOpen(option)}
       disabled={!option}
       style={{ WebkitTouchCallout: "none" }}
     >
-      <span aria-hidden="true" className={tally && tally.yes > 0 ? "-mt-2" : undefined}>{date.getDate()}</span>
-      {isToday && (
-        <span
-          aria-hidden="true"
-          className={`absolute top-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ${iAmIn ? "bg-black/60" : "bg-cyan-300 shadow-[0_0_4px_rgba(103,232,249,0.9)]"}`}
-        />
-      )}
-      {option?.is_bank_holiday && (
-        <Star
-          size={9}
-          aria-hidden="true"
-          className={`absolute top-1 left-1 ${iAmIn ? "text-black/55 fill-black/55" : isPast ? "text-amber-400/50 fill-amber-400/50" : "text-amber-400 fill-amber-400"}`}
-        />
-      )}
-      {isConfirmed && option && !lockingIn && (
-        <span
-          aria-hidden="true"
-          className={`absolute top-0.5 right-0.5 flex items-center justify-center w-3.5 h-3.5 rounded-full ${
-            iAmIn ? "bg-black/75" : isPast ? "bg-[#7DFF62]/20" : "bg-[#7DFF62]"
-          }`}
-        >
-          <Lock size={8} strokeWidth={3} className={iAmIn ? "text-[#7DFF62]" : isPast ? "text-[#7DFF62]/70" : "text-black"} />
+      {option && (
+        <span aria-hidden="true" className={`absolute inset-x-1 top-1 flex h-3.5 items-center justify-between ${isPast ? "opacity-55" : ""}`}>
+          <span className="w-3">{option.is_bank_holiday && <Star size={12} />}</span>
+          {Mark && <Mark.icon size={14} strokeWidth={3.5} className={Mark.colour} />}
+          <span className="w-3">{isConfirmed && !lockingIn && <Lock size={12} className="text-[#7DFF62]" />}</span>
         </span>
       )}
-      {tally && tally.yes > 0 && (
-        <span
-          aria-hidden="true"
-          className={`absolute bottom-1 left-1/2 -translate-x-1/2 min-w-4 px-1 rounded-full text-xs leading-[15px] font-black text-center ${
-            iAmIn
-              ? "bg-black/20 text-black/75"
-              : isPast
-                ? "text-[#7DFF62]/40"
-                : "bg-[#7DFF62]/15 text-[#7DFF62]"
-          }`}
-        >
-          {tally.yes}
-        </span>
-      )}
+      <span aria-hidden="true" className={isToday ? "underline decoration-[#E8C98F] decoration-2 underline-offset-2" : undefined}>{date.getDate()}</span>
+      <span aria-hidden="true" className={`h-4 whitespace-nowrap text-[13px] font-semibold ${tally?.yes ? (isPast ? "text-[#7DFF62]/60" : "text-[#7DFF62]") : "text-[#C9C4B8]"}`}>
+        {tally?.yes ? `${tally.yes} in` : ""}
+      </span>
       {lockingIn && <LockInFlourish onDone={() => onLockInShown(iso)} />}
     </button>
   );
 }
 
 // --- Month Grid ---
-const MONTH_SUITS = [
-  { glyph: "♠", className: "text-[#7DFF62]" },
-  { glyph: "♥", className: "text-rose-400" },
-  { glyph: "♣", className: "text-cyan-300" },
-  { glyph: "♦", className: "text-amber-300" },
-];
-
 export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, confirmedDates, freshLocks, onLockInShown, focusIso, isCurrentMonth = false }: { year: number, month: number, poll: PollWithDetails, tallies: Map<string, OptionTally>, myUserId?: string, onOpenDay: (option: PollOption, date: Date) => void, confirmedDates: Set<string>, freshLocks: ReadonlySet<string>, onLockInShown: (iso: string) => void, focusIso?: string | null, isCurrentMonth?: boolean }) {
   const monthName = new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long" });
-  const suit = MONTH_SUITS[month % MONTH_SUITS.length];
 
   // Header numbers: game nights on offer this month, and how many you're in for.
   const { nights, myIns, locked } = useMemo(() => {
@@ -219,66 +135,30 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
   }, [year, month]);
 
   return (
-    // One per month (3-6 on screen), so this card can carry the blur and glow
-    // the ~190 day cells inside it deliberately don't. No overflow-hidden: the
-    // lock-in flourish has to spill past the grid's edge.
-    <div
-      className={`relative h-full rounded-3xl bg-white/[0.04] backdrop-blur-xl border p-4 md:p-5 ${
-        isCurrentMonth
-          ? "border-[#7DFF62]/25 shadow-[0_0_30px_rgba(57,255,20,0.07)]"
-          : "border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.25)]"
-      }`}
-    >
-      <FoilEdge tone={isCurrentMonth ? "green" : "cyan"} />
-
-      <div className="flex items-start justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span
-            aria-hidden="true"
-            className={`shrink-0 w-9 h-11 rounded-md bg-[#070909] border border-white/15 flex flex-col items-center justify-center leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${suit.className}`}
-          >
-            <span className="text-xs font-black text-white/70">{String(month + 1).padStart(2, "0")}</span>
-            <span className="text-lg">{suit.glyph}</span>
-          </span>
-          <div className="min-w-0">
-            <h3 className="text-xl font-black tracking-tight leading-none bg-gradient-to-r from-[#7DFF62] to-cyan-300 bg-clip-text text-transparent">
-              {monthName}
-            </h3>
-            <p className="mt-1 text-xs font-black tracking-wide text-white/50 tabular-nums">
-              {year}
-              {isCurrentMonth && <span className="ml-1.5 inline-block tracking-normal text-cyan-300/80">this month</span>}
-            </p>
-          </div>
-        </div>
-        <div className="shrink-0 flex flex-col items-end gap-1 text-sm font-black tabular-nums">
-          <span className="text-white/60">{nights} {nights === 1 ? "night" : "nights"}</span>
-          {myIns > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-[#7DFF62]/10 border border-[#7DFF62]/30 text-[#7DFF62]">
-              You&apos;re in {myIns}
-            </span>
-          )}
+    <div className="pt-5">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
+        <h3 className="text-[19px] font-bold leading-tight text-white">
+          {monthName} {year}
+          {isCurrentMonth && <span className="ml-2 text-[14.5px] font-semibold text-[#E8C98F]">this month</span>}
+        </h3>
+        <p className="flex flex-wrap items-center gap-x-3 text-[14.5px] font-semibold text-[#C9C4B8]">
+          <span>{nights} {nights === 1 ? "night" : "nights"}</span>
+          {myIns > 0 && <span className="text-[#7DFF62]">You&apos;re in {myIns}</span>}
           {locked > 0 && (
-            <span className="inline-flex items-center gap-1 text-[#7DFF62]/80">
-              <Lock size={9} strokeWidth={3} aria-hidden="true" />
+            <span className="inline-flex items-center gap-1 text-[#7DFF62]">
+              <Lock size={13} aria-hidden="true" />
               {locked} locked
             </span>
           )}
-        </div>
+        </p>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center mb-2 pb-2 border-b border-dashed border-white/10">
-        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-          <div
-            key={i}
-            className={`text-sm font-black ${i >= 4 ? "text-cyan-300/80" : "text-white/35"}`}
-          >
-            {d}
-          </div>
-        ))}
+      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[13px] font-semibold text-[#C9C4B8]" aria-hidden="true">
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d}>{d}</span>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
         {days.map((date, i) => {
-          if (!date) return <div key={`empty-${i}`} className="aspect-square" />;
+          if (!date) return <div key={`empty-${i}`} />;
 
           const iso = toIsoDate(date);
           const option = poll.options.find(o => o.game_date === iso);

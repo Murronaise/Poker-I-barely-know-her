@@ -45,7 +45,7 @@ export default function TypeCode() {
     }
   };
   const boxes = Array.from({ length: 8 }, (_, i) => (
-    <span key={i} className={`grid min-h-[58px] place-items-center rounded-[14px] border bg-black/35 text-[23px] font-extrabold transition-[border-color,box-shadow] ${focused && i === Math.min(typed.length, 7) ? "border-cyan-400 shadow-[0_0_0_3px_rgba(232,201,143,0.17)]" : "border-white/20"}`}>
+    <span key={i} className={`grid min-h-[58px] place-items-center rounded-[4px] border-b-2 bg-white/10 text-[22px] font-bold transition-[border-color,box-shadow] ${focused && i === Math.min(typed.length, 7) ? "border-[#7DFF62] bg-white/[0.14]" : "border-[#C89A55]"}`}>
       {typed[i] ?? ""}
     </span>
   ));
@@ -61,13 +61,13 @@ export default function TypeCode() {
         <input
           value={typed} onChange={(e) => change(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
           aria-label="The group's code, 8 letters and numbers" aria-invalid={!!wrong || undefined} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-          className="absolute inset-0 h-full w-full cursor-text rounded-[14px] bg-transparent text-base text-transparent caret-transparent outline-none"
+          className="absolute inset-0 h-full w-full cursor-text rounded-[4px] bg-transparent text-base text-transparent caret-transparent outline-none"
         />
       </div>
       {wrong && <p role="alert" className="mt-3 text-[15px] font-bold leading-snug text-red-300">{wrong}</p>}
       <div className="mt-5 grid gap-1.5 pb-8">
         {canScan ? <button type="button" onClick={() => setScanning(true)} className={PLAIN}>Scan it instead</button>
-          : <p className={`${LEAD} rounded-[17px] border border-white/10 bg-white/5 p-4`}>Got a square code to scan? Point your phone&apos;s camera at it, then tap the link that comes up.</p>}
+          : <p className={LEAD}>Got a square code to scan? Point your phone&apos;s camera at it, then tap the link that comes up.</p>}
         <button type="button" onClick={() => void paste()} className={QUIET}>Paste a link</button>
       </div>
       {scanning && <Scanner found={open} close={() => setScanning(false)} />}

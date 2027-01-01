@@ -3,7 +3,8 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Lock, ShieldAlert, ShieldCheck, ShieldOff } from "@/components/icons";
+import { Brass } from "@/components/icons";
+import { SMALL, SMALL_GO, SMALL_STOP } from "@/components/vault/kit";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { plainError } from "@/lib/plain-error";
 
@@ -68,29 +69,12 @@ export default function AdminRolesList({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[#7DFF62]/20 bg-[#7DFF62]/5 px-4 py-3">
-          <p className="text-xs font-bold text-white/65">Hosts</p>
-          <p className="mt-1 text-2xl font-black tabular-nums text-[#7DFF62]">
-            {adminCount}
-          </p>
-        </div>
-        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-          <p className="text-xs font-bold text-white/65">Players</p>
-          <p className="mt-1 text-2xl font-black tabular-nums text-white/80">
-            {rows.length - adminCount}
-          </p>
-        </div>
+    <div>
+      <div className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-3">
+        <h2 className="text-[19px] font-bold">Everyone with a login</h2>
+        <p className="text-[15px] font-semibold text-[#C9C4B8]">{adminCount} {adminCount === 1 ? "host" : "hosts"}, {rows.length - adminCount} {rows.length - adminCount === 1 ? "player" : "players"}</p>
       </div>
-
-      <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="text-sm font-bold text-white/80">Everyone with a login</span>
-          <span className="text-xs font-bold tabular-nums text-white/50">{rows.length}</span>
-        </div>
-
-        <ul className="divide-y divide-white/5">
+        <ul>
           {sorted.map((r) => {
             const isMe = r.userId === currentUserId;
             const confirming = pending?.userId === r.userId ? pending : null;
@@ -98,35 +82,22 @@ export default function AdminRolesList({
             return (
               <li
                 key={r.userId}
-                className={`relative p-4 transition-colors ${confirming ? "bg-yellow-400/[0.04]" : ""}`}
+                className="border-b border-white/[0.08] py-3"
               >
-                {/* Left rail: green for admin clearance, yellow while a change is pending. */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-y-3 left-0 w-0.5 rounded-full ${
-                    confirming
-                      ? "bg-yellow-400 shadow-[0_0_8px_rgba(232,201,143,0.7)]"
-                      : r.isAdmin
-                        ? "bg-[#7DFF62]/70"
-                        : "bg-transparent"
-                  }`}
-                />
                 <div className="flex items-center justify-between gap-3">
                   <PlayerAvatar name={r.playerName} avatarUrl={photos[r.playerName]} size={44} className="shrink-0 rounded-full border border-white/20" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-black truncate">
+                    <p className="truncate text-[17px] font-bold">
                       {r.playerName}
                       {isMe && (
-                        <span className="ml-2 rounded border border-cyan-400/30 bg-cyan-400/10 px-1.5 py-0.5 text-xs font-bold text-cyan-300 align-middle">
-                          You
-                        </span>
+                        <span className="font-medium text-[#C9C4B8]">, you</span>
                       )}
                     </p>
-                    <p className="text-sm text-white/60">{joined ? `Joined ${joined}` : "Player account"}</p>
+                    <p className="text-[15px] text-[#C9C4B8]">{joined ? `Joined ${joined}` : "Player account"}</p>
                   </div>
                   {r.isAdmin ? (
-                    <span className="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-black border text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/30">
-                      <ShieldCheck size={13} aria-hidden="true" /> Host
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-bold text-[#E8C98F]">
+                      <Brass name="shield" size={20} /> Host
                     </span>
                   ) : (
                     !confirming && (
@@ -135,7 +106,7 @@ export default function AdminRolesList({
                         onClick={() => setPending({ userId: r.userId, makeAdmin: true })}
                         disabled={busy}
                         aria-label={`Make ${r.playerName} a host`}
-                        className="shrink-0 min-h-11 rounded-xl border border-[#7DFF62]/30 bg-[#7DFF62]/5 px-4 text-sm font-black text-[#7DFF62] transition-colors hover:bg-[#7DFF62]/15"
+                        className={SMALL_GO}
                       >
                         Make a host
                       </button>
@@ -144,33 +115,26 @@ export default function AdminRolesList({
                 </div>
 
                 {isMe ? (
-                  <p className="mt-3 flex items-start gap-2 text-sm text-white/60">
-                    <Lock size={14} className="mt-0.5 shrink-0 text-cyan-300/70" aria-hidden="true" />
+                  <p className="mt-2 text-[15px] leading-snug text-[#C9C4B8]">
                     <span>
                       You can&apos;t change this for yourself, so you can&apos;t lock yourself out. Another host can do it for
                       you.
                     </span>
                   </p>
                 ) : confirming ? (
-                  <div className="mt-3 rounded-xl bg-yellow-400/5 border border-yellow-400/30 p-3">
-                    <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-bold text-yellow-300">
-                      <ShieldAlert size={12} aria-hidden="true" /> Are you sure?
-                    </p>
-                    <p className="text-sm text-white/80">
+                  <div className="mt-2">
+                    <p className="text-[17px] font-bold text-[#FF9F2E]">Are you sure?</p>
+                    <p className="mt-1 text-[15px] leading-snug text-white">
                       {confirming.makeAdmin
-                        ? `Make ${r.playerName} a host? They'll be able to start, edit and delete games, pay winners and use everything in Admin tools, including choosing who else is a host.`
-                        : `Stop ${r.playerName} being a host? They'll go back to being a player and won't see Admin tools.`}
+                        ? `Make ${r.playerName} a host? They'll be able to start, edit and delete games, pay winners and use everything in Host tools, including choosing who else is a host.`
+                        : `Stop ${r.playerName} being a host? They'll go back to being a player and won't see Host tools.`}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={confirm}
                         disabled={busy}
-                        className={`min-h-11 px-4 py-2.5 rounded-xl font-black text-sm disabled:opacity-50 ${
-                          confirming.makeAdmin
-                            ? "bg-[#7DFF62] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)]"
-                            : "bg-red-500 text-white shadow-[0_0_16px_rgba(255,111,97,0.35)]"
-                        }`}
+                        className={confirming.makeAdmin ? SMALL_GO : SMALL_STOP}
                       >
                         {busy ? "Saving…" : confirming.makeAdmin ? "Yes, make them a host" : "Yes, stop them"}
                       </button>
@@ -178,7 +142,7 @@ export default function AdminRolesList({
                         type="button"
                         onClick={() => setPending(null)}
                         disabled={busy}
-                        className="min-h-11 px-4 py-2.5 rounded-xl border border-white/15 text-white/70 hover:text-white font-bold text-sm transition-colors"
+                        className={SMALL}
                       >
                         Cancel
                       </button>
@@ -190,9 +154,8 @@ export default function AdminRolesList({
                       type="button"
                       onClick={() => setPending({ userId: r.userId, makeAdmin: false })}
                       disabled={busy}
-                      className="mt-3 min-h-11 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-black transition-colors border-red-400/30 text-red-300 bg-red-500/5 hover:bg-red-500/15"
+                      className={`${SMALL_STOP} mt-2`}
                     >
-                      <ShieldOff size={15} aria-hidden="true" />
                       Stop being a host
                     </button>
                   )
@@ -201,7 +164,6 @@ export default function AdminRolesList({
             );
           })}
         </ul>
-      </div>
     </div>
   );
 }

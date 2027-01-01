@@ -4,13 +4,14 @@ import { askSite } from "@/lib/groups/ask-site";
 import { useState, useEffect, useMemo } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { BadgeCheck, Info, Eye, EyeOff, X, KeyRound } from "@/components/icons";
+import { BadgeCheck, Brass, X } from "@/components/icons";
 import {
   ClubDoor,
   DoorLoading,
   DoorFooterLink,
   doorInputClass,
   doorLabelClass,
+  doorErrorClass,
   doorPrimaryClass,
   doorRevealButtonClass,
 } from "@/app/(auth)/_components/ClubDoor";
@@ -275,8 +276,6 @@ export default function SignupPage() {
       plaque={confirmationSent ? "Your key's in the post" : "New member"}
       title={confirmationSent ? "Check your email" : "Create your account"}
       subtitle={confirmationSent ? "We sent you a confirmation link" : "Join the game and see your nights"}
-      emblem={confirmationSent ? "mail" : "key"}
-      slot={confirmationSent ? "Check the letterbox" : "Get your key cut"}
       footer={
         !confirmationSent ? (
           <DoorFooterLink
@@ -289,7 +288,7 @@ export default function SignupPage() {
     >
       {confirmationSent ? (
         <div className="space-y-4 text-center">
-          <p className="text-white/70 text-sm leading-relaxed">
+          <p className="text-[17px] leading-snug text-[#C9C4B8]">
             We&apos;ve sent a confirmation link to <span className="font-bold text-white break-all">{email}</span>. Click the link to activate your account, then log in.
           </p>
           <Link href="/login" className={`${doorPrimaryClass} !mt-5`}>
@@ -317,29 +316,28 @@ export default function SignupPage() {
             />
             {trimmedName.length >= 2 && (
               nameHasHistory ? (
-                <p className="mt-2 text-xs text-[#7DFF62] flex items-start gap-1.5">
-                  <BadgeCheck size={12} className="mt-0.5 shrink-0" />
+                <p className="mt-2 flex items-start gap-2 text-[15px] leading-snug text-[#7DFF62]">
+                  <BadgeCheck size={18} className="shrink-0" aria-hidden="true" />
                   <span>Found {historicalSessions} night{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo;. Your stats will link automatically.</span>
                 </p>
               ) : (
-                <p className="mt-2 text-xs text-white/55 flex items-start gap-1.5">
-                  <Info size={12} className="mt-0.5 shrink-0" />
+                <p className="mt-2 text-[15px] leading-snug text-[#C9C4B8]">
                   <span>No history found for this name yet. Your stats will appear after your first night.</span>
                 </p>
               )
             )}
             {showNearMissNudge && nearMissName && (
-              <div className="mt-2 flex items-start justify-between gap-2 bg-amber-400/10 border border-amber-400/30 rounded-xl px-3 py-2">
-                <p className="text-xs text-amber-400">
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <p className="text-[15px] leading-snug text-[#FF9F2E]">
                   Did you mean &ldquo;{nearMissName}&rdquo;? If this is a new name, you can ignore this.
                 </p>
                 <button
                   type="button"
                   onClick={() => setDismissedNearMiss(nearMissName)}
                   aria-label="Dismiss suggestion"
-                  className="shrink-0 h-5 w-5 flex items-center justify-center text-amber-400/60 hover:text-amber-400 transition-colors"
+                  className="-mr-2 grid size-11 shrink-0 place-items-center text-white/70 hover:text-white"
                 >
-                  <X size={14} />
+                  <X size={18} aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -374,7 +372,7 @@ export default function SignupPage() {
                 required
                 autoComplete="new-password"
                 className={`${doorInputClass} pr-12`}
-                placeholder="At least 8 chars, with a number"
+                placeholder="Your password"
               />
               <button
                 type="button"
@@ -382,20 +380,17 @@ export default function SignupPage() {
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 className={doorRevealButtonClass}
               >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                <Brass name={showPassword ? "eyeoff" : "eye"} size={22} />
               </button>
             </div>
-            <p className="text-sm text-white/60 mt-2">Min 8 characters with at least one letter and number</p>
+            <p className="mt-2 text-[15px] leading-snug text-[#C9C4B8]">At least 8 characters, with a letter and a number.</p>
           </div>
 
           {error && (
-            <div role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-xl px-4 py-3">
-              <p className="text-sm font-semibold text-red-400">{error}</p>
-            </div>
+            <p role="alert" className={doorErrorClass}>{error}</p>
           )}
 
           <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
-            <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
             {loading ? "Creating it…" : "Create my account"}
           </button>
         </form>

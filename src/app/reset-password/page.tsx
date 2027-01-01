@@ -3,14 +3,13 @@
 import { useState, useEffect } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { CheckCircle, KeyRound } from "@/components/icons";
+import { CheckCircle } from "@/components/icons";
 import {
   ClubDoor,
   doorInputClass,
   doorLabelClass,
+  doorErrorClass,
   doorPrimaryClass,
-  type DoorEmblem,
-  type DoorTone,
 } from "@/app/(auth)/_components/ClubDoor";
 import { validatePassword } from "@/lib/validation";
 import { plainError } from "@/lib/plain-error";
@@ -125,31 +124,21 @@ export default function ResetPasswordPage() {
     }
   };
 
-  // Medallion + slot copy follow the exact same gate order as the body below
-  // (reject first, then done, then still-checking, then the form).
-  const door: { emblem: DoorEmblem; tone: DoorTone; plaque: string; slot: string } =
-    tokenValid === false
-      ? { emblem: "void", tone: "red", plaque: "Key not recognised", slot: "Door stays shut" }
-      : done
-        ? { emblem: "open", tone: "green", plaque: "New key cut", slot: "Door's open" }
-        : tokenValid === null
-          ? { emblem: "checking", tone: "amber", plaque: "Checking your key", slot: "One moment" }
-          : { emblem: "key", tone: "green", plaque: "Key cutting", slot: "Cut a new key" };
+  // The same order as the body below: reject first, then done, then still checking, then the form.
+  const plaque = tokenValid === false ? "Key not recognised" : done ? "New key cut" : tokenValid === null ? "Checking your key" : "Cut a new key";
 
   return (
     <ClubDoor
       backHref="/login"
       backLabel="Back to log in"
-      plaque={door.plaque}
+      plaque={plaque}
       title="New password"
       subtitle="Choose a strong new password"
-      emblem={door.emblem}
-      tone={door.tone}
-      slot={door.slot}
+      shut={!done && !tokenValid}
     >
       {tokenValid === false ? (
         <div className="space-y-4 text-center">
-          <p className="text-white/70 text-sm leading-relaxed">
+          <p className="text-[17px] leading-snug text-[#C9C4B8]">
             You can only set a new password from the link in a password-reset
             email, and this page wasn&apos;t opened from one (or the link has
             expired or was already used). Request a new link to continue.
@@ -160,16 +149,15 @@ export default function ResetPasswordPage() {
         </div>
       ) : done ? (
         <div className="space-y-2 text-center py-2">
-          <div className="inline-flex items-center gap-2 text-[#7DFF62]">
-            <CheckCircle size={18} aria-hidden="true" />
-            <span className="text-sm font-black">All set</span>
-          </div>
-          <p className="text-white/70 text-sm">
-            Password updated. Redirecting to login…
+          <p className="inline-flex items-center gap-2 text-[19px] font-bold text-[#7DFF62]">
+            <CheckCircle size={22} aria-hidden="true" /> All set
+          </p>
+          <p className="text-[17px] text-[#C9C4B8]">
+            Password updated. Taking you to log in…
           </p>
         </div>
       ) : tokenValid === null ? (
-        <div className="text-center text-white/60 text-sm py-6">Validating link…</div>
+        <div className="py-6 text-center text-[17px] text-[#C9C4B8]">Checking your link…</div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
@@ -184,7 +172,7 @@ export default function ResetPasswordPage() {
               required
               autoComplete="new-password"
               className={doorInputClass}
-              placeholder="At least 8 chars, with a number"
+              placeholder="8 or more, with a number"
             />
           </div>
 
@@ -205,13 +193,10 @@ export default function ResetPasswordPage() {
           </div>
 
           {error && (
-            <div role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-xl px-4 py-3">
-              <p className="text-sm font-semibold text-red-400">{error}</p>
-            </div>
+            <p role="alert" className={doorErrorClass}>{error}</p>
           )}
 
           <button type="submit" disabled={loading} className={`${doorPrimaryClass} !mt-6`}>
-            <KeyRound size={16} className="transition-transform group-hover:rotate-45" aria-hidden="true" />
             {loading ? "Saving..." : "Save new password"}
           </button>
         </form>

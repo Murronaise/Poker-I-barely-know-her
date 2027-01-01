@@ -4,8 +4,9 @@ import EmptyNote from "@/components/EmptyNote";
 import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/lib/groups/nav";
-import { motion } from "framer-motion";
-import { ChevronDown, Loader2, Play, Trash2, Users } from "@/components/icons";
+import { ChevronDown, Loader2 } from "@/components/icons";
+import { SMALL, SMALL_GO, SMALL_STOP } from "@/components/vault/kit";
+import { RowEnd, RowWords } from "@/components/vault/Row";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -73,22 +74,16 @@ export default function TestGamesManager() {
 
   if (load.kind === "loading") {
     return (
-      <div className="flex items-center justify-center gap-2 py-12 text-cyan-300/60">
-        <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-        <span className="text-xs font-bold">Loading</span>
-      </div>
+      <p className="flex items-center justify-center gap-2 py-12 text-[17px] text-[#C9C4B8]">
+        <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Loading
+      </p>
     );
   }
   if (load.kind === "error") {
     return (
-      <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 text-center">
-        <p className="text-xs font-bold text-red-400">Couldn&rsquo;t load test games</p>
-        <button
-          onClick={() => { setLoad({ kind: "loading" }); void refresh(); }}
-          className="mt-3 min-h-11 px-4 rounded-lg border border-white/15 text-sm font-bold text-white/60 hover:text-white hover:border-white/30 transition-colors"
-        >
-          Try again
-        </button>
+      <div className="py-6">
+        <p className="text-[17px] font-bold text-red-400">Couldn&apos;t load test games</p>
+        <button type="button" onClick={() => { setLoad({ kind: "loading" }); void refresh(); }} className={`${SMALL} mt-3`}>Try again</button>
       </div>
     );
   }
@@ -98,7 +93,7 @@ export default function TestGamesManager() {
     return (
       <EmptyNote picture="deck" title="No test games">
         Want a practice run? Start a{" "}
-        <Link href="/games/create" className="font-bold text-amber-400 underline underline-offset-4">new game</Link> and
+        <Link href="/games/create" className="font-bold text-[#7DFF62] underline underline-offset-4">new game</Link> and
         tick &ldquo;Test game&rdquo;.
       </EmptyNote>
     );
@@ -107,127 +102,74 @@ export default function TestGamesManager() {
   const endedIds = rows.filter((r) => r.state.meta?.testEndedAt).map((r) => r.id);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-sm font-bold text-white/80 tabular-nums">
-          {rows.length} {rows.length === 1 ? "test game" : "test games"} · {endedIds.length} ended
-        </span>
+    <div className="pt-6">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+        <h2 className="text-[19px] font-bold leading-tight">
+          {rows.length} {rows.length === 1 ? "test game" : "test games"}, {endedIds.length} ended
+        </h2>
         {endedIds.length > 1 && (
-          <button
-            onClick={() => void remove(endedIds, `all ${endedIds.length} ended test games`)}
-            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(255,111,97,0.3)] font-black text-sm transition-[background-color,box-shadow]"
-          >
-            <Trash2 size={12} aria-hidden="true" /> Delete all ended
+          <button type="button" onClick={() => void remove(endedIds, `all ${endedIds.length} ended test games`)} className={SMALL_STOP}>
+            Delete all ended
           </button>
         )}
       </div>
-      {rows.map((r, i) => {
-        const s = r.state;
-        const ended = !!s.meta?.testEndedAt;
-        const pot = s.players.reduce((sum, p) => sum + (p.buyIn || 0), 0);
-        const busy = deleting.has(r.id);
-        const expanded = open === r.id;
-        const ranked = [...s.players]
-          .map((p) => ({ name: p.name, buyIn: p.buyIn, cashOut: p.cashOut, net: (p.cashOut ?? 0) - p.buyIn }))
-          .sort((a, b) => b.net - a.net);
-        return (
-          <motion.div
-            key={r.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, delay: Math.min(i, 8) * 0.04 }}
-            className={`relative bg-white/5 backdrop-blur-xl border rounded-2xl overflow-hidden transition-colors ${
-              expanded ? "border-cyan-400/30" : "border-white/10 hover:border-amber-400/30"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`absolute inset-y-3 left-0 w-0.5 rounded-full ${
-                ended ? "bg-white/15" : "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]"
-              }`}
-            />
-            <div className="p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-              <button
-                onClick={() => setOpen(expanded ? null : r.id)}
-                className="min-w-0 flex-1 text-left"
-                aria-expanded={expanded}
-              >
-                <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-black px-2 py-0.5 rounded-md border ${
-                      ended
-                        ? "bg-white/5 border-white/15 text-white/60"
-                        : "bg-amber-400/15 border-amber-400/50 text-amber-400"
-                    }`}
-                  >
-                    <span
-                      className={`size-1.5 rounded-full ${ended ? "bg-white/30" : "bg-amber-400 animate-pulse"}`}
-                      aria-hidden="true"
-                    />
-                    {ended ? "Ended" : "In progress"}
-                  </span>
-                  <p className="text-base font-bold text-white truncate">
-                    {s.meta?.venue || "Test game"}
-                  </p>
-                  <ChevronDown
-                    size={14}
-                    aria-hidden="true"
-                    className={`text-white/55 transition-transform ${expanded ? "rotate-180" : ""}`}
-                  />
-                </div>
-                <p className="text-xs text-white/55 tabular-nums flex items-center gap-1.5 flex-wrap">
-                  <Users size={12} aria-hidden="true" /> {s.players.length} players · {formatCurrency(pot)} in ·
-                  {" "}started {dayAndTime(r.createdAt)}
-                  {ended && s.meta?.testEndedAt ? ` · ended ${dayAndTime(new Date(s.meta.testEndedAt).toISOString())}` : ""}
-                </p>
+      <ul>
+        {rows.map((r) => {
+          const s = r.state;
+          const ended = !!s.meta?.testEndedAt;
+          const pot = s.players.reduce((sum, p) => sum + (p.buyIn || 0), 0);
+          const busy = deleting.has(r.id);
+          const expanded = open === r.id;
+          const ranked = [...s.players]
+            .map((p) => ({ name: p.name, buyIn: p.buyIn, cashOut: p.cashOut, net: (p.cashOut ?? 0) - p.buyIn }))
+            .sort((a, b) => b.net - a.net);
+          return (
+            <li key={r.id} className="border-b border-white/[0.08] py-3">
+              <button type="button" onClick={() => setOpen(expanded ? null : r.id)} className="flex min-h-11 w-full items-center gap-3 text-left" aria-expanded={expanded}>
+                <RowWords
+                  title={s.meta?.venue || "Test game"}
+                  detail={
+                    <>
+                      {s.players.length} players, {formatCurrency(pot)} in. Started {dayAndTime(r.createdAt)}
+                      {ended && s.meta?.testEndedAt ? `, ended ${dayAndTime(new Date(s.meta.testEndedAt).toISOString())}` : ""}
+                    </>
+                  }
+                />
+                <RowEnd tone={ended ? "plain" : "wait"}>{ended ? "Ended" : "In progress"}</RowEnd>
+                <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-white/60 transition-transform ${expanded ? "rotate-180" : ""}`} />
               </button>
-              <div className="flex gap-2 shrink-0">
-                {!ended && (
-                  <Link
-                    href={`/games/${encodeURIComponent(r.id)}`}
-                    className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-400 font-black text-sm transition-colors"
-                  >
-                    <Play size={12} aria-hidden="true" /> Open
-                  </Link>
-                )}
-                <button
-                  onClick={() => void remove([r.id], "this test game")}
-                  disabled={busy}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(255,111,97,0.3)] font-black text-sm transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {busy ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Trash2 size={12} aria-hidden="true" />}
+              {expanded && (
+                <div className="py-3 text-[15px] tabular-nums">
+                  <div className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-2 pb-1 text-[14px] text-[#E8C98F]">
+                    <span>Player</span>
+                    <span className="text-right">Buy-in</span>
+                    <span className="text-right">Cash out</span>
+                    <span className="text-right">Net</span>
+                  </div>
+                  {ranked.map((p) => (
+                    <div key={p.name} className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-2 border-b border-white/[0.05] py-1.5">
+                      <span className="truncate font-bold">{p.name}</span>
+                      <span className="text-right">{formatCurrency(p.buyIn)}</span>
+                      <span className="text-right">{p.cashOut === null ? "Not yet" : formatCurrency(p.cashOut)}</span>
+                      <span className={`text-right font-bold ${p.cashOut === null ? "text-[#C9C4B8]" : p.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>{p.cashOut === null ? "Not yet" : formatCurrency(p.net, true)}</span>
+                    </div>
+                  ))}
+                  <p className="pt-2.5 text-[14.5px] text-[#C9C4B8]">
+                    {s.events.length} {s.events.length === 1 ? "thing" : "things"} happened, level {s.blinds.blindLevel}, blinds {blindWords(s)(s.blinds.smallBlind)} / {blindWords(s)(s.blinds.bigBlind)}
+                  </p>
+                </div>
+              )}
+              <div className="mt-2 flex gap-2.5">
+                {!ended && <Link href={`/games/${encodeURIComponent(r.id)}`} className={SMALL_GO}>Open</Link>}
+                <button type="button" onClick={() => void remove([r.id], "this test game")} disabled={busy} className={SMALL_STOP}>
+                  {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
                   Delete
                 </button>
               </div>
-            </div>
-            {expanded && (
-              <div className="border-t border-white/10 bg-black/40 px-4 py-3">
-                <div className="grid grid-cols-4 gap-2 border-b border-white/10 text-xs font-bold text-cyan-300/60 pb-2 mb-1">
-                  <div>Player</div>
-                  <div className="text-right">Buy-in</div>
-                  <div className="text-right">Cash out</div>
-                  <div className="text-right">Net</div>
-                </div>
-                {ranked.map((p) => (
-                  <div key={p.name} className="grid grid-cols-4 gap-2 py-1.5 text-sm tabular-nums border-b border-white/[0.04] last:border-b-0">
-                    <div className="font-bold truncate">{p.name}</div>
-                    <div className="text-right text-white/70">{formatCurrency(p.buyIn)}</div>
-                    <div className="text-right text-white/70">
-                      {p.cashOut === null ? "—" : formatCurrency(p.cashOut)}
-                    </div>
-                    <div className={`text-right font-black ${p.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
-                      {p.cashOut === null ? "—" : formatCurrency(p.net, true)}
-                    </div>
-                  </div>
-                ))}
-                <p className="text-xs text-white/55 mt-3 tabular-nums">
-                  {s.events.length} events · level {s.blinds.blindLevel} · blinds {blindWords(s)(s.blinds.smallBlind)} / {blindWords(s)(s.blinds.bigBlind)}
-                </p>
-              </div>
-            )}
-          </motion.div>
-        );
-      })}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

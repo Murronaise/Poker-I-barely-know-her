@@ -1,8 +1,7 @@
 // Admin-only: send players their own link into the app (5.9). Who's been sent
 // one is only readable by the server, so it's worked out here.
 
-import { Send } from "@/components/icons";
-import BackLink from "@/components/BackLink";
+import PageFrame from "@/components/groups/PageFrame";
 import InviteList, { type Invitee, type Member } from "@/components/admin/InviteList";
 import { loadAppPeople } from "@/lib/app-people";
 import { inviteNote } from "@/lib/invite-words";
@@ -42,28 +41,17 @@ export default async function View({ groupId }: { groupId: string }) {
   waiting.sort((a, b) => b.nights - a.nights);
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_#070909_60%)] text-white p-4 md:p-8">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(232,201,143,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(232,201,143,0.05)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:linear-gradient(black,transparent)]"
-      />
-      <div className="relative mx-auto max-w-2xl">
-        <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
-        <header className="mb-6">
-          <div className="flex items-center gap-3">
-            <div className="shrink-0 rounded-xl border border-cyan-400/25 bg-cyan-400/10 p-2.5">
-              <Send className="text-cyan-400" size={22} aria-hidden="true" />
-            </div>
-            <h1 className="text-3xl md:text-4xl font-black leading-none tracking-tight">Invites</h1>
-          </div>
-          <p className="mt-3 text-base text-white/65">Send someone their own way in. They tap it once and they&apos;re in.</p>
-        </header>
+    <PageFrame
+      back={["/admin", "Host tools"]}
+      icon="mail"
+      title="Invites"
+      lead="Send someone their own way in. They tap it once and they're in."
+    >
         {!people ? (
           <p className="text-base text-red-300">Couldn&apos;t load the list. Try refreshing the page.</p>
         ) : (
           <InviteList waiting={waiting} others={others} members={members} hosts={hosts} />
         )}
-      </div>
-    </main>
+    </PageFrame>
   );
 }

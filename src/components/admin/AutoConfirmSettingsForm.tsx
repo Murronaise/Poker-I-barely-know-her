@@ -2,6 +2,7 @@
 
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
+import { FIELD, GO, PLAIN } from "@/components/vault/kit";
 import { toast } from "sonner";
 import {
   AUTO_CONFIRM_DEFAULTS,
@@ -11,10 +12,9 @@ import {
 } from "@/lib/auto-confirm-settings";
 import { plainError } from "@/lib/plain-error";
 
-const INPUT =
-  "w-24 rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-xl font-black text-center tabular-nums text-cyan-200 shadow-[inset_0_0_12px_rgba(232,201,143,0.08)] focus:outline-none focus:border-cyan-400/60 focus:shadow-[inset_0_0_12px_rgba(232,201,143,0.15),0_0_12px_rgba(232,201,143,0.2)] transition-[border-color,box-shadow]";
+const INPUT = `${FIELD} !w-20 shrink-0 !px-2 text-center tabular-nums`;
 
-const ROW = "flex items-center justify-between gap-4 rounded-xl border border-white/5 bg-black/20 p-3 sm:p-4";
+const ROW = "flex items-center justify-between gap-5 border-b border-white/[0.08] py-4";
 
 export default function AutoConfirmSettingsForm({
   initial,
@@ -57,34 +57,23 @@ export default function AutoConfirmSettingsForm({
 
   // Console status light for the panel header: unsaved edits vs in sync.
   const status = !valid ? "Check the numbers" : changed ? "Not saved" : "Saved";
-  const statusTone = !valid
-    ? "text-red-400 border-red-400/30 bg-red-500/10"
-    : changed
-      ? "text-amber-300 border-amber-400/30 bg-amber-400/10"
-      : "text-cyan-300 border-cyan-400/30 bg-cyan-400/10";
+  const statusTone = !valid ? "text-red-400" : changed ? "text-[#FF9F2E]" : "text-[#7DFF62]";
 
   return (
-    <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5 sm:px-5">
-        <span className="text-sm font-bold text-white/80">
-          The rule
-        </span>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold ${statusTone}`}
-        >
-          <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-          {status}
-        </span>
+    <div>
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <h2 className="text-[19px] font-bold">The rule</h2>
+        <span className={`text-[15px] font-semibold ${statusTone}`}>{status}</span>
       </div>
 
-      <div className="p-4 sm:p-5 flex flex-col gap-4">
+      <div className="flex flex-col">
         <label className={ROW}>
           <span>
-            <span className="block font-black">People needed</span>
-            <span className="block text-sm text-white/60">
+            <span className="block text-[17px] font-bold leading-tight">People needed</span>
+            <span className="mt-0.5 block text-[15px] leading-snug text-[#C9C4B8]">
               A night is locked in once this many people say yes ({QUORUM_RANGE.min}-{QUORUM_RANGE.max}).
             </span>
-            <span className="mt-1 block text-xs text-white/50">Now: {saved.quorum}</span>
+            <span className="mt-1 block text-[14.5px] text-[#E8C98F]">Now: {saved.quorum}</span>
           </span>
           <input
             type="number"
@@ -99,11 +88,11 @@ export default function AutoConfirmSettingsForm({
 
         <label className={ROW}>
           <span>
-            <span className="block font-black">How far ahead</span>
-            <span className="block text-sm text-white/60">
+            <span className="block text-[17px] font-bold leading-tight">How far ahead</span>
+            <span className="mt-0.5 block text-[15px] leading-snug text-[#C9C4B8]">
               Only nights this many days away or less are locked in ({WINDOW_RANGE.min}-{WINDOW_RANGE.max}).
             </span>
-            <span className="mt-1 block text-xs text-white/50">Now: {saved.windowDays} {saved.windowDays === 1 ? "day" : "days"}</span>
+            <span className="mt-1 block text-[14.5px] text-[#E8C98F]">Now: {saved.windowDays} {saved.windowDays === 1 ? "day" : "days"}</span>
           </span>
           <input
             type="number"
@@ -117,22 +106,22 @@ export default function AutoConfirmSettingsForm({
         </label>
 
         {!valid && (
-          <p className="rounded-xl border border-red-400/25 bg-red-500/5 px-3 py-2 text-sm text-red-400">
+          <p className="pt-4 text-[15px] font-semibold text-red-400">
             Use whole numbers: people {QUORUM_RANGE.min}-{QUORUM_RANGE.max}, days {WINDOW_RANGE.min}-{WINDOW_RANGE.max}.
           </p>
         )}
         {!canSave && (
-          <p className="rounded-xl border border-amber-400/25 bg-amber-400/5 px-3 py-2 text-sm text-amber-400">
+          <p className="pt-4 text-[15px] font-semibold text-[#FF9F2E]">
             This can&apos;t be saved yet, so the usual numbers are being used.
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="grid gap-3 pt-6">
           <button
             type="button"
             onClick={save}
             disabled={!valid || !changed || busy}
-            className="min-h-11 px-6 py-3 rounded-xl bg-cyan-400 text-black font-black shadow-[0_0_18px_rgba(232,201,143,0.35)] hover:shadow-[0_0_24px_rgba(232,201,143,0.55)] transition-shadow disabled:opacity-40 disabled:shadow-none"
+            className={GO}
           >
             {busy ? "Saving…" : "Save"}
           </button>
@@ -142,7 +131,7 @@ export default function AutoConfirmSettingsForm({
               setQuorum(String(AUTO_CONFIRM_DEFAULTS.quorum));
               setWindowDays(String(AUTO_CONFIRM_DEFAULTS.windowDays));
             }}
-            className="min-h-11 px-4 py-3 rounded-xl border border-white/15 text-white/70 hover:text-white hover:border-cyan-400/40 font-bold transition-colors"
+            className={PLAIN}
           >
             Back to usual ({AUTO_CONFIRM_DEFAULTS.quorum} votes, {AUTO_CONFIRM_DEFAULTS.windowDays} days)
           </button>

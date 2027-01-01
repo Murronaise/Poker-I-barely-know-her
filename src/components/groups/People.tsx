@@ -14,7 +14,7 @@ import type { Look } from "@/lib/groups/look";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { profileSlug } from "@/lib/registered-players";
 import { askGroup } from "./ask";
-import GroupCard, { GO, PANEL, PLAIN, QUIET, RED, SMALL, WARN } from "./GroupCard";
+import GroupCard, { GO, PANEL, PLAIN, QUIET, RED, SMALL, SMALL_GO, WARN } from "./GroupCard";
 import QrSquare from "./QrSquare";
 import Sheet from "./Sheet";
 import { Face, inviteWords } from "./StartGroup";
@@ -90,33 +90,33 @@ export default function People({ group, site, join, people, asking, me, iHost, o
           <div className="flex items-center gap-3">
             <Face name={a.name} className="!border-[#E8C98F]" />
             <p className="min-w-0 flex-1 leading-tight">
-              <span className="block text-base font-extrabold">Is this {a.name}?</span>
-              <span className="text-[15px] text-white/70 [overflow-wrap:anywhere]">{a.email}, {a.when}</span>
+              <span className="block text-[17px] font-bold">Is this {a.name}?</span>
+              <span className="text-[15px] text-[#C9C4B8] [overflow-wrap:anywhere]">{a.email}, {a.when}</span>
             </p>
           </div>
           <p className="my-3 text-[15px] leading-snug text-white/75">They&apos;ll get {a.name}&apos;s {a.nights} {a.nights === 1 ? "night" : "nights"}, and what&apos;s owed.</p>
           <div className="grid grid-cols-[1fr_1.6fr] gap-2.5">
             <button type="button" disabled={!!busy} onClick={() => void answer(a, false)} className={SMALL}>No</button>
-            <button type="button" disabled={!!busy} onClick={() => void answer(a, true)} className={`${SMALL} !border-transparent !bg-[#7DFF62] !text-[#04140a]`}>{busy === a.id ? "One moment…" : `Yes, that's ${a.name}`}</button>
+            <button type="button" disabled={!!busy} onClick={() => void answer(a, true)} className={`${SMALL_GO}`}>{busy === a.id ? "One moment…" : `Yes, that's ${a.name}`}</button>
           </div>
         </section>
       ))}
 
       {offered && (
         <section className={`${WARN} mt-3.5 flex flex-wrap items-center gap-3`}>
-          <p className="min-w-0 flex-1 leading-tight"><span className="block text-base font-extrabold">Waiting for {offered}</span><span className="text-[15px] text-white/70">You&apos;re the host until they say yes</span></p>
+          <p className="min-w-0 flex-1 leading-tight"><span className="block text-[17px] font-bold">Waiting for {offered}</span><span className="text-[15px] text-[#C9C4B8]">You&apos;re the host until they say yes</span></p>
           {iHost && <button type="button" disabled={!!busy} onClick={() => void run("offer", () => askGroup("host", { member: null }), "You're still the host")} className={SMALL}>Take it back</button>}
         </section>
       )}
 
-      <ul className={`${PANEL} mt-3.5 divide-y divide-white/[0.08] !py-1`}>
+      <ul className={`${PANEL} mt-3.5 divide-y divide-white/[0.08] !py-0`}>
         {people.map((p) => {
           const mine = p.userId !== null && p.userId === me;
           const what = p.role === "host" ? "Host" : p.role === "cohost" ? "Co-host" : p.joined ? `Joined ${p.joined}` : "Hasn't joined yet";
           const row = (
             <>
               <PlayerAvatar name={p.name} avatarUrl={p.avatarUrl} size={44} className="shrink-0 rounded-full border-2 border-white/20" />
-              <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-base font-extrabold">{p.name}</span><span className="text-[15px] text-white/65">{what}{mine ? " · you" : ""}</span></span>
+              <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[17px] font-bold">{p.name}</span><span className="text-[15px] text-[#C9C4B8]">{what}{mine ? ", you" : ""}</span></span>
             </>
           );
           return (
@@ -137,7 +137,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
           );
         })}
         <li>
-          <Link href="/players/new" className="flex min-h-[58px] items-center gap-3 text-base font-extrabold transition-colors hover:text-[#7DFF62]">
+          <Link href="/players/new" className="flex min-h-[58px] items-center gap-3 text-[17px] font-bold transition-colors hover:text-[#7DFF62]">
             <span className="grid size-11 place-items-center rounded-full border-2 border-dashed border-white/30"><UserPlus size={18} aria-hidden="true" /></span>Add a name
           </Link>
         </li>
@@ -147,7 +147,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
       {iHost && !offered && people.some((p) => p.role !== "host" && p.userId && p.joined) && (
         <Link href="/admin/people/host" className={`${PANEL} group mt-3.5 flex items-center gap-3 transition-colors hover:border-white/30`}>
           <KeyRound size={20} aria-hidden="true" className="shrink-0 text-cyan-300" />
-          <span className="min-w-0 flex-1 leading-tight"><span className="block text-base font-extrabold">Hand over to a new host</span><span className="text-[15px] text-white/65">If you&apos;re leaving, or just want a rest</span></span>
+          <span className="min-w-0 flex-1 leading-tight"><span className="block text-[17px] font-bold">Hand over to a new host</span><span className="text-[15px] text-[#C9C4B8]">If you&apos;re leaving, or just want a rest</span></span>
           <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-white/55" />
         </Link>
       )}
@@ -155,8 +155,8 @@ export default function People({ group, site, join, people, asking, me, iHost, o
       {open === "link" && (
         <Sheet title="The group's link" close={() => setOpen(null)}>
           <GroupCard look={group} name={group.name} className="mt-4" art={<QrSquare text={link} className="w-[7.5rem] p-2.5" />}>
-            <p className="mt-2 text-sm">Scan it, or type</p>
-            <p className="text-[1.35rem] font-extrabold leading-tight tracking-[0.05em] text-white">{showCode(code)}</p>
+            <p className="mt-2 text-[15px]">Scan it, or type</p>
+            <p className="text-[1.35rem] font-bold leading-tight tracking-[0.05em] text-white">{showCode(code)}</p>
           </GroupCard>
           <div className="mt-4 grid gap-2.5">
             <a href={whatsappShareUrl(inviteWords(group.name, link))} target="_blank" rel="noopener noreferrer" className={GO}><MessageCircle size={20} aria-hidden="true" />Send it on WhatsApp</a>
@@ -177,7 +177,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
       )}
       {open && open !== "link" && taking && (
         <Sheet title={open.userId ? `Take ${open.name} out?` : `Take ${open.name} off the list?`} close={shut}>
-          <div className={`${PANEL} mt-4 divide-y divide-white/[0.08] !py-1`}>
+          <div className={`${PANEL} mt-4 divide-y divide-white/[0.08] !py-0`}>
             {(open.userId ? [
               ["Their nights stay", "And so does anything that's owed, either way"],
               [ownInvites ? "They won't be in the group any more" : "They won't see the group any more", "They aren't sent an alert about it"],
@@ -185,7 +185,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
             ] : [
               ["Any nights stay", "And so does anything that's owed"],
               ["Changed your mind?", "Add the name again and it's all still there"],
-            ]).map(([what, why]) => <p key={what} className="py-3 leading-tight"><span className="block text-base font-extrabold">{what}</span><span className="text-[15px] text-white/65">{why}</span></p>)}
+            ]).map(([what, why]) => <p key={what} className="py-3 leading-tight"><span className="block text-[17px] font-bold">{what}</span><span className="text-[15px] text-[#C9C4B8]">{why}</span></p>)}
           </div>
           <div className="mt-4 grid gap-2.5">
             <button type="button" onClick={shut} className={PLAIN}>Keep {open.name}</button>
@@ -200,7 +200,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
 function Row({ title, why, tap }: { title: string; why: string; tap: () => void }) {
   return (
     <button type="button" onClick={tap} className={`${PANEL} group mt-3.5 flex w-full items-center gap-3 text-left transition-colors hover:border-white/30`}>
-      <span className="min-w-0 flex-1 leading-tight"><span className="block text-base font-extrabold">{title}</span><span className="text-[15px] text-white/65">{why}</span></span>
+      <span className="min-w-0 flex-1 leading-tight"><span className="block text-[17px] font-bold">{title}</span><span className="text-[15px] text-[#C9C4B8]">{why}</span></span>
       <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-white/55 transition-transform group-hover:translate-x-0.5" />
     </button>
   );

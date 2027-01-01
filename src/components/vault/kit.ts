@@ -17,3 +17,12 @@ export const VEIL = "fixed inset-0 z-[60] flex items-end justify-center bg-black
 /** Comes up from the bottom of a phone, and sits in the middle of anything bigger. */
 export const SHEET =
   "relative w-full overflow-y-auto rounded-t-[20px] bg-[linear-gradient(#15171A,#070909_120px)] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 text-white shadow-[0_-1px_0_#59636B,0_-20px_60px_#000] outline-none sm:max-w-md sm:rounded-[20px]";
+
+const LITTLE = "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] font-bold transition-colors disabled:opacity-50";
+export const SMALL = `${LITTLE} text-white shadow-[inset_0_0_0_1.5px_#59636B] hover:bg-white/5`;
+export const SMALL_GO = `${LITTLE} text-[#7DFF62] shadow-[inset_0_0_0_1.5px_#7DFF62] hover:bg-[#7DFF62]/10`;
+export const SMALL_STOP = `${LITTLE} text-red-400 shadow-[inset_0_0_0_1.5px_rgba(255,111,97,0.7)] hover:bg-red-500/10`;
+
+/** One of a few to pick from. Picked has a thick ring and a lit ground, so it isn't told by colour alone. */
+export const choice = (on: boolean) =>
+  `min-h-11 rounded-[10px] text-[15px] font-bold transition-colors disabled:opacity-60 ${on ? "bg-[#0b2411] text-[#7DFF62] shadow-[inset_0_0_0_2px_#7DFF62]" : "bg-black/50 text-white/85 shadow-[inset_0_0_0_1px_#59636B] hover:shadow-[inset_0_0_0_1px_#C9C4B8]"}`;

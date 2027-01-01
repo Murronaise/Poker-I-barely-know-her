@@ -37,13 +37,13 @@ export default function Stage({ colour, glow, back, step, wide, foot, children, 
           {(back || step) && (
             <div className="mt-3 flex h-11 items-center gap-2">
               {back && (
-                <button type="button" onClick={back} aria-label="Back" className="-ml-3 grid size-11 shrink-0 place-items-center text-white/70 hover:text-white">
+                <button type="button" onClick={back} aria-label="Back" className="-ml-3 grid size-11 shrink-0 place-items-center text-[#C9C4B8] hover:text-white">
                   <ChevronLeft size={28} aria-hidden="true" />
                 </button>
               )}
               {step && (
                 <div role="img" aria-label={`Step ${step} of 3`} className="flex flex-1 gap-1.5">
-                  {[1, 2, 3].map((n) => <span key={n} className={`h-[5px] flex-1 rounded-full transition-colors ${n <= step ? "bg-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.5)]" : "bg-white/15"}`} />)}
+                  {[1, 2, 3].map((n) => <span key={n} className={`h-[5px] flex-1 rounded-full transition-colors ${n <= step ? "bg-[#7DFF62]" : "bg-white/15"}`} />)}
                 </div>
               )}
             </div>

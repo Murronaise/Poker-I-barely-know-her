@@ -1,0 +1,21 @@
+.wall { container-type: inline-size; }
+.cabinet { --u: calc(100cqw / 390); position: relative; height: calc(346 * var(--u)); background: url(/vault/host/cabinet.webp) 0 0 / 100% 100%; }
+/* What's in the box, seen once its door is open. */
+.box { position: absolute; width: calc(176 * var(--u)); height: calc(92 * var(--u)); perspective: calc(900 * var(--u)); text-align: left; background: radial-gradient(ellipse at 50% 30%, #4a4338, #17140f 62%, #0a0908); box-shadow: inset 0 calc(6 * var(--u)) calc(16 * var(--u)) #000; }
+.box > img { position: absolute; left: 50%; bottom: 2%; height: 92%; width: 70%; translate: -50% 0; object-fit: contain; }
+/* The same picture again, moved along to this door, so it can swing out of the way. */
+.door { position: absolute; inset: 0; display: grid; align-content: center; gap: calc(3 * var(--u)); padding: 0 calc(42 * var(--u)) 0 calc(18 * var(--u)); background: url(/vault/host/cabinet.webp) calc(-1 * var(--x)) calc(-1 * var(--y)) / calc(390 * var(--u)) calc(346 * var(--u)); transform-origin: 0 50%; transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1), filter 0.2s; backface-visibility: hidden; text-shadow: 0 1px 3px #000c; }
+.box:hover .door { filter: brightness(1.12); }
+.box[aria-expanded="true"] .door { transform: rotateY(-102deg); }
+.name { display: flex; align-items: center; gap: calc(5 * var(--u)); white-space: nowrap; font-size: calc(16.5 * var(--u)); line-height: 1.15; font-weight: 700; color: #f5e2b8; }
+.name[data-long] { gap: calc(3 * var(--u)); font-size: calc(14 * var(--u)); }
+.line { font-size: max(12px, calc(13.5 * var(--u))); line-height: 1.15; font-weight: 600; }
+.line[data-tone="plain"] { color: #d6d0c3; }
+.line[data-tone="wait"] { color: #ffad4d; }
+.line[data-tone="go"] { color: #7dff62; }
+
+@media (prefers-reduced-motion: reduce) {
+  .door { transition: none; }
+}
+
+.name > img { width: calc(22 * var(--u)) !important; height: calc(22 * var(--u)) !important; }

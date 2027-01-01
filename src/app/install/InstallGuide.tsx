@@ -15,13 +15,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   BellRing,
+  Brass,
   CircleChevronDown,
   CircleCheck,
   CircleUser,
   Compass,
   Copy,
   Download,
-  Globe,
   Menu,
   MonitorSmartphone,
   Pin,
@@ -49,6 +49,7 @@ import {
   ViewMoreVisual,
 } from "./StepVisuals";
 import { runInstallPrompt, useCanOneTapInstall } from "@/components/InstallPrompt";
+import { GO, SMALL, SMALL_GO, WORDS, choice } from "@/components/vault/kit";
 import BackLink from "@/components/BackLink";
 import { usePushStatus, type PushStatus } from "@/lib/use-push-status";
 
@@ -62,7 +63,7 @@ type Step = {
 
 /** Names of on-screen buttons and menu items, styled so they stand out. */
 function Ui({ children }: { children: ReactNode }) {
-  return <span className="font-semibold text-white/85">{children}</span>;
+  return <span className="font-semibold text-white">{children}</span>;
 }
 
 const IPHONE_STEPS: Step[] = [
@@ -174,7 +175,7 @@ function iphoneBrowserSteps(browser: string): Step[] {
 
 const ANDROID_STEPS: Step[] = [
   {
-    icon: Globe,
+    icon: Compass,
     title: "Open this page in Chrome",
     body: <>Most Android browsers work, but Chrome gives the smoothest install.</>,
   },
@@ -229,29 +230,24 @@ export default function InstallGuide() {
   const iphoneSteps = browser ? iphoneBrowserSteps(browser) : IPHONE_STEPS;
 
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5 safe-pb">
-      <div className="max-w-3xl mx-auto pb-8">
-        <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
+    <main className="flex-1 bg-[#070909] text-white safe-pb md:min-h-0 md:overflow-auto">
+      <div className="mx-auto w-full max-w-[520px] px-5 pb-8 pt-3">
+        <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-3" />
         {/* Hero */}
-        <header className="flex items-center gap-4 mb-6">
+        <header className="mb-4 flex items-start gap-4">
           <div className="rise-in shrink-0">
             <Image
               src="/icons/icon-192.png"
-              alt="Poker Tracker app icon"
+              alt="The app's icon"
               width={72}
               height={72}
-              className="rounded-2xl border border-white/10 shadow-[0_0_30px_rgba(57,255,20,0.35)]"
+              className="rounded-2xl"
             />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-black text-[#7DFF62]">
-              Install
-            </p>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none mt-1">
-              Get <span className="text-shimmer">the app</span>
-            </h1>
-            <p className="text-white/60 text-sm md:text-base mt-2 leading-relaxed">
-              Put Poker Tracker on your home screen. It opens full-screen like a real app, and
+            <h1 className="text-[26px] font-bold leading-tight">Get the app</h1>
+            <p className="mt-1 text-[17px] leading-snug text-[#C9C4B8]">
+              Put it on your home screen. It opens full-screen like a real app, and
               it&apos;s how you get game-weekend reminders.
             </p>
           </div>
@@ -297,21 +293,15 @@ export default function InstallGuide() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut", delay: 0.2 }}
           aria-labelledby="install-notifications"
-          className="relative mt-4 overflow-hidden rounded-2xl border border-[#7DFF62]/30 bg-white/5 backdrop-blur-xl p-5 md:p-6 shadow-[0_0_40px_rgba(57,255,20,0.08)]"
+          className="mt-4 border-t border-[#59636B]/60 pt-5"
         >
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-br from-[#7DFF62]/10 via-transparent to-cyan-400/5 pointer-events-none"
-          />
-          <div className="relative">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="p-2.5 rounded-xl border border-[#7DFF62]/30 bg-[#7DFF62]/10 shrink-0">
-                <BellRing className="text-[#7DFF62]" size={20} />
-              </div>
+          <div>
+            <div className="mb-2 flex items-center gap-3">
+              <Brass name="bell" size={28} />
               <div className="min-w-0">
                 <h2
                   id="install-notifications"
-                  className="text-xl md:text-2xl font-black tracking-tight leading-tight"
+                  className="text-[22px] font-bold leading-tight"
                 >
                   {pushOn ? "Notifications are on" : "Turn on notifications"}
                 </h2>
@@ -320,23 +310,22 @@ export default function InstallGuide() {
 
             {pushOn ? (
               <>
-                <p className="text-sm md:text-base text-white/60 leading-relaxed">
+                <p className="text-[17px] leading-snug text-[#C9C4B8]">
                   This phone will get a nudge when a game weekend is coming up. You can switch
                   them off any time on the <Ui>Me</Ui> page.
                 </p>
                 <div className="mt-5">
                   <Link
                     href="/account"
-                    className="inline-flex items-center justify-center gap-1.5 min-h-12 px-6 rounded-xl bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                    className={`${GO} w-full`}
                   >
                     Notification settings
-                    <ArrowRight size={14} />
                   </Link>
                 </div>
               </>
             ) : (
             <>
-            <p className="text-sm md:text-base text-white/60 leading-relaxed">
+            <p className="text-[17px] leading-snug text-[#C9C4B8]">
               {pushStatus === "denied" ? (
                 <>
                   This phone is blocking them. Allow notifications for this site in your
@@ -361,26 +350,25 @@ export default function InstallGuide() {
                   transition={{ delay: 0.45 + i * 0.08 }}
                   className="flex items-center gap-2"
                 >
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-xs font-bold text-white/85">
-                    <step.icon size={14} className="text-[#7DFF62]" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 text-[15px] font-bold">
+                    <step.icon size={20} aria-hidden="true" />
                     {step.label}
                   </span>
                   {i < NOTIFICATION_FLOW.length - 1 && (
-                    <ArrowRight size={14} className="text-white/50" aria-hidden="true" />
+                    <ArrowRight size={16} className="text-white/60" aria-hidden="true" />
                   )}
                 </motion.li>
               ))}
             </ol>
 
-            <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="mt-4 flex flex-col gap-3">
               <Link
                 href="/account"
-                className="inline-flex items-center justify-center gap-1.5 min-h-12 px-6 rounded-xl bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                className={`${GO} w-full`}
               >
                 Go to Me
-                <ArrowRight size={14} />
               </Link>
-              <p className="text-sm text-white/60 leading-relaxed">
+              <p className="text-[15px] leading-snug text-[#C9C4B8]">
                 On iPhone this only works in the home-screen app, not in a Safari tab, and needs
                 iOS 16.4 or newer.
               </p>
@@ -408,7 +396,7 @@ function PlatformSwitch({
   return (
     <div className="rise-in mb-4" style={{ "--rise-delay": "100ms" } as CSSProperties}>
       {!compact && (
-        <p className="mb-3 text-lg font-black tracking-tight">Which phone do you have?</p>
+        <p className="mb-3 text-[19px] font-bold">Which phone do you have?</p>
       )}
       <div role="group" aria-label="Choose your phone" className="grid grid-cols-2 gap-3">
         {PLATFORMS.map((p) => {
@@ -419,24 +407,12 @@ function PlatformSwitch({
               type="button"
               aria-pressed={active}
               onClick={() => onChange(p.id)}
-              className={`relative flex items-center justify-center gap-2 rounded-2xl border font-black tracking-tight transition-[border-color,box-shadow,background-color,padding] duration-300 ${
-                compact ? "min-h-14 px-3 py-3 text-base" : "min-h-32 flex-col px-3 py-6 text-xl"
-              } ${
-                active
-                  ? "border-[#7DFF62]/50 bg-[#7DFF62]/15 text-[#7DFF62] shadow-[0_0_30px_rgba(57,255,20,0.18)]"
-                  : "border-white/10 bg-white/5 text-white/70 hover:border-white/25 hover:text-white"
-              }`}
+              className={`${choice(active)} relative flex items-center justify-center gap-2 !text-[17px] ${compact ? "min-h-12" : "min-h-32 flex-col px-3 py-5 !text-[22px]"}`}
             >
-              <p.icon size={compact ? 20 : 32} className="text-[#7DFF62]" aria-hidden="true" />
+              <p.icon size={compact ? 22 : 34} aria-hidden="true" />
               <span>{p.label}</span>
-              {!compact && (
-                <span className="text-sm font-semibold text-white/65">{p.hint}</span>
-              )}
-              {detected === p.id && !compact && (
-                <span className="absolute top-2 right-2 text-xs font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded px-1.5 py-0.5">
-                  This one
-                </span>
-              )}
+              {!compact && <span className="text-[15px] font-medium text-[#C9C4B8]">{p.hint}</span>}
+              {detected === p.id && !compact && <span className="text-[14px] font-bold">This one</span>}
             </button>
           );
         })}
@@ -455,9 +431,8 @@ function OneTapInstall() {
       onClick={runInstallPrompt}
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="mb-5 flex w-full min-h-14 items-center justify-center gap-2 rounded-xl bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+      className={`${GO} mb-4 w-full`}
     >
-      <Download size={18} aria-hidden="true" />
       Install app
     </motion.button>
   );
@@ -488,64 +463,32 @@ function PlatformPanel({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className={`relative rounded-2xl border bg-white/5 backdrop-blur-xl p-5 md:p-6 ${
-        thisDevice
-          ? "border-[#7DFF62]/40 shadow-[0_0_30px_rgba(57,255,20,0.12)]"
-          : "border-white/10"
-      }`}
+      className="pt-2"
     >
-      <div className="flex items-center gap-3 mb-5">
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-black text-white/55">
-            {eyebrow}
-          </p>
-          <h2 className="text-xl md:text-2xl font-black tracking-tight leading-tight">
-            {title}
-          </h2>
-        </div>
-        {thisDevice && (
-          <span className="text-sm font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded px-1.5 py-0.5 shrink-0">
-            This device
-          </span>
-        )}
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <h2 className="text-[22px] font-bold leading-tight">{title}</h2>
+        <p className="text-[15px] font-semibold text-[#C9C4B8]">{thisDevice ? `${eyebrow}, this device` : eyebrow}</p>
       </div>
 
       {action}
 
-      <ol className="space-y-4">
+      <ol>
         {steps.map((step, i) => (
-          <motion.li
-            key={step.title}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.08 + i * 0.06 }}
-            className="flex items-start gap-3"
-          >
-            <div className="relative shrink-0">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl border border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]">
-                <step.icon size={18} aria-hidden="true" />
-              </span>
-              <span className="absolute -top-1.5 -left-1.5 flex items-center justify-center w-5 h-5 rounded-full border border-[#7DFF62]/50 bg-[#070909] font-mono text-xs font-black text-[#7DFF62]">
-                {i + 1}
-              </span>
-            </div>
-            <div className="min-w-0 pt-0.5">
-              <h3 className="text-sm md:text-base font-bold text-white leading-snug">
-                {step.title}
-              </h3>
-              <p className="text-xs md:text-sm text-white/60 leading-relaxed mt-0.5">
-                {step.body}
-              </p>
+          <li key={step.title} className="flex items-start gap-3.5 border-b border-white/[0.08] py-3.5">
+            <step.icon size={28} className="shrink-0" aria-hidden="true" />
+            <div className="min-w-0">
+              <h3 className="text-[17px] font-bold leading-tight">{i + 1}. {step.title}</h3>
+              <p className="mt-1 text-[15px] leading-snug text-[#C9C4B8]">{step.body}</p>
               {step.visual}
             </div>
-          </motion.li>
+          </li>
         ))}
       </ol>
       {footer}
       <button
         type="button"
         onClick={() => onSwitch(other.to)}
-        className="mt-5 w-full min-h-12 rounded-xl border border-white/10 text-xs font-bold text-white/65 hover:text-white hover:border-white/25 transition-colors"
+        className={`${WORDS} mt-3 w-full justify-center`}
       >
         {other.label}
       </button>
@@ -556,20 +499,18 @@ function PlatformPanel({
 /** One-off tweak that turns five taps into three on every future install. */
 function PinTip() {
   return (
-    <div className="mt-5 rounded-xl border border-cyan-400/25 bg-cyan-400/5 p-3.5">
-      <div className="flex items-center gap-2">
-        <Pin size={14} className="text-cyan-400 shrink-0" aria-hidden="true" />
-        <p className="text-sm font-black text-cyan-400">
-          Make it quicker next time
+    <div className="flex items-start gap-3.5 border-b border-white/[0.08] py-3.5">
+      <Pin size={28} className="shrink-0" aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="text-[17px] font-bold leading-tight">Make it quicker next time</p>
+        <p className="mt-1 text-[15px] leading-snug text-[#C9C4B8]">
+          In the share sheet, tap <Ui>View More</Ui>, scroll to the bottom and tap{" "}
+          <Ui>Edit Actions</Ui>. Tap the green <Ui>+</Ui> next to <Ui>Add to Home Screen</Ui>{" "}
+          to add it to your favourites, then <Ui>Done</Ui>. From then on it&apos;s right at the
+          top of Share, no View More needed.
         </p>
+        <PinActionVisual />
       </div>
-      <p className="mt-1.5 text-xs md:text-sm text-white/65 leading-relaxed">
-        In the share sheet, tap <Ui>View More</Ui>, scroll to the bottom and tap{" "}
-        <Ui>Edit Actions</Ui>. Tap the green <Ui>+</Ui> next to <Ui>Add to Home Screen</Ui>{" "}
-        to add it to your favourites, then <Ui>Done</Ui>. From then on it&apos;s right at the
-        top of Share, no View More needed.
-      </p>
-      <PinActionVisual />
     </div>
   );
 }
@@ -578,8 +519,6 @@ type Banner = {
   icon: ComponentType<LucideProps>;
   title: string;
   body: string;
-  tone: string;
-  iconTone: string;
 };
 
 const BANNERS: Partial<Record<InstallEnvironment, Banner>> = {
@@ -587,22 +526,16 @@ const BANNERS: Partial<Record<InstallEnvironment, Banner>> = {
     icon: CircleCheck,
     title: "You're in the app",
     body: "Last step: turn on notifications so you get game-weekend reminders.",
-    tone: "border-[#7DFF62]/40 bg-[#7DFF62]/10",
-    iconTone: "text-[#7DFF62]",
   },
   "ios-in-app": {
     icon: Compass,
     title: "Open this page in Safari first",
     body: "You're in another app's built-in browser, which can't add to your home screen.",
-    tone: "border-yellow-400/40 bg-yellow-400/10",
-    iconTone: "text-yellow-400",
   },
   desktop: {
     icon: MonitorSmartphone,
     title: "On a computer?",
     body: "These steps are for your phone. Open this page there.",
-    tone: "border-cyan-400/40 bg-cyan-400/10",
-    iconTone: "text-cyan-400",
   },
 };
 
@@ -653,25 +586,20 @@ function StatusBanner({
     }
   };
 
-  const buttonClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-black shrink-0 transition-colors";
-
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className={`flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-3 md:py-4 mb-4 ${banner.tone}`}
+      className="mb-5 border-y border-[#93692F] py-3.5"
     >
-      <div className="flex items-center gap-3 flex-1 min-w-0">
-        <Icon size={20} className={`shrink-0 ${banner.iconTone}`} />
+      <div className="flex items-center gap-3.5">
+        <Icon size={28} className="shrink-0" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="text-sm font-black text-white/80">
-            {banner.title}
-          </p>
-          <p className="text-sm text-white/60">{body}</p>
+          <p className="text-[17px] font-bold leading-tight">{banner.title}</p>
+          <p className="mt-0.5 text-[15px] leading-snug text-[#C9C4B8]">{body}</p>
           {inApp && safariFailed && (
-            <p className="text-xs text-white/60 mt-1">
+            <p className="mt-1 text-[15px] leading-snug text-[#C9C4B8]">
               Most apps have <Ui>Open in Safari</Ui> (or <Ui>Open in browser</Ui>) in their{" "}
               <Ui>•••</Ui> or share menu.
             </p>
@@ -681,33 +609,32 @@ function StatusBanner({
       {env === "installed" ? (
         <Link
           href="/account"
-          className="inline-flex items-center justify-center gap-1 text-sm font-black text-[#7DFF62] shrink-0"
+          className={`${WORDS} ml-[42px]`}
         >
-          Account
-          <ArrowRight size={14} />
+          Go to Me
         </Link>
       ) : inApp ? (
-        <div className="flex gap-2 shrink-0">
+        <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={onOpenSafari}
-            className={`${buttonClass} bg-yellow-400/20 hover:bg-yellow-400/30 border border-yellow-400/50 text-yellow-300`}
+            className={SMALL_GO}
           >
-            <Compass size={14} />
+            <Compass size={18} aria-hidden="true" />
             Open in Safari
           </button>
           <button
             type="button"
             onClick={onCopy}
-            className={`${buttonClass} border border-white/15 text-white/70 hover:text-white`}
+            className={SMALL}
           >
-            <Copy size={14} />
+            <Copy size={18} aria-hidden="true" />
             Copy link
           </button>
         </div>
       ) : (
-        <button type="button" onClick={onCopy} className={`${buttonClass} ${banner.iconTone}`}>
-          <Copy size={14} />
+        <button type="button" onClick={onCopy} className={`${SMALL} mt-3`}>
+          <Copy size={18} aria-hidden="true" />
           Copy link
         </button>
       )}

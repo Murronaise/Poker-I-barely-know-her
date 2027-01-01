@@ -19,9 +19,9 @@ type UserMap = Record<string, { player_name: string; avatar_url: string | null }
 
 const RESPONSES: RsvpResponse[] = ["yes", "maybe", "no"];
 const ON: Record<RsvpResponse, string> = {
-  yes: "border-[#7DFF62] bg-[#7DFF62] text-[#07130a] shadow-[0_0_12px_rgba(57,255,20,0.28)]",
-  maybe: "border-amber-400/65 bg-amber-400/20 text-amber-300",
-  no: "border-red-500/60 bg-red-500/15 text-red-400",
+  yes: "border-[#7DFF62] text-[#7DFF62]",
+  maybe: "border-[#FF9F2E] text-[#FF9F2E]",
+  no: "border-[#FF6F61] text-[#FF6F61]",
 };
 // A name, then a column per night. The headings and the rows have to line up.
 const COLUMNS =
@@ -60,30 +60,26 @@ function PersonCard({ row, nights, open, hostId, users, delay, invite, onToggle,
   const name = mine ? "You" : person.name;
   const line = !open ? howLine(row, hostId, users) : mine ? "What's your answer?" : `What did ${name} say?`;
   const summary = nights.map((n, i) => `${nightPart(n.game_date, { weekday: "long" })} ${says[i] ? ANSWER_WORDS[says[i].response].toLowerCase() : "no answer"}`);
-  const quick = "flex min-h-11 items-center justify-center gap-[7px] rounded-xl border border-white/15 bg-white/5 px-1 text-[13px] font-extrabold transition-all hover:bg-white/10 active:scale-[0.97] min-[360px]:text-sm";
+  const quick = "flex min-h-11 items-center justify-center gap-[7px] rounded-[10px] border border-[#59636B] px-1 text-[13px] font-extrabold transition-all hover:bg-white/10 active:scale-[0.97] min-[360px]:text-sm";
 
   return (
     <li
       data-open={open || undefined}
       style={{ "--rise-delay": `${delay}ms` } as CSSProperties}
-      className={`rise-in mb-[5px] rounded-[15px] border transition-[border-color,box-shadow] duration-200 ${
-        open
-          ? "border-cyan-400/55 bg-[linear-gradient(rgba(232,201,143,0.09),rgba(255,255,255,0.03))] px-[11px] pb-3 pt-2.5 shadow-[0_0_26px_rgba(232,201,143,0.13)]"
-          : "border-white/[0.09] bg-white/[0.045] hover:border-white/20"
-      }`}
+      className={`rise-in border-b border-white/[0.08] ${open ? "pb-4 pt-2" : ""}`}
     >
       <button
         type="button"
         aria-expanded={open}
         aria-label={`${name}: ${summary.join(", ")}`}
         onClick={(e) => onToggle(row, e.currentTarget.parentElement!)}
-        className={`w-full select-none rounded-[14px] text-left focus-visible:outline-2 focus-visible:outline-cyan-300 ${open ? "flex min-h-11 items-center justify-between gap-2" : `${COLUMNS} px-2.5 py-1.5`}`}
+        className={`w-full select-none rounded-[14px] text-left focus-visible:outline-2 focus-visible:outline-cyan-300 ${open ? "flex min-h-11 items-center justify-between gap-2" : `${COLUMNS} py-2`}`}
       >
         <span className="flex min-w-0 items-center gap-2.5">
-          <PlayerAvatar name={person.name} avatarUrl={person.photo} size={open ? 42 : 36} festiveHat="none" className="rounded-full border border-white/15" />
+          <PlayerAvatar name={person.name} avatarUrl={person.photo} size={open ? 42 : 36} festiveHat="none" className="rounded-full" />
           <span className="min-w-0">
             <span className={`block font-extrabold leading-tight ${open ? "text-lg [overflow-wrap:anywhere]" : "truncate text-base"}`}>{name}</span>
-            {line && <span className="block text-[12.5px] font-semibold leading-tight text-white/60">{line}</span>}
+            {line && <span className="block text-[13px] font-semibold leading-tight text-white/60">{line}</span>}
           </span>
         </span>
         {open ? (
@@ -126,7 +122,7 @@ function PersonCard({ row, nights, open, hostId, users, delay, invite, onToggle,
                     type="button"
                     aria-pressed={on}
                     onClick={() => void onTap(person, [night], [says[i]], r)}
-                    className={`flex min-h-[46px] items-center justify-center gap-1 rounded-xl border text-[13px] font-extrabold transition-all active:scale-95 min-[360px]:gap-1.5 min-[360px]:text-[14.5px] ${on ? ON[r] : "border-white/10 bg-white/[0.045] text-white/80 hover:bg-white/10"}`}
+                    className={`flex min-h-[46px] items-center justify-center gap-1 rounded-xl border text-[13px] font-extrabold transition-all active:scale-95 min-[360px]:gap-1.5 min-[360px]:text-[14.5px] ${on ? ON[r] : "border-[#59636B] bg-black/60 text-[#C9C4B8] hover:bg-white/5"}`}
                   >
                     {r === "yes" && <Check size={15} strokeWidth={3} aria-hidden="true" />}
                     {r === "no" && <X size={15} strokeWidth={3} aria-hidden="true" />}
@@ -147,7 +143,7 @@ function PersonCard({ row, nights, open, hostId, users, delay, invite, onToggle,
                 type="button"
                 onClick={() => onInvite(person)}
                 disabled={invite.busy !== null}
-                className="flex min-h-11 shrink-0 items-center gap-[7px] rounded-xl border border-cyan-400/50 bg-cyan-400/10 px-3.5 text-sm font-extrabold text-cyan-300 transition-colors hover:bg-cyan-400/20 disabled:opacity-60"
+                className="flex min-h-11 shrink-0 items-center gap-[7px] rounded-full border-2 border-[#7DFF62] px-4 text-[15px] font-bold text-[#7DFF62] transition-colors hover:bg-[#7DFF62]/10 disabled:opacity-60"
               >
                 {invite.busy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Send size={15} aria-hidden="true" />}
                 {invite.busy ? "Making it…" : person.invited ? "Send again" : "Send invite"}
@@ -252,9 +248,9 @@ export function AnswersSheet({ nights, rsvps, answers, hostId, users, onClose }:
   const group = (label: string, list: AnswerRow[]) =>
     list.length > 0 && (
       <>
-        <h3 className="mx-0.5 mb-1.5 mt-2.5 flex items-center gap-[7px] text-xs font-black tracking-tight text-white/60">
+        <h3 className="mt-4 flex items-baseline gap-2 text-[17px] font-bold text-white">
           {label}
-          <span className="rounded-full bg-white/10 px-[7px] py-px tracking-normal tabular-nums text-white">{list.length}</span>
+          <span className="text-[15px] font-semibold text-[#C9C4B8]">{list.length}</span>
         </h3>
         <ul>{list.map(card)}</ul>
       </>
@@ -286,34 +282,26 @@ export function AnswersSheet({ nights, rsvps, answers, hostId, users, onClose }:
         transition={{ type: "spring", damping: 30, stiffness: 340 }}
         onClick={(e) => e.stopPropagation()}
         style={{ "--nights": nights.length } as CSSProperties}
-        className="relative flex h-[92dvh] w-full max-w-md flex-col rounded-t-3xl border border-b-0 border-white/10 bg-[#070909] px-3.5 pt-6 text-[#FBF2E0] shadow-[0_-10px_60px_rgba(0,0,0,0.6)] outline-none sm:h-[min(88dvh,800px)] sm:rounded-3xl sm:border-b"
+        className="relative flex h-[92dvh] w-full max-w-md flex-col rounded-t-[20px] bg-[linear-gradient(#15171A,#070909_120px)] px-5 pt-5 text-white shadow-[0_-1px_0_#59636B,0_-20px_60px_#000] outline-none sm:h-[min(88dvh,800px)] sm:rounded-[20px]"
       >
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#7DFF62]/70 to-transparent" />
-        <span aria-hidden="true" className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-white/20 sm:hidden" />
-
-        <div className="flex items-center gap-[13px]">
-          <div aria-hidden="true" className="min-w-[66px] shrink-0 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-2 text-center">
-            <span className="block text-sm font-black text-cyan-300/85">{span({ month: "short" })}</span>
-            <span className="block whitespace-nowrap text-[21px] font-black leading-tight tracking-tight tabular-nums">{span({ day: "numeric" })}</span>
-          </div>
+        <div className="mb-3 flex items-start gap-3">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-xl font-black leading-tight tracking-tight">Who&apos;s said what</h2>
-            <p className="mt-[3px] text-sm font-semibold leading-snug text-white/65">Tap a name to add their answer.</p>
+            <h2 id={titleId} className="text-[22px] font-bold leading-tight">Who&apos;s said what</h2>
+            <p className="mt-1 text-[15px] leading-snug text-[#C9C4B8]">{span({ day: "numeric" })} {span({ month: "short" })}. Tap a name to add their answer.</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1 -mt-1.5 ml-auto grid size-11 shrink-0 place-items-center self-start rounded-full border border-white/10 bg-white/5 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            className="-mr-2 -mt-2 ml-auto grid size-11 shrink-0 place-items-center text-[#C9C4B8] hover:text-white"
           >
             <X size={18} strokeWidth={3} aria-hidden="true" />
           </button>
         </div>
-        <div aria-hidden="true" className="mb-[9px] mt-[13px] h-px shrink-0 bg-[repeating-linear-gradient(to_right,rgba(255,255,255,0.18)_0_4px,transparent_4px_8px)]" />
 
         {answers.people ? (
           <>
-            <div className={`${COLUMNS} shrink-0 px-[11px] pb-2`}>
+            <div className={`${COLUMNS} shrink-0 pb-2`}>
               <span />
               {nights.map((n, i) => (
                 <span key={n.id} className="whitespace-nowrap text-center text-sm font-black leading-[1.3] text-white/75">
@@ -323,7 +311,7 @@ export function AnswersSheet({ nights, rsvps, answers, hostId, users, onClose }:
                 </span>
               ))}
             </div>
-            <div ref={listRef} className="-mx-3.5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pb-[calc(1.125rem+env(safe-area-inset-bottom))]">
+            <div ref={listRef} className="-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(1.125rem+env(safe-area-inset-bottom))]">
               {group("No answer yet", waiting)}
               {group("Answered", answered)}
               {others.length > 0 && (
@@ -345,7 +333,7 @@ export function AnswersSheet({ nights, rsvps, answers, hostId, users, onClose }:
         ) : (
           <div role="status" aria-label="Loading the players" className="mt-10">
             {Array.from({ length: 7 }, (_, i) => (
-              <div key={i} className="mb-[5px] h-[50px] animate-pulse rounded-[15px] bg-white/5" />
+              <div key={i} className="mb-1 h-[52px] animate-pulse rounded-md bg-white/5" />
             ))}
           </div>
         )}

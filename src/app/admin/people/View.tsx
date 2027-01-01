@@ -25,7 +25,7 @@ export default async function View({ groupId }: { groupId: string }) {
   const [{ group, people, join, offered }, asking] = await Promise.all([peopleIn(groupId), askingToJoin(groupId)]);
   const now = new Date().getTime();
   return (
-    <PageFrame back={["/admin", "Admin"]} title="People">
+    <PageFrame back={["/admin", "Host tools"]} icon="players" title="People">
       <People
         group={group} site={SITE_URL} join={join} people={people} me={user.id} iHost={role === "host"} offered={offered} ownInvites={groupId === GROUP_ONE}
         asking={asking.map((a) => ({ ...a, when: ago(a.at, now) }))}

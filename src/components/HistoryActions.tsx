@@ -90,7 +90,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
   const handleDelete = async () => {
     const sure = await askToConfirm({
       title: "Delete this game?",
-      body: "It comes out of the history, stats and leaderboards for everyone. You can bring it back from Admin Tools, under Restore games.",
+      body: "It comes out of the history, stats and leaderboards for everyone. You can bring it back from Host tools, under Restore games.",
       confirmLabel: "Delete",
       tone: "danger",
     });

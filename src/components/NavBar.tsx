@@ -52,7 +52,7 @@ const secondaryLinks: MenuLink[] = [
   { href: "/changelog", label: "What's New", icon: Sparkles },
   { href: "/install", label: "Install the App", icon: Download },
 ];
-const ADMIN_LINK: MenuLink = { href: "/admin", label: "Admin tools", icon: Shield };
+const ADMIN_LINK: MenuLink = { href: "/admin", label: "Host tools", icon: Shield };
 
 // On phones these destinations live in the <BottomTabBar>, so the hamburger
 // menu only lists the rest (plus the account items).
@@ -382,7 +382,7 @@ export default function NavBar() {
                       <Shield
                         size={12}
                         className={`shrink-0 transition-colors ${showUserMenu ? "text-[#7DFF62]" : "text-cyan-400/80"}`}
-                        aria-label="Admin"
+                        aria-label="Host tools"
                       />
                     )}
                     <ChevronDown

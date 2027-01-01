@@ -1,6 +1,8 @@
 import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
-import { CalendarDays, Moon, TrendingUp, UserX, Users } from "@/components/icons";
+import HostFacts from "@/components/vault/HostFacts";
+import { choice } from "@/components/vault/kit";
+import { ROW, RowEnd, RowWords } from "@/components/vault/Row";
 import { getSharedData } from "@/lib/shared-data";
 import { aliasMapFromPairs, canonicalisePlayerName } from "@/lib/player-aliases";
 import { formatGameDate, todayUk } from "@/lib/format";
@@ -12,7 +14,7 @@ import {
   weekdayTurnout,
   type NightPlayed,
 } from "@/lib/attendance-analytics";
-import BackLink from "@/components/BackLink";
+import PageFrame from "@/components/groups/PageFrame";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { hostPage } from "@/lib/groups/page";
 
@@ -23,6 +25,7 @@ import { hostPage } from "@/lib/groups/page";
 
 const WEEK_CHOICES = [4, 6, 8, 12] as const;
 const DEFAULT_WEEKS = 6;
+const HEAD = "text-[19px] font-bold leading-tight";
 
 function ukTodayKey(): string {
   const d = todayUk();
@@ -71,251 +74,111 @@ export default async function View({ groupId, searchParams }: {
   const maxAvg = Math.max(1, ...trend.map((t) => t.avgPlayers ?? 0));
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(232,201,143,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(232,201,143,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+    <PageFrame
+      back={["/admin", "Host tools"]}
+      icon="dates"
+      title="Attendance"
+      lead="Who's drifted away, which night works best, and how turnout is moving."
+      direct
+    >
+      <HostFacts
+        facts={[
+          ["Nights", summary.games.toLocaleString()],
+          ["Players a night", summary.avgPlayers ? summary.avgPlayers.toFixed(1) : "None yet"],
+          ["Best turnout", best ? best.label : "None yet"],
+          [`Away ${weeks} weeks or more`, away.length.toLocaleString(), away.length > 0],
+        ]}
       />
-      <div className="relative max-w-5xl mx-auto">
-        <BackLink fallbackHref="/admin" fallbackLabel="Admin" direct className="mb-6" />
 
-        <header className="mb-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
-              <CalendarDays className="text-cyan-400" size={22} aria-hidden="true" />
-            </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Attendance</h1>
-          </div>
-          <p className="text-white/60 text-base mt-3">
-            Who&apos;s drifted away, which night works best, and how turnout is moving.
-          </p>
-        </header>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          <Stat
-            icon={CalendarDays}
-            label="Nights"
-            value={summary.games.toLocaleString()}
-            accent="text-cyan-400"
-            tone="border-cyan-400/20 bg-cyan-400/5"
-          />
-          <Stat
-            icon={Users}
-            label="Players a night"
-            value={summary.avgPlayers ? summary.avgPlayers.toFixed(1) : "—"}
-            accent="text-white/80"
-            tone="border-white/10 bg-white/5"
-          />
-          <Stat
-            icon={Moon}
-            label="Best turnout"
-            value={best ? best.label : "—"}
-            accent="text-white/80"
-            tone="border-white/10 bg-white/5"
-          />
-          <Stat
-            icon={UserX}
-            label={`Away ${weeks}+ wks`}
-            value={away.length.toLocaleString()}
-            accent={away.length > 0 ? "text-amber-400" : "text-[#7DFF62]"}
-            tone={away.length > 0 ? "border-amber-400/25 bg-amber-400/5" : "border-white/10 bg-white/5"}
-          />
+      <section className="pt-7">
+        <h2 className={HEAD}>Hasn&apos;t played in {weeks} weeks or more</h2>
+        <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Weeks without a game">
+          {WEEK_CHOICES.map((w) => (
+            <Link key={w} href={`/admin/attendance?weeks=${w}`} replace scroll={false} aria-current={w === weeks ? "true" : undefined} className={`${choice(w === weeks)} inline-flex items-center justify-center whitespace-pre tabular-nums`}>
+              {w}<span className="max-[374px]:sr-only"> weeks</span>
+            </Link>
+          ))}
         </div>
+        {away.length === 0 ? (
+          <p className="pt-5 text-[17px] leading-snug text-[#C9C4B8]">
+            Nobody&apos;s been away that long. {activeCount} {activeCount === 1 ? "player has" : "players have"} played recently.
+          </p>
+        ) : (
+          <ul className="pt-2">
+            {away.map((a) => (
+              <li key={a.name} className={ROW}>
+                <PlayerAvatar name={a.name} avatarUrl={shared.avatarMap[a.name]} size={44} className="shrink-0 rounded-full border border-white/20" />
+                <RowWords title={a.name} detail={`Last played ${formatGameDate(a.lastPlayedKey)}, ${a.gamesPlayed} ${a.gamesPlayed === 1 ? "night" : "nights"} in all`} />
+                <RowEnd tone="wait">{a.weeksAgo} weeks</RowEnd>
+              </li>
+            ))}
+          </ul>
+        )}
+        {neverPlayed.length > 0 && (
+          <p className="pt-4 text-[15px] leading-snug text-[#C9C4B8]">
+            <b className="text-white">Never played:</b> {neverPlayed.map((p) => p.name).join(", ")}
+          </p>
+        )}
+      </section>
 
-        {/* ---- Who hasn't played in N weeks ---- */}
-        <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
-          <div className="px-4 py-2.5 border-b border-white/10 bg-black/30 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-bold text-white/80">
-              Hasn&apos;t played in {weeks}+ weeks
-              {away.length > 0 && (
-                <span className="ml-2 inline-flex items-center rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 tabular-nums tracking-normal text-amber-300">
-                  {away.length}
+      <section className="pt-8">
+        <h2 className={HEAD}>Turnout by day of the week</h2>
+        {best && <p className="mt-0.5 text-[15px] text-[#C9C4B8]">{best.label} brings the most people out</p>}
+        <div className="space-y-2.5 pt-3">
+          {days.map((d) => {
+            const isPeak = best !== null && d.day === best.day;
+            return (
+              <div key={d.day} className="flex items-center gap-3">
+                <span className={`w-10 shrink-0 text-[15px] font-semibold ${isPeak ? "text-white" : "text-[#C9C4B8]"}`}>{d.short}</span>
+                <div className="h-6 flex-1 overflow-hidden rounded-[3px] bg-black shadow-[inset_0_0_0_1px_#ffffff14]">
+                  <div className={`h-full rounded-[3px] ${isPeak ? "bg-[linear-gradient(#F5DBA6,#C79A55)]" : "bg-[linear-gradient(#93692F,#5f4520)]"}`} style={{ width: `${(d.avgPlayers / mostPlayers) * 100}%` }} />
+                </div>
+                <span className="w-24 shrink-0 text-right text-[14px] leading-tight tabular-nums text-[#C9C4B8]">
+                  {d.games > 0 ? (
+                    <>
+                      <b className="text-[15px] text-white">{d.avgPlayers.toFixed(1)}</b> players
+                      <span className="block">{d.games} {d.games === 1 ? "night" : "nights"}</span>
+                    </>
+                  ) : (
+                    "Not played"
+                  )}
                 </span>
-              )}
-            </h2>
-            <div className="flex gap-1.5" role="group" aria-label="Weeks without a game">
-              {WEEK_CHOICES.map((w) => (
-                <Link
-                  key={w}
-                  href={`/admin/attendance?weeks=${w}`}
-                  replace
-                  scroll={false}
-                  aria-current={w === weeks ? "true" : undefined}
-                  className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 rounded-lg border text-sm font-bold tabular-nums transition-colors ${
-                    w === weeks
-                      ? "bg-cyan-400/10 border-cyan-400/50 text-cyan-300 shadow-[0_0_14px_rgba(232,201,143,0.15)]"
-                      : "bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/25"
-                  }`}
-                >
-                  {w}w
-                </Link>
-              ))}
-            </div>
-          </div>
-          {away.length === 0 ? (
-            <div className="px-4 py-8 text-center">
-              <p className="inline-flex items-center gap-2 text-xs font-bold text-cyan-300/80">
-                <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(232,201,143,0.9)]" aria-hidden="true" />
-                Nobody&apos;s been away
-              </p>
-              <p className="text-sm text-white/60 mt-2">
-                Nobody has been away {weeks}+ weeks. {activeCount} {activeCount === 1 ? "player has" : "players have"} played recently.
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-white/5">
-              {away.map((a) => (
-                <div key={a.name} className="relative flex items-center gap-3 px-4 py-3">
-                  <span aria-hidden="true" className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-amber-400/70" />
-                  <PlayerAvatar name={a.name} avatarUrl={shared.avatarMap[a.name]} size={40} className="shrink-0 rounded-full border border-white/20" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-bold text-white truncate">{a.name}</p>
-                    <p className="text-xs tabular-nums text-white/55">
-                      Last played {formatGameDate(a.lastPlayedKey)}
-                      <span className="block">{a.gamesPlayed} {a.gamesPlayed === 1 ? "night" : "nights"} in all</span>
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-xs font-bold tabular-nums text-amber-300">
-                    {a.weeksAgo} wks
-                  </span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="pt-8">
+        <h2 className={HEAD}>Players a night, by month</h2>
+        {trend.length === 0 ? (
+          <p className="pt-3 text-[17px] text-[#C9C4B8]">No nights yet</p>
+        ) : (
+          <>
+            <div className="mt-3 flex h-36 items-end gap-1 border-b border-[#93692F]">
+              {trend.map((t) => (
+                <div key={t.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                  <span className="text-[13px] font-bold tabular-nums">{t.avgPlayers !== null ? t.avgPlayers.toFixed(1) : ""}</span>
+                  {t.avgPlayers !== null ? (
+                    <div className="w-full max-w-8 rounded-t-[3px] bg-[linear-gradient(#E8C98F,#93692F)]" style={{ height: `${Math.max(6, (t.avgPlayers / maxAvg) * 100)}px` }} />
+                  ) : (
+                    <div className="h-0.5 w-full max-w-8 bg-white/15" />
+                  )}
                 </div>
               ))}
             </div>
-          )}
-          {neverPlayed.length > 0 && (
-            <p className="text-sm text-white/70 px-4 py-3 border-t border-white/10 bg-black/20">
-              <span className="font-bold text-white/85">Never played:</span>{" "}
-              {neverPlayed.map((p) => p.name).join(", ")}
-            </p>
-          )}
-        </section>
-
-        {/* ---- Turnout by weekday ---- */}
-        <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <h2 className="text-sm font-bold text-white/80">
-              Turnout by day of the week
-            </h2>
-            {best && (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-xs font-bold text-cyan-300">
-                Best: {best.short}
-              </span>
-            )}
-          </div>
-          <div className="space-y-2.5 p-4">
-            {days.map((d) => {
-              const isPeak = best !== null && d.day === best.day;
-              return (
-                <div key={d.day} className="flex items-center gap-3">
-                  <span
-                    className={`w-10 text-xs font-bold shrink-0 ${
-                      isPeak ? "text-cyan-300" : "text-white/60"
-                    }`}
-                  >
-                    {d.short}
-                  </span>
-                  {/* Track with faint gridlines at each quarter of the biggest turnout. */}
-                  <div className="flex-1 h-6 rounded-md bg-black/40 border border-white/5 overflow-hidden bg-[linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:25%_100%]">
-                    <div
-                      className={`h-full rounded-md ${
-                        isPeak
-                          ? "bg-gradient-to-r from-cyan-400/50 to-cyan-300 shadow-[0_0_12px_rgba(232,201,143,0.45)]"
-                          : "bg-gradient-to-r from-cyan-400/15 to-cyan-400/45"
-                      }`}
-                      style={{ width: `${(d.avgPlayers / mostPlayers) * 100}%` }}
-                    />
-                  </div>
-                  <span className="w-24 text-right text-xs tabular-nums text-white/60 shrink-0">
-                    {d.games > 0 ? (
-                      <>
-                        <span className="font-black text-white">{d.avgPlayers.toFixed(1)}</span> players
-                        <span className="block text-white/55">{d.games} {d.games === 1 ? "night" : "nights"}</span>
-                      </>
-                    ) : (
-                      "Not played"
-                    )}
-                  </span>
+            <div className="mt-1.5 flex gap-1 text-[13px] max-[359px]:text-[12px] tabular-nums text-[#C9C4B8]">
+              {trend.map((t) => (
+                <div key={t.key} className="min-w-0 flex-1 text-center">
+                  <p className="-mx-1 tracking-tighter">{t.label.split(" ")[0]}</p>
+                  <p>{t.games}</p>
                 </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* ---- Trend ---- */}
-        <section className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
-          <div className="flex items-center gap-2 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <TrendingUp size={13} className="text-cyan-400" aria-hidden="true" />
-            <h2 className="text-sm font-bold text-white/80">
-              Players per night, by month
-            </h2>
-          </div>
-          <div className="p-4">
-            {trend.length === 0 ? (
-              <p className="py-6 text-center text-sm font-bold text-white/80">
-                No nights yet
-              </p>
-            ) : (
-              <>
-                <div className="flex items-end gap-1.5 h-36 border-b border-cyan-400/20">
-                  {trend.map((t) => (
-                    <div key={t.key} className="flex-1 min-w-0 h-full flex flex-col justify-end items-center gap-1">
-                      <span className="text-xs font-bold tabular-nums text-white/70">
-                        {t.avgPlayers !== null ? t.avgPlayers.toFixed(1) : ""}
-                      </span>
-                      {t.avgPlayers !== null ? (
-                        <div
-                          className="w-full max-w-8 rounded-t-md bg-gradient-to-t from-cyan-400/20 to-cyan-300 shadow-[0_0_10px_rgba(232,201,143,0.25)]"
-                          style={{ height: `${Math.max(6, (t.avgPlayers / maxAvg) * 100)}px` }}
-                        />
-                      ) : (
-                        <div className="w-full max-w-8 h-0.5 rounded bg-white/15" />
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-1.5 mt-2">
-                  {trend.map((t) => (
-                    <div key={t.key} className="flex-1 min-w-0 text-center">
-                      <p className="text-xs tracking-tighter text-white/60 -mx-1">{t.label.split(" ")[0]}</p>
-                      <p className="text-xs tabular-nums text-cyan-300/70">
-                        {t.games > 0 ? `${t.games}×` : "–"}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-white/60 mt-3">
-                  Bars are the average number of players a night. The small number underneath is how many nights were played that month.
-                </p>
-              </>
-            )}
-          </div>
-        </section>
-      </div>
-    </main>
-  );
-}
-
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  accent,
-  tone,
-}: {
-  icon: typeof Users;
-  label: string;
-  value: string;
-  accent: string;
-  /** Border + background tint for the readout tile. */
-  tone: string;
-}) {
-  return (
-    <div className={`rounded-xl border px-3 py-3 ${tone}`}>
-      <p className="flex items-center gap-1.5 text-xs font-bold text-white/65">
-        <Icon className={`${accent} shrink-0`} size={12} aria-hidden="true" />
-        <span className="truncate">{label}</span>
-      </p>
-      <p className={`mt-1 text-xl md:text-2xl font-black tabular-nums truncate ${accent}`}>{value}</p>
-    </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[15px] leading-snug text-[#C9C4B8]">Each bar is the average number of players a night. The number underneath is how many nights you played that month.</p>
+          </>
+        )}
+      </section>
+    </PageFrame>
   );
 }

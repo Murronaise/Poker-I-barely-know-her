@@ -14,6 +14,7 @@
 
 import { useSyncExternalStore } from "react";
 import { CircleCheck } from "@/components/icons";
+import { GO } from "@/components/vault/kit";
 import { siteAddress } from "@/lib/groups/ask-site";
 import { isTableOnPhone } from "@/lib/no-signal";
 import { getOfflineResumePath } from "@/lib/offline-resume";
@@ -41,30 +42,28 @@ export default function OfflineResumeLiveGame() {
         {/* A full load, so the phone's kept copy answers. */}
         <a
           href={siteAddress("/games/create")}
-          className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#7DFF62] text-black font-black [text-shadow:none] rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
+          className={`${GO} w-full [text-shadow:none]`}
         >
           Start a game anyway
         </a>
-        <p className="text-sm text-white/65">It runs on your phone, and saves when you&apos;re back online.</p>
+        <p className="text-[15px] leading-snug text-[#C9C4B8]">It runs on your phone, and saves when you&apos;re back online.</p>
       </div>
     ) : null;
   }
 
   return (
     <div className="flex flex-col gap-3 mt-5">
-      <div className="rounded-2xl bg-[#7DFF62]/10 border border-[#7DFF62]/30 p-4 text-left flex items-center gap-3">
-        <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#7DFF62]/15 shrink-0">
-          <CircleCheck size={16} className="text-[#7DFF62]" aria-hidden="true" />
-        </div>
+      <div className="flex items-center gap-3 border-y border-[#59636B]/60 py-3 text-left">
+        <CircleCheck size={28} className="shrink-0 text-[#7DFF62]" aria-hidden="true" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-white">Your live game is still running</p>
-          <p className="text-xs text-white/60">It&apos;s saved, right where you left it.</p>
+          <p className="text-[17px] font-bold leading-tight text-white">Your live game is still running</p>
+          <p className="text-[15px] leading-snug text-[#C9C4B8]">It&apos;s saved, right where you left it.</p>
         </div>
       </div>
 
       <a
         href={table}
-        className="w-full inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 bg-[#7DFF62] text-black font-black [text-shadow:none] rounded-2xl hover:shadow-[0_0_30px_rgba(57,255,20,0.4)] transition-all"
+        className={`${GO} w-full [text-shadow:none]`}
       >
         Resume live game
       </a>
