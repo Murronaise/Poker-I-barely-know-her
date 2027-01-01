@@ -7,7 +7,8 @@
 
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
-import { Download } from "@/components/icons";
+import { Brass } from "@/components/icons";
+import { ROW, RowWords } from "@/components/vault/Row";
 import { plainError } from "@/lib/plain-error";
 
 export default function DownloadMyDataSection() {
@@ -42,28 +43,12 @@ export default function DownloadMyDataSection() {
   };
 
   return (
-    <section
-      aria-labelledby="my-data-heading"
-      className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6"
-    >
-      <h2 id="my-data-heading" className="text-lg font-black tracking-tight mb-2">Your data</h2>
-      <p className="text-sm text-white/60 mb-5 max-w-xl">
-        Download a spreadsheet of every game you&apos;ve played: what you bought in for,
-        cashed out with, what it left you owing or owed, and whether it&apos;s been paid.
-        It only includes your own games.
-      </p>
-      <button
-        type="button"
-        onClick={download}
-        disabled={busy}
-        className="bg-[#7DFF62]/10 hover:bg-[#7DFF62]/20 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-[15px] min-h-12 px-5 rounded-xl transition-colors flex items-center gap-2 disabled:opacity-50"
-      >
-        <Download size={16} aria-hidden="true" />
-        {busy ? "Preparing…" : "Download my data"}
+    <>
+      <button type="button" onClick={download} disabled={busy} className={`${ROW} disabled:opacity-60`}>
+        <Brass name="download" size={27} />
+        <RowWords title={busy ? "Preparing…" : "Download my data"} detail="A spreadsheet of every night you've played: what you bought in for and cashed out with, what was owed, and whether it's been paid" />
       </button>
-      {error && (
-        <p role="alert" className="text-sm text-red-400 mt-3">{error}</p>
-      )}
-    </section>
+      {error && <p role="alert" className="py-3 text-[15px] font-semibold text-[#FF6F61]">{error}</p>}
+    </>
   );
 }

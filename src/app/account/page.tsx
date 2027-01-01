@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import Link, { useRouter } from "@/lib/groups/nav";
+import { useRouter } from "@/lib/groups/nav";
 import { codeHere, OWN_LOGIN } from "@/lib/groups/here";
 import { siteAddress } from "@/lib/groups/ask-site";
 import GroupRows from "@/components/groups/GroupRows";
-import { UserCircle, Save, Lock, ChevronRight, Wallet, Settings, BookOpen, KeyRound, IdCard, AlertTriangle, CheckCircle2 } from "@/components/icons";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validatePassword } from "@/lib/validation";
 import { hostHere } from "@/lib/groups/settings";
@@ -19,20 +18,24 @@ import { unregisterThisBrowser } from "@/lib/web-push-client";
 import { normaliseHandle, PROVIDER_LABEL, type PaymentHandles, type PaymentProvider } from "@/lib/payment-links";
 import { clearRegisteredPlayersCache } from "@/lib/registered-players";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
-import BackLink from "@/components/BackLink";
 import { askToConfirm, logOutQuestion } from "@/components/ConfirmDialog";
 import { hasNoRealEmail } from "@/lib/no-email";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { useMyBalance } from "@/lib/use-my-balance";
-import CollapsibleSection from "@/components/CollapsibleSection";
 import DeleteAccountSection from "@/components/DeleteAccountSection";
 import DownloadMyDataSection from "@/components/DownloadMyDataSection";
 import { accountPlayerKeys } from "@/lib/account-roster-keys";
 import { escapeIlike } from "@/lib/sql-escape";
 import { AccountSkeleton } from "./_components/AccountSkeleton";
 import MemberDashboard from "./_components/MemberDashboard";
-import SessionCard from "./_components/SessionCard";
-import { FoilEdge, IconTile, PanelHeading, LockedTag, LABEL, HINT, LOCKED_INPUT, CYAN_INPUT, HANDLE_FIELD, ERROR_BOX, SUCCESS_BOX } from "./_components/cardChrome";
+import MeCard from "./_components/MeCard";
+import SoundSettings from "./_components/SoundSettings";
+import { LockedTag, Said, LABEL, HINT, LOCKED_INPUT, HANDLE_FIELD } from "./_components/cardChrome";
+import Fold from "@/components/vault/Fold";
+import { FIELD, GO } from "@/components/vault/kit";
+import Row, { Heading, ROW, RowWords } from "@/components/vault/Row";
+import { Brass } from "@/components/icons";
+import { yearOnHome } from "@/components/home/home-year";
 import { NO_SIGNAL, plainError } from "@/lib/plain-error";
 
 type AccountUser = {
@@ -114,6 +117,13 @@ export default function AccountPage() {
       g.players.some((p) => names.includes(p.name.toLowerCase())),
     ).length;
   }, [lowerName, games, keys]);
+  // The latest year with a night in it, as on Home's wall.
+  const year = useMemo(() => {
+    if (!keys || sessionCount === 0) return null;
+    const { year: y, table } = yearOnHome(games, new Date());
+    const mine = table.filter((p) => keys.includes(p.name.toLowerCase()));
+    return mine.length ? { label: y === new Date().getFullYear() ? "this year" : `in ${y}`, pence: mine.reduce((n, p) => n + p.net, 0) } : null;
+  }, [games, keys, sessionCount]);
   const profileHref = lowerName ? `/profile/${profileSlug(originalName || playerName)}` : null;
 
   const router = useRouter();
@@ -371,357 +381,164 @@ export default function AccountPage() {
       })
     : "N/A";
 
+  const shortSince = user.created_at ? new Date(user.created_at).getFullYear() : null;
+
   return (
-    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
-      <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
-
-      <div className="max-w-3xl">
-        {/* Header: a glowing badge + gradient title, same family as Polls/Games. */}
-        <header className="flex items-center gap-4 mb-7 animate-fade-up">
-          <div className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#7DFF62]/20 via-[#7DFF62]/5 to-cyan-400/15 border border-[#7DFF62]/30 shadow-[0_0_24px_rgba(57,255,20,0.18)] flex items-center justify-center">
-            <UserCircle className="text-[#7DFF62] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} aria-hidden="true" />
-            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#070909] border border-[#7DFF62]/40 text-xs leading-none text-[#7DFF62] flex items-center justify-center">
-              ♠
-            </span>
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight leading-none bg-gradient-to-r from-white via-white to-[#7DFF62] bg-clip-text text-transparent">
-              Me
-            </h1>
-            <p className="text-white/60 text-sm md:text-base mt-1.5">Your next game, money and form</p>
-          </div>
-        </header>
-
+    <main className="flex-1 bg-[#070909] text-white md:min-h-0 md:overflow-auto">
+      <div className="mx-auto w-full max-w-[520px] pb-12">
         {profileFailed || gamesFailed ? (
-          <LoadErrorNotice
-            what={profileFailed ? "your account" : "your games"}
-            className="mb-6"
-            onRetry={() => {
-              if (profileFailed) setLoading(true);
-              setProfileFailed(false);
-              setGamesFailed(false);
-              setAttempt((n) => n + 1);
-            }}
-          />
+          <div className="px-5 pb-6 pt-3">
+            <h1 className="text-[26px] font-bold leading-tight">Me</h1>
+            <LoadErrorNotice
+              what={profileFailed ? "your account" : "your games"}
+              className="mt-4"
+              onRetry={() => {
+                if (profileFailed) setLoading(true);
+                setProfileFailed(false);
+                setGamesFailed(false);
+                setAttempt((n) => n + 1);
+              }}
+            />
+          </div>
         ) : (
-        <MemberDashboard
-          unlinked={unlinked}
-          displayName={displayName}
-          profileHref={profileHref}
-          avatarUrl={avatarUrl}
-          gamesLoaded={gamesLoaded}
-          sessionCount={sessionCount}
-          firstRun={firstRun}
-          balance={balance}
-          games={games}
-          keys={keys}
-        />
+          <>
+            <MeCard
+              name={displayName}
+              avatarUrl={avatarUrl}
+              memberSince={shortSince ? String(shortSince) : "today"}
+              photoHref={profileHref ? `${profileHref}?photo=1` : "/players"}
+              year={year}
+              monzo={normaliseHandle(monzoHandle, "monzo") ?? ""}
+              paypal={normaliseHandle(paypalHandle, "paypal") ?? ""}
+            />
+            <MemberDashboard
+              unlinked={unlinked}
+              displayName={displayName}
+              profileHref={profileHref}
+              gamesLoaded={gamesLoaded}
+              sessionCount={sessionCount}
+              firstRun={firstRun}
+              balance={balance}
+              games={games}
+              keys={keys}
+            />
+          </>
         )}
 
-        {/* Settings divider: label + fading foil rule. */}
-        <div className="flex items-center gap-3 mb-4">
-          <div className="flex items-center gap-2 shrink-0">
-            <Settings size={15} className="text-[#7DFF62]/70" aria-hidden="true" />
-            <h2 className="text-xs font-black tracking-tight text-white/65">Settings</h2>
-          </div>
-          <span aria-hidden="true" className="flex-1 h-px bg-gradient-to-r from-[#7DFF62]/40 via-white/10 to-transparent" />
-        </div>
+        <div className="px-5">
+          <section aria-label="Your account" className="pt-9">
+            <Heading>Your account</Heading>
+            {!unlinked && profileHref && <Row icon="picture" title="Your player page" detail={sessionCount > 0 ? "Your stats, trophies and rivals" : "This fills in after your first night"} href={profileHref} />}
 
-        <CollapsibleSection
-          title={linkOnly ? "Logging in" : "Your details"}
-          icon={<IconTile><UserCircle className="text-[#7DFF62]" size={16} /></IconTile>}
-          subtitle={<span className="text-xs text-white/60">{linkOnly ? "Your name and how you get in" : "Your name, email and password"}</span>}
-          defaultOpen={unlinked}
-          className="mb-4"
-        >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
-          {/* Profile. Player names are locked (review A2): history, alerts
-              and payments follow the name, so only Toby renames. */}
-          <div className="relative overflow-hidden bg-black/30 border border-white/10 rounded-2xl p-4 md:p-5 flex flex-col">
-            <FoilEdge />
-            <PanelHeading icon={<IdCard size={15} className="text-[#7DFF62]" aria-hidden="true" />} tone="green">
-              Profile
-            </PanelHeading>
-
-            <div className="space-y-4 flex-1">
-              <div>
-                <label htmlFor="account-player-name" className={LABEL}>
-                  Player name
-                </label>
-                <div className="relative">
-                  <input
-                    id="account-player-name"
-                    type="text"
-                    value={playerName}
-                    readOnly
-                    aria-readonly="true"
-                    aria-describedby="player-name-hint"
-                    className={`${LOCKED_INPUT} font-bold`}
-                  />
-                  <LockedTag />
+            {/* Player names are locked (review A2): history, alerts and payments follow the name, so only the host renames. */}
+            <Fold icon="me" title={linkOnly ? "Logging in" : "Your details"} detail={linkOnly ? "Your name and how you get in" : "Your name, email and password"} open={unlinked}>
+              <div className="space-y-5 pt-2">
+                <div>
+                  <label htmlFor="account-player-name" className={LABEL}>Player name</label>
+                  <div className="relative">
+                    <input id="account-player-name" type="text" value={playerName} readOnly aria-readonly="true" aria-describedby="player-name-hint" className={LOCKED_INPUT} />
+                    <LockedTag />
+                  </div>
+                  <p id="player-name-hint" className={HINT}>{renameHint(hostHere())}</p>
                 </div>
-                <p id="player-name-hint" className={HINT}>{renameHint(hostHere())}</p>
+                {!linkOnly && (
+                  <div>
+                    <label htmlFor="account-email" className={LABEL}>Email</label>
+                    <div className="relative">
+                      <input id="account-email" type="email" value={user.email} disabled aria-describedby="account-email-hint" className={LOCKED_INPUT} />
+                      <LockedTag />
+                    </div>
+                    <p id="account-email-hint" className={HINT}>You can&apos;t change your email</p>
+                  </div>
+                )}
+
+                {linkOnly ? (
+                  <div>
+                    <h3 className="text-[17px] font-bold">How you get in</h3>
+                    <p className={HINT}>{hostHere()} sent you a link, so there&apos;s no email or password to remember. This phone stays logged in.</p>
+                    <p className={HINT}>Changed phone, or logged out by mistake? Ask {hostHere()} to send you a new link.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleChangePassword} className="space-y-4" noValidate>
+                    <h3 className="pt-2 text-[17px] font-bold">Change your password</h3>
+                    <div>
+                      <label htmlFor="account-current-password" className={LABEL}>Current password</label>
+                      <input id="account-current-password" type="password" value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); setPwError(""); }} autoComplete="current-password" className={FIELD} />
+                    </div>
+                    <div>
+                      <label htmlFor="account-new-password" className={LABEL}>New password</label>
+                      <input id="account-new-password" type="password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setPwError(""); }} autoComplete="new-password" className={FIELD} />
+                    </div>
+                    <div>
+                      <label htmlFor="account-confirm-password" className={LABEL}>New password again</label>
+                      <input id="account-confirm-password" type="password" value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPwError(""); }} autoComplete="new-password" className={FIELD} />
+                    </div>
+                    {pwError && <Said bad>{pwError}</Said>}
+                    {pwSuccess && <Said>{pwSuccess}</Said>}
+                    <button type="submit" disabled={pwSaving} className={`${GO} w-full`}>{pwSaving ? "Saving…" : "Change it"}</button>
+                  </form>
+                )}
               </div>
+            </Fold>
 
-              {!linkOnly && (
-              <div>
-                <label htmlFor="account-email" className={LABEL}>
-                  Email
-                </label>
-                <div className="relative">
-                  <input
-                    id="account-email"
-                    type="email"
-                    value={user.email}
-                    disabled
-                    aria-describedby="account-email-hint"
-                    className={LOCKED_INPUT}
-                  />
-                  <LockedTag />
-                </div>
-                <p id="account-email-hint" className={HINT}>You can&apos;t change your email</p>
-              </div>
-              )}
-            </div>
-          </div>
+            {/* Drives the buttons that pay you, beside what people owe. */}
+            <Fold icon="wallet" title="Getting paid" detail="Your Monzo and PayPal" end={[monzoHandle && "Monzo", paypalHandle && "PayPal"].filter(Boolean).join(", ") || undefined} tone="plain">
+              <form onSubmit={handleSavePaymentHandles} className="space-y-4" noValidate>
+                <p className="text-[15px] leading-snug text-[#C9C4B8]">Add your username or paste the whole link, and people get a button that pays you.</p>
+                {([["monzo", "Monzo", monzoHandle, setMonzoHandle], ["paypal", "PayPal", paypalHandle, setPaypalHandle]] as const).map(([key, label, value, set]) => (
+                  <div key={key}>
+                    <label htmlFor={`account-${key}-handle`} className={LABEL}>{label}</label>
+                    <div className={HANDLE_FIELD}>
+                      <span className="shrink-0 text-[#C9C4B8]">{key}.me/</span>
+                      <input
+                        id={`account-${key}-handle`}
+                        type="text"
+                        value={value}
+                        onChange={(e) => { set(e.target.value); setPmError(""); }}
+                        placeholder="username"
+                        maxLength={200}
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        className="min-h-11 min-w-0 flex-1 bg-transparent font-semibold text-white outline-none placeholder:text-white/50"
+                      />
+                    </div>
+                  </div>
+                ))}
+                {pmError && <Said bad>{pmError}</Said>}
+                {pmSuccess && <Said>{pmSuccess}</Said>}
+                <button type="submit" disabled={pmSaving || profileFailed} className={`${GO} w-full`}>{pmSaving ? "Saving…" : "Save"}</button>
+              </form>
+            </Fold>
 
-          {linkOnly ? (
-          <div className="relative overflow-hidden bg-black/30 border border-white/10 rounded-2xl p-4 md:p-5">
-            <FoilEdge tone="cyan" />
-            <PanelHeading icon={<KeyRound size={15} className="text-cyan-300" aria-hidden="true" />} tone="cyan">
-              How you get in
-            </PanelHeading>
-            <p className="text-base text-white/80">
-              {hostHere()} sent you a link, so there&apos;s no email or password to remember. This phone stays logged in.
-            </p>
-            <p className="mt-3 text-base text-white/60">
-              Changed phone, or logged out by mistake? Ask {hostHere()} to send you a new link.
-            </p>
-          </div>
-          ) : (
-          /* Password */
-          <form
-            onSubmit={handleChangePassword}
-            className="relative overflow-hidden bg-black/30 border border-white/10 rounded-2xl p-4 md:p-5 flex flex-col"
-            noValidate
-          >
-            <FoilEdge tone="cyan" />
-            <PanelHeading icon={<KeyRound size={15} className="text-cyan-300" aria-hidden="true" />} tone="cyan">
-              Change your password
-            </PanelHeading>
+            <SoundSettings />
+          </section>
 
-            <div className="space-y-4 flex-1">
-              <div>
-                <label htmlFor="account-current-password" className={LABEL}>
-                  Current password
-                </label>
-                <input
-                  id="account-current-password"
-                  type="password"
-                  value={currentPassword}
-                  onChange={(e) => { setCurrentPassword(e.target.value); setPwError(""); }}
-                  autoComplete="current-password"
-                  className={CYAN_INPUT}
-                />
-              </div>
-              <div aria-hidden="true" className="h-px bg-[repeating-linear-gradient(to_right,rgba(255,255,255,0.14)_0_4px,transparent_4px_8px)]" />
-              <div>
-                <label htmlFor="account-new-password" className={LABEL}>
-                  New password
-                </label>
-                <input
-                  id="account-new-password"
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => { setNewPassword(e.target.value); setPwError(""); }}
-                  autoComplete="new-password"
-                  className={CYAN_INPUT}
-                />
-              </div>
-              <div>
-                <label htmlFor="account-confirm-password" className={LABEL}>
-                  New password again
-                </label>
-                <input
-                  id="account-confirm-password"
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => { setConfirmPassword(e.target.value); setPwError(""); }}
-                  autoComplete="new-password"
-                  className={CYAN_INPUT}
-                />
-              </div>
-
-              {pwError && (
-                <div role="alert" aria-live="polite" className={ERROR_BOX}>
-                  <AlertTriangle size={16} className="text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-sm font-semibold text-red-400">{pwError}</p>
-                </div>
-              )}
-
-              {pwSuccess && (
-                <div className={SUCCESS_BOX}>
-                  <CheckCircle2 size={16} className="text-[#7DFF62] shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-sm font-semibold text-[#7DFF62]">{pwSuccess}</p>
-                </div>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={pwSaving}
-              className="w-full min-h-11 bg-gradient-to-r from-cyan-400/25 to-cyan-400/10 hover:from-cyan-400/35 hover:to-cyan-400/20 border border-cyan-400/50 text-cyan-300 font-black text-base py-3 rounded-xl shadow-[0_0_14px_rgba(232,201,143,0.12)] hover:shadow-[0_0_22px_rgba(232,201,143,0.35)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6"
-            >
-              <Lock size={16} aria-hidden="true" />
-              {pwSaving ? "Saving…" : "Change it"}
-            </button>
-          </form>
-          )}
-        </div>
-        </CollapsibleSection>
-
-        {/* Payment handles — drives the one-tap pay buttons on each
-            settlement row. All three providers are optional; the buttons
-            only render for the ones we've got. */}
-        <CollapsibleSection
-          title="Getting paid"
-          icon={<IconTile><Wallet className="text-[#7DFF62]" size={16} /></IconTile>}
-          subtitle={<span className="text-xs text-white/60">Your Monzo and PayPal</span>}
-          className="mb-4"
-        >
-        <form
-          onSubmit={handleSavePaymentHandles}
-          className="flex flex-col"
-          noValidate
-        >
-          <p className="mb-4 text-[15px] leading-snug text-white/70">
-            Add your username or paste the whole link, and people get a button that pays you.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Each handle sits on a little "payment card" with the
-                provider's own colour as its chip. */}
-            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(135deg,rgba(255,79,64,0.10)_0%,rgba(0,0,0,0.3)_55%)] p-3.5">
-              <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-5 h-px bg-gradient-to-r from-transparent via-[#FF4F40]/60 to-transparent" />
-              <div className="flex items-center gap-2 mb-2.5">
-                <span aria-hidden="true" className="w-6 h-4 rounded-[4px] bg-gradient-to-br from-[#FF4F40] to-[#14233C] border border-white/20" />
-                <label htmlFor="account-monzo-handle" className="text-sm font-bold text-white/85">
-                  Monzo
-                </label>
-              </div>
-              <div className={HANDLE_FIELD}>
-                <span className="text-white/55 text-sm shrink-0 font-mono">monzo.me/</span>
-                <input
-                  id="account-monzo-handle"
-                  type="text"
-                  value={monzoHandle}
-                  onChange={(e) => { setMonzoHandle(e.target.value); setPmError(""); }}
-                  placeholder="username"
-                  maxLength={200}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(135deg,rgba(0,112,224,0.14)_0%,rgba(0,0,0,0.3)_55%)] p-3.5">
-              <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-5 h-px bg-gradient-to-r from-transparent via-[#3B9BFF]/60 to-transparent" />
-              <div className="flex items-center gap-2 mb-2.5">
-                <span aria-hidden="true" className="w-6 h-4 rounded-[4px] bg-gradient-to-br from-[#0070E0] to-[#003087] border border-white/20" />
-                <label htmlFor="account-paypal-handle" className="text-sm font-bold text-white/85">
-                  PayPal
-                </label>
-              </div>
-              <div className={HANDLE_FIELD}>
-                <span className="text-white/55 text-sm shrink-0 font-mono">paypal.me/</span>
-                <input
-                  id="account-paypal-handle"
-                  type="text"
-                  value={paypalHandle}
-                  onChange={(e) => { setPaypalHandle(e.target.value); setPmError(""); }}
-                  placeholder="username"
-                  maxLength={200}
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  className="flex-1 min-w-0 bg-transparent text-white font-semibold placeholder-white/50 focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          {pmError && (
-            <div role="alert" aria-live="polite" className={`${ERROR_BOX} mt-4`}>
-              <AlertTriangle size={16} className="text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-sm font-semibold text-red-400">{pmError}</p>
-            </div>
-          )}
-          {pmSuccess && (
-            <div className={`${SUCCESS_BOX} mt-4`}>
-              <CheckCircle2 size={16} className="text-[#7DFF62] shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[#7DFF62]">{pmSuccess}</p>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={pmSaving || profileFailed}
-            className="w-full sm:w-auto sm:self-start min-h-11 bg-[#7DFF62] hover:bg-[#5BFF3D] text-black font-black text-base py-3 px-6 rounded-xl shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-5"
-          >
-            <Save size={16} aria-hidden="true" />
-            {pmSaving ? "Saving..." : "Save"}
-          </button>
-        </form>
-        </CollapsibleSection>
-
-        {/* Push notifications for this browser / home-screen install */}
-        <div className="mb-4">
           <NotificationSettings />
+
+          <section aria-label="Help" className="pt-9">
+            <Heading>Help</Heading>
+            <Row icon="help" title="How it works" detail="Voting, the live table, settling up and the stats" href="/how-it-works" />
+            <Row icon="new" title="What's new" detail="What's changed in the app lately" href="/changelog" />
+            <Row icon="phone" title="Put it on your home screen" detail="So it opens like any other app" href="/install" />
+          </section>
+
+          <section aria-label="Your groups" className="pt-9">
+            <Heading>Your groups</Heading>
+            <GroupRows userId={user.id} />
+          </section>
+
+          <section aria-label="Your data" className="pt-9">
+            <Heading>Your data</Heading>
+            <DownloadMyDataSection />
+            <Row icon="lock" title="What the app knows about you" detail="And who can see it" href="/privacy" />
+            <button type="button" onClick={() => void handleLogout()} className={ROW}>
+              <Brass name="leave" size={27} />
+              <RowWords title="Log out" detail={`Member since ${memberSince}`} />
+            </button>
+            <DeleteAccountSection />
+          </section>
         </div>
-
-        {/* Self-service CSV of the player's own games and payments. The
-            /api/account/export route works out whose data it is from the
-            signed-in session on the server, not from anything sent here. */}
-        <div className="mb-4">
-          <DownloadMyDataSection />
-        </div>
-
-        {/* Revisitable guide to the app's features (UX2-3) */}
-        <Link
-          href="/how-it-works"
-          className="group relative overflow-hidden mb-4 flex items-center gap-4 bg-gradient-to-r from-cyan-400/[0.07] via-white/5 to-white/5 backdrop-blur-xl border border-white/10 hover:border-[#7DFF62]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.25)] rounded-2xl p-4 md:p-5 transition-[border-color,box-shadow]"
-        >
-          <FoilEdge tone="cyan" />
-          <div className="relative shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400/20 to-[#7DFF62]/10 border border-cyan-400/30 flex items-center justify-center">
-            <BookOpen className="text-cyan-300" size={20} aria-hidden="true" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-black tracking-tight group-hover:text-[#7DFF62] transition-colors">How it works</h2>
-            <p className="text-sm text-white/60">
-              A plain-English guide to voting, the live table, settling up and the stats.
-            </p>
-          </div>
-          <ChevronRight size={18} className="text-white/55 group-hover:text-[#7DFF62] group-hover:translate-x-0.5 transition-[color,transform] shrink-0" aria-hidden="true" />
-        </Link>
-
-        <Link
-          href="/privacy"
-          className="group mb-4 flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 transition-colors hover:border-cyan-400/50"
-        >
-          <Lock size={18} className="shrink-0 text-cyan-300" aria-hidden="true" />
-          <span className="min-w-0 flex-1 font-bold">What the app knows about you</span>
-          <ChevronRight size={18} className="shrink-0 text-white/55 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-        </Link>
-
-        <GroupRows userId={user.id} />
-
-        {/* Session info + logout: a ticket with the member-since date and a
-            tear-off stub holding the logout button. */}
-        <SessionCard memberSince={memberSince} onLogout={handleLogout} />
-
-        <DeleteAccountSection />
       </div>
     </main>
   );

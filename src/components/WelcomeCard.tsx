@@ -1,12 +1,10 @@
 "use client";
 
-import Link from "@/lib/groups/nav";
-import type { CSSProperties } from "react";
-import { Spade, CalendarCheck, Download, Trophy } from "@/components/icons";
+import Row from "@/components/vault/Row";
 
 type Props = {
   playerName: string;
-  /** Where "RSVP to next game" goes — an in-page anchor on /account. */
+  /** Where "Say if you can make the next game" goes — an in-page anchor on /account. */
   rsvpHref?: string;
   className?: string;
 };
@@ -14,48 +12,23 @@ type Props = {
 // First-run state for a signed-in player who has no games on record yet.
 export default function WelcomeCard({ playerName, rsvpHref = "/games/poll", className = "" }: Props) {
   const actions = [
-    { href: rsvpHref, label: "RSVP to next game", icon: CalendarCheck, tone: "primary" as const },
-    { href: "/install", label: "Install the app", icon: Download, tone: "ghost" as const },
-    { href: "/leaderboards", label: "See leaderboards", icon: Trophy, tone: "ghost" as const },
+    { href: rsvpHref, label: "Say if you can make the next game", icon: "polls" },
+    { href: "/install", label: "Install the app", icon: "phone" },
+    { href: "/leaderboards", label: "See leaderboards", icon: "trophy" },
   ];
   return (
     <section
       aria-labelledby="welcome-heading"
-      className={`rise-in bg-white/5 backdrop-blur-xl border border-[#7DFF62]/30 shadow-[0_0_24px_rgba(57,255,20,0.08)] rounded-2xl p-5 md:p-6 ${className}`}
+      className={`rise-in ${className}`}
     >
-      <div className="flex items-center gap-3 mb-3">
-        <div className="p-2.5 bg-[#7DFF62]/10 rounded-xl border border-[#7DFF62]/20">
-          <Spade className="text-[#7DFF62]" size={20} aria-hidden="true" />
-        </div>
-        <h2 id="welcome-heading" className="text-lg md:text-xl font-black tracking-tight">
-          Welcome, {playerName}
-        </h2>
-      </div>
-      <p className="text-sm md:text-base text-white/60 max-w-xl">
+      <h2 id="welcome-heading" className="mb-2 text-[22px] font-bold leading-tight [overflow-wrap:anywhere]">Welcome, {playerName}</h2>
+      <p className="text-[15px] leading-snug text-[#C9C4B8]">
         This is the home game&apos;s tracker. It keeps every night, buy-in, cash-out and
         settlement in one place, so you can see your results, who owes who, and how you stack
         up on the leaderboards. Your stats and charts appear here after your first night.
       </p>
-      <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
-        {actions.map((a, i) => (
-          <div
-            key={a.label}
-            className="rise-in sm:flex-1"
-            style={{ "--rise-delay": `${100 + i * 70}ms` } as CSSProperties}
-          >
-            <Link
-              href={a.href}
-              className={`min-h-11 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-black border transition-colors ${
-                a.tone === "primary"
-                  ? "bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border-[#7DFF62]/50 text-[#7DFF62]"
-                  : "bg-white/5 hover:bg-white/10 border-white/10 hover:border-white/30 text-white/80"
-              }`}
-            >
-              <a.icon size={16} aria-hidden="true" />
-              {a.label}
-            </Link>
-          </div>
-        ))}
+      <div className="mt-3">
+        {actions.map((a) => <Row key={a.label} icon={a.icon} title={a.label} href={a.href} />)}
       </div>
     </section>
   );

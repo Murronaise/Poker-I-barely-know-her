@@ -16,8 +16,9 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/lib/groups/nav";
-import { motion } from "framer-motion";
-import { Bell, BellOff, BellRing, ChevronDown, Send, Smartphone } from "@/components/icons";
+import { GO, PLAIN } from "@/components/vault/kit";
+import Switch from "@/components/vault/Switch";
+import { Brass, Bell, BellOff, ChevronDown, Send, Smartphone } from "@/components/icons";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { subscribeToPush, unregisterThisBrowser } from "@/lib/web-push-client";
 import { usePushStatus } from "@/lib/use-push-status";
@@ -92,58 +93,22 @@ function NotificationTypeSwitches() {
   };
 
   return (
-    <div className="mt-6 pt-5 border-t border-white/10">
-      <h3 className="text-sm font-black text-white/60 mb-1">Alerts you get</h3>
-      <p className="text-sm text-white/60 mb-4">The same on all your phones.</p>
+    <div className="pt-4">
+      <h3 className="text-[17px] font-bold">Alerts you get</h3>
+      <p className="text-[15px] text-[#C9C4B8]">The same on all your phones.</p>
       {state.status === "loading" ? (
         <div className="h-40 rounded-lg bg-white/5 animate-pulse" />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {NOTIFICATION_TYPES.map(({ column, label, description }, i) => {
-            const on = state.prefs[column];
-            return (
-              <motion.li
-                key={column}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: i * 0.04 }}
-              >
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={on}
-                  onClick={() => void toggle(column)}
-                  disabled={saving !== null}
-                  className="w-full flex items-center justify-between gap-4 text-left bg-black/40 hover:bg-black/60 border border-white/10 hover:border-[#7DFF62]/30 rounded-lg px-4 py-3 transition-colors disabled:cursor-wait"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-sm font-bold text-white">{label}</span>
-                    <span className="block text-sm text-white/60">{description}</span>
-                  </span>
-                  <span
-                    aria-hidden
-                    className={`relative shrink-0 w-11 h-6 rounded-full border transition-colors ${
-                      on
-                        ? "bg-[#7DFF62]/30 border-[#7DFF62]/60 shadow-[0_0_12px_rgba(57,255,20,0.35)]"
-                        : "bg-white/5 border-white/15"
-                    }`}
-                  >
-                    <motion.span
-                      layout
-                      transition={{ type: "spring", stiffness: 500, damping: 32 }}
-                      className={`absolute top-0.5 size-[18px] rounded-full ${
-                        on ? "right-0.5 bg-[#7DFF62]" : "left-0.5 bg-white/40"
-                      }`}
-                    />
-                  </span>
-                </button>
-              </motion.li>
-            );
-          })}
+        <ul>
+          {NOTIFICATION_TYPES.map(({ column, label, description }) => (
+            <li key={column}>
+              <Switch on={state.prefs[column]} title={label} detail={description} disabled={saving !== null} onToggle={() => void toggle(column)} />
+            </li>
+          ))}
         </ul>
       )}
       {error && (
-        <p role="alert" className="text-sm font-semibold text-red-400 mt-3">
+        <p role="alert" className="mt-3 text-[15px] font-semibold text-[#FF6F61]">
           {error}
         </p>
       )}
@@ -231,44 +196,25 @@ export default function NotificationSettings() {
     }
   };
 
-  const btn =
-    "bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-[15px] min-h-12 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
-  const ghostBtn =
-    "bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 font-black text-[15px] min-h-12 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
-
   return (
-    <motion.section
-      id="notifications"
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mt-6 flex flex-col scroll-mt-24"
-    >
-      <div className="flex items-center gap-2 mb-1">
-        {status === "on" ? (
-          <BellRing size={18} className="text-[#7DFF62]" />
-        ) : (
-          <Bell size={18} className="text-[#7DFF62]" />
-        )}
-        <h2 className="text-lg font-black tracking-tight">Notifications</h2>
-        {status === "on" && (
-          <span className="ml-2 text-sm font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded-full px-2 py-0.5">
-            On
-          </span>
-        )}
+    <section id="notifications" aria-labelledby="alerts-heading" className="scroll-mt-20 pt-9">
+      <div className="flex items-center gap-3">
+        <Brass name="bell" size={27} />
+        <h2 id="alerts-heading" className="flex-1 text-[19px] font-bold leading-tight">Alerts</h2>
+        {status === "on" && <span className="text-[15px] font-semibold text-[#7DFF62]">On</span>}
       </div>
-      <p className="text-sm text-white/60 mb-5">
-        Game-weekend reminders, game confirmations and results. On Android you can answer &quot;I&apos;m in&quot; /
-        &quot;I&apos;m out&quot; straight from the notification. Nothing during a game.
+      <p className="mb-4 mt-2 text-[15px] leading-snug text-[#C9C4B8]">
+        Game-weekend reminders, game confirmations and results. On Android you can answer &quot;I&apos;m in&quot; or
+        &quot;I&apos;m out&quot; straight from the alert. Nothing during a game.
       </p>
 
       {status === "checking" && <div className="h-12 rounded-lg bg-white/5 animate-pulse" />}
 
       {status === "needs-install" && (
         <div className="flex flex-col gap-4">
-          <div className="flex items-start gap-3 bg-black/40 border border-white/10 rounded-lg px-4 py-3">
+          <div className="flex items-start gap-3">
             <Smartphone size={18} className="text-[#7DFF62] shrink-0 mt-0.5" />
-            <p className="text-sm text-white/70">
+            <p className="text-[15px] leading-snug text-[#C9C4B8]">
               On iPhone, notifications only work once Poker Tracker is on your Home Screen. In Safari open the
               menu beside the address bar, tap <span className="font-bold text-white">Share</span>, then
               <span className="font-bold text-white"> View More</span> and
@@ -276,23 +222,23 @@ export default function NotificationSettings() {
               back to this page.
             </p>
           </div>
-          <Link href="/install" className={`${btn} sm:self-start`}>
+          <Link href="/install" className={`${GO} w-full`}>
             Show me how
           </Link>
         </div>
       )}
 
       {status === "unsupported" && (
-        <p className="text-sm text-white/60 bg-black/40 border border-white/10 rounded-lg px-4 py-3">
+        <p className="text-[15px] leading-snug text-[#C9C4B8]">
           This browser can&apos;t do notifications. Try Chrome on Android, or Safari on iPhone after adding the site to
           your Home Screen.
         </p>
       )}
 
       {status === "denied" && (
-        <div className="flex items-start gap-3 bg-black/40 border border-white/10 rounded-lg px-4 py-3">
+        <div className="flex items-start gap-3">
           <BellOff size={18} className="text-red-400 shrink-0 mt-0.5" />
-          <p className="text-sm text-white/70">
+          <p className="text-[15px] leading-snug text-[#C9C4B8]">
             Notifications are blocked for this site. Turn them on in your phone&apos;s settings (iPhone: Settings →
             Notifications → Poker Tracker; Android: long-press the app icon → App info → Notifications), then reload
             this page.
@@ -301,19 +247,19 @@ export default function NotificationSettings() {
       )}
 
       {status === "off" && (
-        <button type="button" onClick={turnOn} disabled={busy !== null} className={`${btn} sm:self-start`}>
+        <button type="button" onClick={turnOn} disabled={busy !== null} className={`${GO} w-full`}>
           <Bell size={16} />
           {busy === "on" ? "Turning on..." : "Turn on notifications"}
         </button>
       )}
 
       {status === "on" && (
-        <div className="flex flex-col sm:flex-row gap-3">
-          <button type="button" onClick={sendTest} disabled={busy !== null} className={btn}>
+        <div className="flex gap-3">
+          <button type="button" onClick={sendTest} disabled={busy !== null} className={`${GO} flex-1`}>
             <Send size={16} />
             {busy === "test" ? "Sending..." : "Send me a test"}
           </button>
-          <button type="button" onClick={turnOff} disabled={busy !== null} className={ghostBtn}>
+          <button type="button" onClick={turnOff} disabled={busy !== null} className={`${PLAIN} flex-1`}>
             <BellOff size={16} />
             {busy === "off" ? "Turning off..." : "Turn off"}
           </button>
@@ -321,31 +267,21 @@ export default function NotificationSettings() {
       )}
 
       {shownMessage && (
-        <div
-          role={shownMessage.kind === "error" ? "alert" : "status"}
-          aria-live="polite"
-          className={
-            shownMessage.kind === "error"
-              ? "bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3 mt-4"
-              : "bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded-lg px-4 py-3 mt-4"
-          }
-        >
-          <p className={`text-sm font-semibold ${shownMessage.kind === "error" ? "text-red-400" : "text-[#7DFF62]"}`}>
-            {shownMessage.text}
-          </p>
-        </div>
+        <p role={shownMessage.kind === "error" ? "alert" : "status"} className={`mt-4 text-[15px] font-semibold ${shownMessage.kind === "error" ? "text-[#FF6F61]" : "text-[#7DFF62]"}`}>
+          {shownMessage.text}
+        </p>
       )}
 
       {status === "on" && <NotificationTypeSwitches />}
       {status !== "on" && status !== "checking" && (
         <details className="group mt-3">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-bold text-white/75 hover:text-white [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[15px] font-semibold text-[#7DFF62] hover:text-white [&::-webkit-details-marker]:hidden">
             Choose which alerts you get
             <ChevronDown size={16} aria-hidden="true" className="text-white/55 transition-transform group-open:rotate-180" />
           </summary>
           <NotificationTypeSwitches />
         </details>
       )}
-    </motion.section>
+    </section>
   );
 }

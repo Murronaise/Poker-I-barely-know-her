@@ -1,77 +1,29 @@
-// Small shared presentational bits for the account settings cards — split
-// out of page.tsx (pure relocation, no behavior change) because they're
-// stateless chrome reused across the Profile/Password and Payment Handles
-// cards (which still live in page.tsx) and the extracted MemberDashboard,
-// SessionCard and AccountSkeleton components.
+// Small shared pieces of the forms on Me.
 
-import { Lock } from "@/components/icons";
+import { AlertTriangle, CheckCircle2, Lock } from "@/components/icons";
 
-// --- Shared field styles ---------------------------------------------------
-export const LABEL = "block text-sm font-bold text-white/75 mb-2";
-export const HINT = "text-sm text-white/65 mt-2";
-export const LOCKED_INPUT =
-  "w-full bg-black/50 border border-dashed border-white/15 rounded-xl pl-4 pr-24 py-3 text-white/65 cursor-not-allowed truncate";
-export const CYAN_INPUT =
-  "w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)] hover:border-white/20 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/25 focus:shadow-[0_0_16px_rgba(232,201,143,0.18)] transition-[border-color,box-shadow]";
-export const HANDLE_FIELD =
-  "flex items-center gap-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 shadow-[inset_0_1px_3px_rgba(0,0,0,0.5)] focus-within:border-[#7DFF62] focus-within:ring-2 focus-within:ring-[#7DFF62]/25 focus-within:shadow-[0_0_16px_rgba(57,255,20,0.18)] transition-[border-color,box-shadow]";
-export const ERROR_BOX = "flex items-start gap-2 bg-red-500/10 border border-red-400/30 rounded-xl px-3.5 py-3 shadow-[0_0_14px_rgba(255,111,97,0.1)]";
-export const SUCCESS_BOX = "flex items-start gap-2 bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded-xl px-3.5 py-3 shadow-[0_0_14px_rgba(57,255,20,0.12)]";
+export const LABEL = "mb-1.5 block text-[15px] font-semibold text-white";
+export const HINT = "mt-2 text-[14.5px] leading-snug text-[#C9C4B8]";
+export const LOCKED_INPUT = "w-full min-h-12 truncate rounded-md border border-dashed border-[#59636B] bg-transparent pl-4 pr-24 text-[17px] font-semibold text-[#C9C4B8] cursor-not-allowed";
+export const HANDLE_FIELD = "flex min-h-12 items-center rounded-md border border-[#93692F] bg-[linear-gradient(#0C0E10,#15171A)] px-4 text-[17px] shadow-[inset_0_2px_6px_#000] focus-within:border-[#E8C98F]";
 
-// --- Foil edge: the thin lit strip along a card's top (same family as the
-// Polls and Games cards). Static — no animation.
-const FOIL_TONES = {
-  green: "via-[#7DFF62]/70",
-  cyan: "via-cyan-300/60",
-  amber: "via-amber-300/70",
-} as const;
-
-export function FoilEdge({ tone = "green" }: { tone?: keyof typeof FOIL_TONES }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent ${FOIL_TONES[tone]} to-transparent`}
-    />
-  );
-}
-
-export function IconTile({ children }: { children: React.ReactNode }) {
-  return (
-    <span aria-hidden="true" className="inline-flex w-8 h-8 rounded-lg bg-gradient-to-br from-[#7DFF62]/15 to-cyan-400/10 border border-[#7DFF62]/25 items-center justify-center shrink-0">
-      {children}
-    </span>
-  );
-}
-
-export function PanelHeading({
-  icon,
-  tone,
-  children,
-}: {
-  icon: React.ReactNode;
-  tone: "green" | "cyan";
-  children: React.ReactNode;
-}) {
-  const tile =
-    tone === "green"
-      ? "bg-[#7DFF62]/10 border-[#7DFF62]/25"
-      : "bg-cyan-400/10 border-cyan-400/25";
-  return (
-    <div className="flex items-center gap-2.5 mb-5">
-      <span className={`inline-flex w-7 h-7 rounded-lg border items-center justify-center shrink-0 ${tile}`}>
-        {icon}
-      </span>
-      <h3 className="text-lg font-black tracking-tight">{children}</h3>
-    </div>
-  );
-}
-
-/** "Locked" chip inside a read-only field so it can't be mistaken for editable. */
+/** "Locked" inside a read-only field, so it can't be mistaken for one you can change. */
 export function LockedTag() {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-black text-white/70 bg-white/5 border border-white/10">
-      <Lock size={9} />
+    <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center gap-1.5 text-[14.5px] font-semibold text-[#C9C4B8]">
+      <Lock size={14} />
       Locked
     </span>
+  );
+}
+
+/** How saving something went. */
+export function Said({ bad = false, children }: { bad?: boolean; children: React.ReactNode }) {
+  const Icon = bad ? AlertTriangle : CheckCircle2;
+  return (
+    <p role={bad ? "alert" : "status"} className={`flex items-start gap-2 text-[15px] font-semibold leading-snug ${bad ? "text-[#FF6F61]" : "text-[#7DFF62]"}`}>
+      <Icon size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <span>{children}</span>
+    </p>
   );
 }

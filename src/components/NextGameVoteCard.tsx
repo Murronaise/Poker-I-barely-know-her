@@ -10,8 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatStartTime } from "@/lib/format";
 import Link, { useAddress, useRouter } from "@/lib/groups/nav";
-import { motion } from "framer-motion";
-import { Calendar, CalendarPlus, Check, ChevronRight, HelpCircle, X } from "@/components/icons";
+import { Brass, CalendarPlus, Check, ChevronRight, HelpCircle, X } from "@/components/icons";
 import { toast } from "sonner";
 import { plainError } from "@/lib/plain-error";
 import AddedForYou from "@/components/AddedForYou";
@@ -21,35 +20,17 @@ import type { PollOption, Rsvp, RsvpResponse } from "@/lib/polls";
 import { nameNights } from "@/lib/playable-weekends";
 import { saveRsvp, voteSavedMessage, whoWillBeTold } from "@/lib/rsvp-client";
 import { saveSignedOutVote, signedOutVotePath } from "@/lib/signed-out-vote";
-import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "@/components/home/console-kit";
-import { DateStub, nightPart, VoterStack } from "@/components/home/night-bits";
+import { GO } from "@/components/vault/kit";
+import { nightPart, VoterStack } from "@/components/home/night-bits";
 import { lastHeight, remember } from "@/components/home/KeepSpace";
 import { SignedInUserProvider, useSignedInUserCtx } from "@/components/home/SignedInUserContext";
 import { useNextGame } from "@/components/home/use-next-game";
 import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
 
-const ANSWERS: { value: RsvpResponse; label: string; icon: typeof Check; on: string; idle: string }[] = [
-  {
-    value: "yes",
-    label: "Yes",
-    icon: Check,
-    on: "bg-[#7DFF62] border-[#7DFF62] text-black shadow-[0_0_18px_rgba(57,255,20,0.45)]",
-    idle: "hover:border-[#7DFF62]/50 hover:text-[#7DFF62]",
-  },
-  {
-    value: "maybe",
-    label: "Maybe",
-    icon: HelpCircle,
-    on: "bg-yellow-400/20 border-yellow-400/70 text-yellow-300 shadow-[0_0_14px_rgba(234,179,8,0.25)]",
-    idle: "hover:border-yellow-400/50 hover:text-yellow-300",
-  },
-  {
-    value: "no",
-    label: "No",
-    icon: X,
-    on: "bg-red-500/20 border-red-500/70 text-red-400 shadow-[0_0_14px_rgba(255,111,97,0.25)]",
-    idle: "hover:border-red-500/50 hover:text-red-400",
-  },
+const ANSWERS: { value: RsvpResponse; label: string; icon: typeof Check; on: string }[] = [
+  { value: "no", label: "No", icon: X, on: "text-[#FF6F61]" },
+  { value: "maybe", label: "Maybe", icon: HelpCircle, on: "text-[#FF9F2E]" },
+  { value: "yes", label: "Yes", icon: Check, on: "text-[#7DFF62]" },
 ];
 
 const MY_ANSWER: Record<RsvpResponse, string> = {
@@ -57,13 +38,6 @@ const MY_ANSWER: Record<RsvpResponse, string> = {
   maybe: "You said maybe",
   no: "You said no",
 };
-
-const SHELL = {
-  green:
-    "border-[#7DFF62]/40 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(57,255,20,0.15),rgba(57,255,20,0.03)_60%)] shadow-[0_0_28px_rgba(57,255,20,0.12)]",
-  cyan: "border-cyan-400/40 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(232,201,143,0.14),rgba(232,201,143,0.03)_60%)] shadow-[0_0_28px_rgba(232,201,143,0.1)]",
-  stub: { green: "border-[#7DFF62]/40 bg-[#7DFF62]/10", cyan: "border-cyan-400/40 bg-cyan-400/10" },
-} as const;
 
 type Props = {
   /** Anchor for links that jump here. */
@@ -122,11 +96,10 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
   if (loading) {
     // Only holds its place where the card is always there; elsewhere it would
     // push the page down and then vanish.
-    return keepWhenEmpty ? <Skeleton style={{ height: room || 286 }} className={`w-full rounded-2xl ${className}`} /> : null;
+    return keepWhenEmpty ? <Skeleton style={{ height: room || 230 }} className={`w-full rounded-md ${className}`} /> : null;
   }
   if (!next && !keepWhenEmpty) return null;
 
-  const tone = next?.kind === "confirmed" ? "green" : "cyan";
   const saved = next?.kind === "confirmed" ? next.myVote : (leader?.myVote ?? null);
   const answeredHere = !!night && tapped?.optionId === night.id;
   const mine = answeredHere ? tapped.response : saved;
@@ -199,39 +172,19 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
       ref={card}
       id={id}
       aria-label="Next game"
-      className={`${CONSOLE_PANEL} scroll-mt-20 p-4 pl-5 md:p-5 md:pl-6 ${next ? SHELL[tone] : "border-white/12 bg-white/5"} ${className}`}
+      className={`scroll-mt-20 ${className}`}
     >
-      <ConsoleRail tone={next ? tone : "grey"} />
-      <div className="flex items-center justify-between gap-3">
-        <ConsoleTag tone={next ? tone : "grey"}>Next game</ConsoleTag>
-        {next && (
-          <span className="text-sm font-bold text-white/75">
-            {next.kind === "confirmed" ? next.countdown : "Not locked in yet"}
-          </span>
-        )}
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-[19px] font-bold leading-tight">Next game</h2>
+        {next && <span className={`text-[15px] font-semibold ${next.kind === "confirmed" ? "text-[#7DFF62]" : "text-[#FF9F2E]"}`}>{next.kind === "confirmed" ? next.countdown : "Not locked in yet"}</span>}
       </div>
 
       <div className="mt-3 flex items-center gap-3.5">
-        <span
-          aria-hidden="true"
-          className={`flex h-[76px] w-16 shrink-0 flex-col items-center justify-center rounded-xl border ${next ? SHELL.stub[tone] : "border-white/10 bg-white/5"}`}
-        >
-          {next?.kind === "confirmed" ? (
-            <DateStub iso={next.dateIso} tone="green" />
-          ) : leader ? (
-            <DateStub
-              iso={leader.nights[0].game_date}
-              untilIso={leader.nights[leader.nights.length - 1].game_date}
-              tone="cyan"
-            />
-          ) : (
-            <Calendar size={28} className={next ? "text-cyan-300" : "text-white/55"} />
-          )}
-        </span>
+        <Brass name="dates" size={34} />
         <div className="min-w-0">
-          <h2 className="text-xl font-black leading-tight text-white md:text-2xl">{title}</h2>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-white/70">
-            {time && <span className="font-bold tabular-nums text-white/90">{time}</span>}
+          <h3 className="text-[22px] font-bold leading-tight text-white">{title}</h3>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[15px] text-[#C9C4B8]">
+            {time && <span className="font-semibold text-white">{time}</span>}
             <VoterStack voters={next?.kind === "confirmed" ? next.voters : (leader?.voters ?? [])} />
             <span>{detail}</span>
           </div>
@@ -240,10 +193,10 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
 
       {night ? (
         <div className="mt-4">
-          <p className="mb-2 text-base font-bold text-white" aria-live="polite">
+          <p className="mb-2 text-[17px] font-bold text-white" aria-live="polite">
             {mine ? (
               <>
-                {MY_ANSWER[mine]}. {!addedBy && <span className="font-medium text-white/65">Changed your mind?</span>}
+                {MY_ANSWER[mine]}. {!addedBy && <span className="font-medium text-[#C9C4B8]">Changed your mind?</span>}
               </>
             ) : next?.kind === "confirmed" ? (
               "Are you in?"
@@ -255,24 +208,23 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
             {ANSWERS.map((a) => {
               const active = mine === a.value;
               return (
-                <motion.button
+                <button
                   key={a.value}
                   type="button"
-                  whileTap={{ scale: 0.94 }}
                   onClick={() => void vote(a.value)}
                   disabled={busy}
                   aria-pressed={active}
-                  className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-1 text-sm font-black transition-colors ${
-                    active ? a.on : `border-white/15 bg-white/[0.05] text-white/85 ${a.idle}`
+                  className={`flex min-h-[54px] items-center justify-center gap-1.5 rounded-[10px] bg-black/60 px-1 text-[17px] font-bold transition-colors max-[359px]:gap-1 max-[359px]:text-[15px] ${
+                    active ? `${a.on} shadow-[inset_0_0_0_2px_currentColor]` : "text-[#C9C4B8] shadow-[inset_0_0_0_1px_#59636B] hover:bg-white/5"
                   }`}
                 >
                   <a.icon size={17} strokeWidth={3} aria-hidden="true" />
                   {a.label}
-                </motion.button>
+                </button>
               );
             })}
           </div>
-          {signedOut && <p className="mt-2 text-sm text-white/65">Tap your answer, then log in to save it.</p>}
+          {signedOut && <p className="mt-2 text-[15px] text-[#C9C4B8]">Tap your answer, then log in to save it.</p>}
           {addedBy && <AddedForYou host={addedBy} className="mt-2.5" />}
         </div>
       ) : null}
@@ -282,8 +234,8 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
           href="/games/poll"
           className={
             night || !next || voted
-              ? "inline-flex min-h-11 items-center gap-1 text-sm font-bold text-white/75 transition-colors hover:text-[#7DFF62]"
-              : "inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#7DFF62] px-5 text-sm font-black text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] transition-shadow hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]"
+              ? "inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-[#7DFF62] transition-colors hover:text-white"
+              : `${GO} w-full`
           }
         >
           {night || !next ? "See all the dates" : voted ? "See the votes" : "Pick your nights"}
@@ -294,7 +246,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
             href={calendar}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-white/75 transition-colors hover:text-[#7DFF62]"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-[#7DFF62] transition-colors hover:text-white"
           >
             <CalendarPlus size={16} aria-hidden="true" />
             Add to my calendar

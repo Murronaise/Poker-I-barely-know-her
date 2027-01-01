@@ -12,7 +12,9 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { AlertTriangle, X } from "@/components/icons";
+import { Brass, X } from "@/components/icons";
+import { FIELD, PLAIN, STOP } from "@/components/vault/kit";
+import { ROW, RowWords } from "@/components/vault/Row";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -66,24 +68,11 @@ export default function DeleteAccountSection() {
   };
 
   return (
-    <div className="mt-10 pt-6 border-t border-white/5">
-      <div className="flex items-center gap-2 mb-3">
-        <AlertTriangle size={14} className="text-red-400/70" aria-hidden="true" />
-        <h2 className="text-sm font-bold text-red-400/70">Leaving for good</h2>
-      </div>
-
-      <div className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 flex items-center justify-between gap-4 flex-wrap">
-        <p className="text-sm text-white/60 max-w-md">
-          Delete your login and saved payment details for good.
-          Your game history stays, listed under your name.
-        </p>
-        <button
-          onClick={() => setOpen(true)}
-          className="shrink-0 min-h-11 px-4 rounded-xl bg-white/5 hover:bg-red-500/10 border border-white/10 hover:border-red-500/40 text-white/60 hover:text-red-400 font-bold text-sm transition-all"
-        >
-          Delete my account
-        </button>
-      </div>
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={ROW}>
+        <Brass name="bin" size={27} />
+        <RowWords title="Delete my account" detail="Your login and payment details go for good. Your game history stays, under your name" />
+      </button>
 
       {open && (
         <motion.div
@@ -99,30 +88,30 @@ export default function DeleteAccountSection() {
             initial={{ scale: 0.95 }}
             animate={{ scale: 1 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#070909] border border-red-500/30 rounded-2xl max-w-sm w-full p-6"
+            className="w-full max-w-sm rounded-[20px] bg-[linear-gradient(#15171A,#070909_120px)] p-6 shadow-[0_0_0_1px_#59636B,0_20px_60px_#000]"
           >
             <div className="flex items-start justify-between mb-2 gap-3">
-              <h2 id="delete-account-title" className="text-xl font-black tracking-tight text-red-400">
+              <h2 id="delete-account-title" className="text-[22px] font-bold leading-tight">
                 Delete your account?
               </h2>
               <button
                 onClick={close}
                 disabled={deleting}
                 aria-label="Cancel"
-                className="text-white/55 hover:text-white -mt-1 -mr-1 p-1 disabled:opacity-50"
+                className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center text-[#C9C4B8] hover:text-white disabled:opacity-50"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <p className="text-white/60 text-sm mb-4">
+            <p className="mb-4 text-[15px] leading-snug text-[#C9C4B8]">
               This is permanent. Your account, login and saved payment details are removed.
               Your game history stays, listed under your name.
             </p>
 
             <label
               htmlFor="delete-account-confirm"
-              className="block text-sm font-bold text-white/75 mb-2"
+              className="mb-1.5 block text-[15px] font-semibold"
             >
               Type DELETE to confirm
             </label>
@@ -138,27 +127,25 @@ export default function DeleteAccountSection() {
               autoComplete="off"
               autoCapitalize="characters"
               placeholder="DELETE"
-              className="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-white/50 mb-4 focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400/50 transition-colors disabled:opacity-50"
+              className={`${FIELD} mb-4`}
             />
 
             {error && (
-              <div role="alert" aria-live="polite" className="bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3 mb-4">
-                <p className="text-sm font-semibold text-red-400">{error}</p>
-              </div>
+              <p role="alert" className="mb-4 text-[15px] font-semibold text-[#FF6F61]">{error}</p>
             )}
 
             <div className="flex gap-3">
               <button
                 onClick={close}
                 disabled={deleting}
-                className="flex-1 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white font-bold text-[15px] transition-colors disabled:opacity-50"
+                className={`${PLAIN} flex-1`}
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
                 disabled={deleting || confirmText.trim().toUpperCase() !== CONFIRM_WORD}
-                className="flex-1 px-4 py-2 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 rounded-lg text-red-400 font-bold text-[15px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className={`${STOP} flex-1`}
               >
                 {deleting ? "Deleting…" : "Yes, delete it"}
               </button>
@@ -166,6 +153,6 @@ export default function DeleteAccountSection() {
           </motion.div>
         </motion.div>
       )}
-    </div>
+    </>
   );
 }

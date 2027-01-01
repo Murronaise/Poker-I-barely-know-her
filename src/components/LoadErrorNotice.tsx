@@ -17,18 +17,18 @@ export default function LoadErrorNotice({ what, onRetry, className = "" }: Props
   return (
     <div
       role="alert"
-      className={`flex items-center justify-between gap-3 flex-wrap rounded-xl border border-red-500/30 bg-red-500/5 px-3 py-2.5 ${className}`}
+      className={`flex items-center justify-between gap-3 flex-wrap border-y border-white/[0.08] py-2 ${className}`}
     >
-      <p className="flex items-center gap-2 text-sm text-white/70 min-w-0">
+      <p className="flex items-center gap-2 min-w-0 text-[15px] font-semibold text-white">
         <AlertTriangle size={16} className="text-red-400 shrink-0" aria-hidden="true" />
         <span>Couldn&apos;t load {what}.</span>
       </p>
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-black border bg-[#7DFF62]/10 border-[#7DFF62]/40 text-[#7DFF62] hover:bg-[#7DFF62]/20 transition-colors shrink-0"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-[15px] font-semibold text-[#7DFF62] transition-colors hover:text-white"
       >
-        <RefreshCw size={12} aria-hidden="true" />
+        <RefreshCw size={15} aria-hidden="true" />
         Tap to retry
       </button>
     </div>

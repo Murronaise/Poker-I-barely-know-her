@@ -1,4 +1,4 @@
-// The date stub and the row of faces, shared by Home's next-game card and the
+// The row of faces, shared by Home's next-game card and the
 // one people vote on (results page, Me). Purely presentational.
 
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -32,31 +32,3 @@ export function VoterStack({ voters }: { voters: VoterAvatar[] }) {
 
 export const nightPart = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Date(iso + "T00:00:00").toLocaleDateString("en-GB", options);
-
-/** A day, or the first and last of a few that are level ("25–27"). */
-export function DateStub({ iso, untilIso = iso, tone }: { iso: string; untilIso?: string; tone: "green" | "cyan" }) {
-  const text = tone === "green" ? "text-[#7DFF62]" : "text-cyan-300";
-  if (untilIso !== iso) {
-    return (
-      <>
-        <span className="whitespace-nowrap text-[19px] font-black tracking-tight tabular-nums leading-none text-white">
-          {nightPart(iso, { day: "numeric" })}–{nightPart(untilIso, { day: "numeric" })}
-        </span>
-        <span className={`mt-1.5 text-sm font-bold leading-none ${text}`}>
-          {nightPart(untilIso, { month: "short" })}
-        </span>
-      </>
-    );
-  }
-  return (
-    <>
-      <span className={`text-sm font-bold leading-none ${text}`}>
-        {nightPart(iso, { weekday: "short" })}
-      </span>
-      <span className="my-1 text-[30px] font-black tabular-nums leading-none text-white">{nightPart(iso, { day: "numeric" })}</span>
-      <span className="text-sm font-bold leading-none text-white/70">
-        {nightPart(iso, { month: "short" })}
-      </span>
-    </>
-  );
-}
