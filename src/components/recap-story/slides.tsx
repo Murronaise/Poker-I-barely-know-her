@@ -146,7 +146,7 @@ export function PointsSlide({ points, photos }: { points: NonNullable<RecapStory
   return (
     <AwardSlide
       photos={photos}
-      color="#A78BFA"
+      color="#A9B4BD"
       photoOf={points.best[0]}
       award={{
         title: "Played for pride",

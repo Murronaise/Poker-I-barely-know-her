@@ -51,7 +51,7 @@ export default function PlayingFor({
                 !on
                   ? "border-white/10 bg-white/5 hover:border-white/30"
                   : c.id === "points"
-                    ? "border-[#a78bfa] bg-[linear-gradient(150deg,rgba(167,139,250,0.28),rgba(167,139,250,0.05))] shadow-[0_0_22px_rgba(167,139,250,0.25)]"
+                    ? "border-[#A9B4BD] bg-[linear-gradient(150deg,rgba(167,139,250,0.28),rgba(167,139,250,0.05))] shadow-[0_0_22px_rgba(167,139,250,0.25)]"
                     : c.id === "tournament"
                       ? "border-[#B98A45] bg-[linear-gradient(150deg,rgba(226,185,92,0.28),rgba(226,185,92,0.05))] shadow-[0_0_22px_rgba(226,185,92,0.25)]"
                       : "border-[#7DFF62]/70 bg-[linear-gradient(150deg,rgba(57,255,20,0.18),rgba(57,255,20,0.03))] shadow-[0_0_22px_rgba(57,255,20,0.2)]"
@@ -67,7 +67,7 @@ export default function PlayingFor({
         })}
       </div>
       {stakes === "points" && (
-        <div className="mt-2.5 rounded-2xl border border-[#a78bfa]/35 bg-[#a78bfa]/[0.07] p-3.5">
+        <div className="mt-2.5 rounded-2xl border border-[#A9B4BD]/35 bg-[#A9B4BD]/[0.07] p-3.5">
           <h3 id="chips-each" className="text-base font-bold">
             Chips each
           </h3>
@@ -80,7 +80,7 @@ export default function PlayingFor({
                 aria-checked={stack === n}
                 onClick={() => onStack(n)}
                 className={`min-h-11 rounded-xl border text-base font-bold tabular-nums transition-colors ${
-                  stack === n ? "border-[#a78bfa] bg-[#a78bfa]/25 text-white" : "border-white/10 bg-black/30 text-white/75 hover:border-[#a78bfa]/50"
+                  stack === n ? "border-[#A9B4BD] bg-[#A9B4BD]/25 text-white" : "border-white/10 bg-black/30 text-white/75 hover:border-[#A9B4BD]/50"
                 }`}
               >
                 {chipCount(n)}

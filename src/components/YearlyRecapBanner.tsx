@@ -9,9 +9,8 @@
 // `now` comes from Home: its page can be a saved copy from before midnight.
 // Self-suppresses when there's nothing to recap to avoid a dead link.
 
-import Link from "@/lib/groups/nav";
+import Row from "@/components/vault/Row";
 import { useMemo } from "react";
-import { Trophy, Play } from "@/components/icons";
 import type { HistoricalGame } from "@/lib/historical-games";
 
 export default function YearlyRecapBanner({ games, now }: { games: HistoricalGame[]; now: Date }) {
@@ -29,29 +28,15 @@ export default function YearlyRecapBanner({ games, now }: { games: HistoricalGam
     // sessions appear right next to it. Otherwise show last year's recap
     // for January-November.
     if (now.getMonth() === 11 && has(thisYear)) {
-      return { year: thisYear, subtitle: "awards night" };
+      return { year: thisYear, subtitle: "Awards night" };
     }
     if (has(lastYear)) {
-      return { year: lastYear, subtitle: "year in review" };
+      return { year: lastYear, subtitle: "Your year in review" };
     }
     return null;
   }, [games, now]);
 
   if (!target) return null;
 
-  return (
-    <Link
-      href={`/recap/${target.year}/story`}
-      className="flex items-center gap-2.5 rounded-xl border border-yellow-400/30 bg-gradient-to-br from-yellow-400/10 via-orange-400/5 to-cyan-400/5 hover:border-yellow-400/60 backdrop-blur-xl px-3.5 py-2.5 mb-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60"
-    >
-      <Trophy size={15} className="text-yellow-400 shrink-0" aria-hidden="true" />
-      <span className="flex-1 min-w-0 text-sm font-bold truncate">
-        <span className="text-yellow-400/90">{target.year}</span> {target.subtitle}
-      </span>
-      <span className="inline-flex items-center gap-1 text-sm font-black text-yellow-400 shrink-0">
-        Play
-        <Play size={11} fill="currentColor" aria-hidden="true" />
-      </span>
-    </Link>
-  );
+  return <Row icon="gift" title={`Your ${target.year} is ready`} detail={`${target.subtitle}, about a minute`} end="Play" href={`/recap/${target.year}/story`} />;
 }

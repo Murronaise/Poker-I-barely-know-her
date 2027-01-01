@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3, Swords, BookOpen, MessageSquarePlus,
   type LucideIcon,
+  Plus,
 } from "@/components/icons";
 import { setLiveGameId } from "@/lib/live-game-store";
 import { setOfflineResumeGameId } from "@/lib/offline-resume";
@@ -301,12 +302,6 @@ export default function NavBar() {
             <PokerChip />
             <NightHat />
           </span>
-          {/* Tablets: just the chip, or the wordmark pushes Log in off the edge.
-              The second copy is the colour shimmer (see .wordmark in globals.css). */}
-          <span className="wordmark relative md:max-lg:hidden text-xl md:text-2xl font-black tracking-widest">
-            POKER&nbsp;TRACKER
-            <span aria-hidden="true">POKER&nbsp;TRACKER</span>
-          </span>
         </Link>
         </GroupSwitcher>
 
@@ -482,6 +477,13 @@ export default function NavBar() {
             </>
           )}
 
+          {iAmAdmin && !live && (pathname === "/" || pathname === "/games") && (
+            <Link href="/games/create" className="md:hidden inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold text-[#7DFF62]">
+              <Plus size={20} aria-hidden="true" />
+              New game
+            </Link>
+          )}
+
           {/* Mobile hamburger */}
           <button
             className="md:hidden text-white/70 hover:text-[#7DFF62] transition-colors inline-flex items-center justify-center w-11 h-11 -mr-2"
@@ -620,50 +622,14 @@ export default function NavBar() {
  * turn on hover and "breathes" a soft glow continuously so it feels alive
  * without being distracting.
  */
+/** The logo on its own: the app's name is going to change. */
 function PokerChip() {
   return (
-    <motion.div
-      whileHover={{ rotate: 360 }}
-      transition={{ duration: 0.7, ease: "easeInOut" }}
-      className="relative w-8 h-8 md:w-9 md:h-9 shrink-0"
-      aria-hidden="true"
-    >
-      {/* Soft glow halo behind the chip — subtle pulse so it draws the eye */}
-      <span className="chip-halo absolute inset-0 rounded-full bg-[#7DFF62]/40 blur-md" />
-      <svg viewBox="0 0 40 40" className="relative w-full h-full">
-        <defs>
-          <linearGradient id="chipRim" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#7DFF62" />
-            <stop offset="100%" stopColor="#E8C98F" />
-          </linearGradient>
-          <linearGradient id="chipFace" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1a1f29" />
-            <stop offset="100%" stopColor="#070909" />
-          </linearGradient>
-        </defs>
-        {/* Outer rim */}
-        <circle cx="20" cy="20" r="18" fill="url(#chipFace)" stroke="url(#chipRim)" strokeWidth="2" />
-        {/* Edge dashes — what makes a poker chip a poker chip */}
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-          <rect
-            key={deg}
-            x="19"
-            y="2"
-            width="2"
-            height="4.5"
-            rx="0.5"
-            fill="#7DFF62"
-            transform={`rotate(${deg} 20 20)`}
-          />
-        ))}
-        {/* Inner ring */}
-        <circle cx="20" cy="20" r="11" fill="none" stroke="url(#chipRim)" strokeWidth="1" opacity="0.55" />
-        {/* Spade pip in the centre */}
-        <path
-          d="M20 12 C 16 16, 14 18, 14 21 C 14 23, 16 24, 18 23 C 17.5 25, 17 26, 16 27 H 24 C 23 26, 22.5 25, 22 23 C 24 24, 26 23, 26 21 C 26 18, 24 16, 20 12 Z"
-          fill="#7DFF62"
-        />
-      </svg>
-    </motion.div>
+    <svg viewBox="0 0 100 100" aria-hidden="true" className="size-9 fill-none stroke-[#7DFF62] stroke-[6] drop-shadow-[0_0_7px_rgba(57,255,20,0.55)]">
+      <circle cx="50" cy="50" r="44" />
+      <circle cx="50" cy="50" r="28" />
+      <path d="M50 6v11M50 83v11M6 50h11M83 50h11M19 19l8 8M73 73l8 8M81 19l-8 8M27 73l-8 8" />
+      <path className="fill-[#7DFF62] stroke-none" d="M50 32c-5 8-15 12-15 21 0 9 10 10 13 5-1 5-3 8-5 10h14c-2-2-4-5-5-10 3 5 13 4 13-5 0-9-10-13-15-21z" />
+    </svg>
   );
 }

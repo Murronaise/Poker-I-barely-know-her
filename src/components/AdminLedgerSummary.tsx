@@ -7,8 +7,7 @@
 // after RLS filtering, so the totals are zero and we suppress).
 
 import { useEffect, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Wallet } from "@/components/icons";
-import Link from "@/lib/groups/nav";
+import Row from "@/components/vault/Row";
 import { hostHere } from "@/lib/groups/settings";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
@@ -77,63 +76,28 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
   }, [games, user?.email, setTotals]);
 
   if (!totals) return null;
-  const { inPence, outPence, inCount, outCount, people, hosts } = totals;
+  const { inPence, outPence, inCount, outCount, hosts } = totals;
   if (inPence === 0 && outPence === 0) return null;
   const hidden = checked ? "" : "invisible";
 
+  const all = formatPence(inPence + outPence);
+  const people_ = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
   return (
-    <Link
-      href={inPence > 0 ? "/admin/owed" : "/admin/payouts"}
-      className="block rounded-2xl border border-cyan-400/30 bg-cyan-400/5 hover:border-cyan-400/60 hover:bg-cyan-400/10 backdrop-blur-xl p-4 mb-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60"
-    >
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 rounded-lg bg-cyan-400/10 border border-cyan-400/30 shrink-0">
-            <Wallet size={18} className="text-cyan-400" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-lg font-black leading-tight tracking-tight">Still to settle</p>
-            <p className={`text-sm text-white/60 ${hidden}`}>
-              {people} player{people === 1 ? "" : "s"} to square up with
-            </p>
-          </div>
-        </div>
-
-        <div className={`flex items-center gap-3 sm:gap-6 flex-wrap ${hidden}`}>
-          {inPence > 0 && (
-            <div className="flex items-center gap-1.5">
-              <ArrowDownLeft size={14} className="text-[#7DFF62]" />
-              <div>
-                <p className="text-sm font-bold text-white/70">
-                  {hosts ? "They owe you" : "To come in"}
-                </p>
-                <p className="text-base md:text-lg font-black text-[#7DFF62] tabular-nums">
-                  {formatPence(inPence)}
-                  <span className="text-white/60 font-medium text-xs ml-1.5">
-                    · {inCount}
-                  </span>
-                </p>
-              </div>
-            </div>
-          )}
-          {outPence > 0 && (
-            <div className="flex items-center gap-1.5">
-              <ArrowUpRight size={14} className="text-red-400" />
-              <div>
-                <p className="text-sm font-bold text-white/70">
-                  {hosts ? "You owe" : "To pay out"}
-                </p>
-                <p className="text-base md:text-lg font-black text-red-400 tabular-nums">
-                  {formatPence(outPence)}
-                  <span className="text-white/60 font-medium text-xs ml-1.5">
-                    · {outCount}
-                  </span>
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </Link>
+    <div className={hidden}>
+      <Row
+        icon="money"
+        title={`${all} still to be paid`}
+        detail={
+          <>
+            {inPence > 0 && <span className="block">{`${formatPence(inPence)} to come in from ${people_(inCount)}`}</span>}
+            {outPence > 0 && <span className="block">{`${formatPence(outPence)} to go out to ${people_(outCount)}`}</span>}
+            {!hosts && <span className="block">Some of it is held by somebody else</span>}
+          </>
+        }
+        end="Settle up"
+        tone="wait"
+        href={inPence > 0 ? "/admin/owed" : "/admin/payouts"}
+      />
+    </div>
   );
 }

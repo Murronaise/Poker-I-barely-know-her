@@ -335,14 +335,14 @@ export default function PointsBoard({
       <main className="flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_50%_0,rgba(167,139,250,0.2),transparent_55%)] px-4 py-5 text-white">
         <div className="mx-auto w-full max-w-lg">
           {isTest && <TestGameBanner ended={saved} />}
-          <p className="text-sm font-bold text-[#c4b5fd]">Points night</p>
+          <p className="text-sm font-bold text-[#C3CCD2]">Points night</p>
           <h1 className="mb-4 mt-1 text-balance text-3xl font-black leading-tight tracking-tight">
             {top.length === 1 ? `${top[0]} wins the night` : `${top.slice(0, -1).join(", ")} and ${top.at(-1)} share it`}
           </h1>
           <PointsPlacings rows={rows} faces={Object.fromEntries(seats.map((s) => [s.name, s.avatar_url]))} />
           <div className="mt-5 grid gap-2.5" aria-live="polite">
             {saveState === "failed" && <p className="text-center font-bold text-red-300">That didn&apos;t save. Your night is safe on this phone, and it&apos;ll try again when your signal&apos;s back.</p>}
-            {saveState === "already-saved" && <p className="text-center font-bold text-[#ddd6fe]">This night was already saved on another phone.</p>}
+            {saveState === "already-saved" && <p className="text-center font-bold text-[#DFE5E9]">This night was already saved on another phone.</p>}
             {saved || saveState === "already-saved" ? (
               <>
                 {!isTest && (
@@ -383,8 +383,8 @@ export default function PointsBoard({
         </div>
         {isTest && <TestGameBanner />}
 
-        <section aria-label="Blinds" className="relative mt-2 overflow-hidden rounded-3xl border border-[#a78bfa]/40 bg-[linear-gradient(160deg,rgba(167,139,250,0.2),rgba(7,9,9,0.9)_65%)] px-4 py-4 text-center shadow-[0_0_32px_rgba(167,139,250,0.14)]">
-          <p className="text-sm font-bold text-[#ddd6fe]">Level {blindLevel}</p>
+        <section aria-label="Blinds" className="relative mt-2 overflow-hidden rounded-3xl border border-[#A9B4BD]/40 bg-[linear-gradient(160deg,rgba(167,139,250,0.2),rgba(7,9,9,0.9)_65%)] px-4 py-4 text-center shadow-[0_0_32px_rgba(167,139,250,0.14)]">
+          <p className="text-sm font-bold text-[#DFE5E9]">Level {blindLevel}</p>
           <p className={`text-[4.6rem] font-black leading-none tracking-tighter tabular-nums ${lowTime ? "text-red-300" : ""}`}>{clock.formatTime(timeLeft)}</p>
           <p className="mt-1.5 text-2xl font-black tabular-nums">
             {chipCount(smallBlind)} / {chipCount(bigBlind)}
@@ -393,7 +393,7 @@ export default function PointsBoard({
             Next: {chipCount(smallBlind * 2)} / {chipCount(bigBlind * 2)}
           </p>
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
-            <div className="h-full origin-left bg-[#a78bfa]" style={{ transform: `scaleX(${fillPct / 100})` }} />
+            <div className="h-full origin-left bg-[#A9B4BD]" style={{ transform: `scaleX(${fillPct / 100})` }} />
           </div>
         </section>
 
@@ -427,7 +427,7 @@ export default function PointsBoard({
                     type="button"
                     onClick={() => setSheet({ player: s.name })}
                     className={`flex min-h-[3.75rem] w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left transition-colors ${
-                      out ? "border-white/5 bg-black/25" : "border-white/10 bg-white/5 hover:border-[#a78bfa]/60 active:bg-[#a78bfa]/10"
+                      out ? "border-white/5 bg-black/25" : "border-white/10 bg-white/5 hover:border-[#A9B4BD]/60 active:bg-[#A9B4BD]/10"
                     }`}
                   >
                     <span className={out ? "opacity-50 grayscale" : ""}>
@@ -439,7 +439,7 @@ export default function PointsBoard({
                         {[s.guest ? "Guest" : "", stacks > 1 ? `${stacks} stacks` : ""].filter(Boolean).join(", ") || `${chipCount(points.chips)} to start`}
                       </span>
                     </span>
-                    <span className={`shrink-0 text-sm font-bold ${out ? "text-red-300" : "text-[#c4b5fd]"}`}>{out ? "Out" : "Change"}</span>
+                    <span className={`shrink-0 text-sm font-bold ${out ? "text-red-300" : "text-[#C3CCD2]"}`}>{out ? "Out" : "Change"}</span>
                   </button>
                 </li>
               );
@@ -453,7 +453,7 @@ export default function PointsBoard({
             { id: "scan", label: "Code to scan", icon: QrCode },
           ].map(({ id, label, icon: Icon }) => (
             <button key={id} type="button" onClick={() => setSheet(id as Sheet)} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-white/10 bg-white/5 text-sm font-bold hover:border-white/30">
-              <Icon size={20} className="text-[#c4b5fd]" aria-hidden />
+              <Icon size={20} className="text-[#C3CCD2]" aria-hidden />
               {label}
             </button>
           ))}

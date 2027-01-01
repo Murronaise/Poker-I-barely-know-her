@@ -12,9 +12,8 @@
 // opened on render). Self-suppresses with no DB read: everything here is
 // derived from the same effective games list every other Home card uses.
 
-import Link from "@/lib/groups/nav";
+import Row from "@/components/vault/Row";
 import { useMemo } from "react";
-import { Trophy, ArrowRight } from "@/components/icons";
 import { useIsMounted } from "@/lib/use-hydration";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { mostRecentFinishedQuarter } from "@/lib/quarterly-wrap";
@@ -34,23 +33,7 @@ export default function QuarterWrapBanner({ games, now }: { games: HistoricalGam
 
   return (
     <>
-      <Link
-        id="wrap-banner"
-        suppressHydrationWarning
-        href={`/recap/${season.year}/q${season.quarter}#awards`}
-        className="flex items-center gap-2.5 rounded-xl border border-yellow-400/30 bg-gradient-to-br from-yellow-400/10 via-orange-400/5 to-cyan-400/5 hover:border-yellow-400/60 backdrop-blur-xl px-3.5 py-2.5 mb-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400/60"
-      >
-        <Trophy size={15} className="text-yellow-400 shrink-0" aria-hidden="true" />
-        <span className="flex-1 min-w-0 text-sm font-bold truncate">
-          <span className="text-yellow-400/90">Season wrap</span>
-          <span className="text-white/50"> · </span>
-          {season.label} in Poker
-        </span>
-        <span className="inline-flex items-center gap-1 text-sm font-black text-yellow-400 shrink-0">
-          Open
-          <ArrowRight size={11} />
-        </span>
-      </Link>
+      <Row id="wrap-banner" suppressHydrationWarning icon="trophy" title={`${season.label} in Poker`} detail="The season wrap, with its awards" end="Open" href={`/recap/${season.year}/q${season.quarter}#awards`} />
       {/* Opened on this phone: gone before the page is drawn, not a moment after. */}
       <InlineScript code={hideIfWrapOpened(season.id, "wrap-banner")} />
     </>

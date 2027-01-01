@@ -1,50 +1,44 @@
 "use client";
 
-// The home dashboard. Shared numbers (games, avatars, who has an account)
-// arrive as props from the server page (src/app/page.tsx), so they are in
-// the HTML on first paint with no Supabase calls from the phone. So is what
-// the next-game card starts from. Personal bits — the signed-in player's
-// strip, the admin ledger, my own vote — still load in the browser, inside
-// their own components.
-//
-// Section entrances use the CSS `rise-in` class rather than Framer Motion,
-// so they play as soon as the HTML paints instead of waiting for the
-// JavaScript. The chip-stack chart, superlatives drag-to-scroll and card
-// hover effects are unchanged.
+// The home page. Shared numbers (games, avatars, who has an account) arrive as props from the server page
+// (src/app/page.tsx), so they are in the HTML on first paint with no Supabase calls from the phone. So is what
+// the next game starts from. Personal bits (your own screens, the host's money line, your vote) still load in the
+// browser, inside their own components.
 
-import { useEffect, useMemo, type CSSProperties } from "react";
+import { useEffect, useMemo } from "react";
+import { Brass } from "@/components/icons";
+import Link, { useAddress } from "@/lib/groups/nav";
 import { useIsMounted } from "@/lib/use-hydration";
 import AdminLedgerSummary from "@/components/AdminLedgerSummary";
 import YearlyRecapBanner from "@/components/YearlyRecapBanner";
 import QuarterWrapBanner from "@/components/QuarterWrapBanner";
-import type { PointsNight } from "@/lib/points-night";
+import Row, { Heading, ROW, RowWords } from "@/components/vault/Row";
+import { boardPicture } from "@/components/vault/boards";
+import { nightsInOrder, placings, type PointsNight } from "@/lib/points-night";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
 import { aliasMapFromPairs, applyAliasesToGames, canonicalisePlayerName } from "@/lib/player-aliases";
 import { getStoredPlayers } from "@/lib/local-store";
-import HomeHero from "@/components/home/HomeHero";
 import GameAlertsCard from "@/components/home/GameAlertsCard";
 import BalanceChip from "@/components/home/BalanceChip";
-import MyStatsStrip from "@/components/home/MyStatsStrip";
-import HeadlineStats from "@/components/home/HeadlineStats";
-import SuperlativesMarquee from "@/components/home/SuperlativesMarquee";
-import LifetimeProfitPanel from "@/components/home/LifetimeProfitPanel";
-import RecentSessionsPanel from "@/components/home/RecentSessionsPanel";
-import SeasonRace from "@/components/home/SeasonRace";
+import HomeScreen from "@/components/home/HomeScreen";
+import { useChipStacks } from "@/components/home/use-chip-stacks";
+import { yearOnHome } from "@/components/home/home-year";
+import { useNextGame } from "@/components/home/use-next-game";
+import { nightPart } from "@/components/home/night-bits";
 import { useMyPlayerName } from "@/components/home/use-my-player-name";
 import KeepSpace from "@/components/home/KeepSpace";
-import { computeLifetimeStats, computeMetrics } from "@/components/home/lifetime-stats";
+import { computeLifetimeStats, standing } from "@/components/home/lifetime-stats";
 import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
-import { gameDateKey } from "@/lib/format";
+import { formatStartTime, gameDateKey } from "@/lib/format";
+import { formatMoney } from "@/lib/money";
+import { nameNights } from "@/lib/playable-weekends";
+import { useIsAdmin } from "@/lib/use-is-admin";
+import { useLiveGameLink } from "@/lib/use-live-game-link";
 import type { NextGameData } from "@/lib/next-game-data";
+import css from "./home.module.css";
 
-const GUTTER = "px-4 md:px-6 xl:px-12 shrink-0";
-
-/** Staggered CSS entrance (see `.rise-in` in globals.css). */
-export const rise = (delayMs: number): { className: string; style: CSSProperties } => ({
-  className: "rise-in",
-  style: { "--rise-delay": `${delayMs}ms` } as CSSProperties,
-});
+const GUTTER = "px-5";
 
 type Props = {
   /** Effective games, newest first, from the server cache. */
@@ -56,6 +50,8 @@ type Props = {
   /** Admin name merges as [alias, canonical] pairs; applied to every stat below. */
   aliasPairs: [string, string][];
   avatarMap: Record<string, string>;
+  /** Who tops the four boards shown here. */
+  boards: { slug: string; title: string; counts: string; player: string; value: string }[];
   /** Player names that have an account (user_directory). */
   registeredNames: string[];
   /** What the next-game card starts from, or null if it couldn't be read. */
@@ -78,7 +74,7 @@ export default function Dashboard(props: Props) {
   );
 }
 
-function DashboardContent({ initialGames, pointsDates, recentPointsNights, aliasPairs, avatarMap, registeredNames, nextGame, renderedAt }: Props) {
+function DashboardContent({ initialGames, pointsDates, recentPointsNights, aliasPairs, avatarMap, boards, registeredNames, nextGame, renderedAt }: Props) {
   const myPlayerName = useMyPlayerName();
   // False for the server render and the first (hydrating) client render, so
   // both match exactly; browser-only extras apply from the next render.
@@ -108,17 +104,6 @@ function DashboardContent({ initialGames, pointsDates, recentPointsNights, alias
   const nextGameStart = useMemo(() => (nextGame ? { data: nextGame, renderedAt } : null), [nextGame, renderedAt]);
 
   const lifetimeStats = useMemo(() => computeLifetimeStats(games), [games]);
-  const metrics = useMemo(() => computeMetrics(lifetimeStats, games), [lifetimeStats, games]);
-
-  const chartData = useMemo(() => {
-    return lifetimeStats
-      .map((p) => ({
-        name: p.name,
-        profit: p.netLifetime,
-        magnitude: Math.abs(p.netLifetime),
-      }))
-      .sort((a, b) => b.profit - a.profit);
-  }, [lifetimeStats]);
 
   const seedPlayerNamesLower = useMemo(() => {
     return new Set(games.flatMap((g) => g.players.map((p) => p.name.toLowerCase())));
@@ -146,94 +131,157 @@ function DashboardContent({ initialGames, pointsDates, recentPointsNights, alias
 
   const totalPlayerCount = seedPlayerNamesLower.size + registeredExtra.size + localExtraCount;
 
+  const me = myPlayerName ? canonicalisePlayerName(myPlayerName, aliasMap) : null;
+  // As it's spelt in the games, whatever the capitals on the account.
+  const played = me ? (lifetimeStats.find((p) => p.name.toLowerCase() === me.toLowerCase())?.name ?? null) : null;
+  const onHome = useMemo(() => yearOnHome(games, now), [games, now]);
+  const { stacks, race } = useChipStacks({ onHome, me: played, avatarMap });
+
+  const live = useLiveGameLink();
+  const isAdmin = useIsAdmin();
+  const { loading: nextLoading, next } = useNextGame(gameDateKey(rawGames[0]?.date), nextGameStart);
+  const calendar = useAddress("/api/calendar.ics");
+
+  const recent = nightsInOrder(games.slice(0, 4), recentPointsNights).slice(0, 4);
+
   return (
-    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0]">
-      <h1 className="sr-only">Poker Tracker</h1>
-      {/* 1. Happening now / next — live game, next date, or open poll. Also
-          replaces the old LiveWatchBanner and PollBanner (same data). */}
-      <div className={`${GUTTER} pt-3 pb-2 ${rise(0).className}`} style={rise(0).style}>
-        <HomeHero playedThrough={gameDateKey(rawGames[0]?.date)} start={nextGameStart} renderedAt={renderedAt} />
-      </div>
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[#070909] text-white">
+      <h1 className="sr-only">Home</h1>
+      <div className="mx-auto w-full max-w-[520px] pb-8">
+        <div className={css.wall}>
+          <div className={css.scene}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- it's the room itself, at its own size */}
+            <img src="/vault/home.webp" alt="" className={css.room} fetchPriority="high" />
+            <HomeScreen
+              me={played}
+              games={games}
+              onHome={onHome}
+              standing={played ? standing(played, lifetimeStats) : null}
+              playerCount={totalPlayerCount}
+              nightCount={games.length + pointsDates.length}
+              next={next}
+              nextLoading={nextLoading}
+            />
+            {stacks}
+          </div>
+        </div>
 
-      {/* Admin-only outstanding-balance summary — self-suppresses. */}
-      <div className={GUTTER}>
-        <KeepSpace id="ledger">
-          <AdminLedgerSummary games={rawGames} />
-        </KeepSpace>
-      </div>
-
-      {/* Quarterly "Season Wrap" banner — self-suppresses once opened or
-          outside its window. Shown above the yearly one since it's the more
-          recent, narrower event. */}
-      <div className={GUTTER}>
-        <QuarterWrapBanner games={games} now={now} />
-      </div>
-
-      {/* Yearly recap banner — self-suppresses outside its windows. */}
-      <div className={GUTTER}>
-        <YearlyRecapBanner games={games} now={now} />
-      </div>
-
-      <div className={GUTTER}>
-        <KeepSpace id="mine">
-          {/* 2. One-time "turn on game alerts" nudge — same signed-in check as
-              the stats strip below; self-suppresses once on/denied/dismissed. */}
-          {myPlayerName && (
-            <div className={`pb-2 empty:hidden ${rise(80).className}`} style={rise(80).style}>
-              <GameAlertsCard />
+        <div className={GUTTER}>
+          {race ?? (
+            <div className="py-3">
+              <h2 className="text-[19px] font-bold">{games.length ? "One night down" : "Ready for your first night?"}</h2>
+              <p className="mt-1 text-[15px] text-[#C9C4B8]">{games.length ? "One more and the season race begins." : "Everything on this page fills itself in as you play."}</p>
             </div>
           )}
+        </div>
 
-          {/* "You owe X" / "X owes you" chip — self-suppresses while loading,
-              on a failed load, or when square (same rule as AccountBalance). */}
-          {myPlayerName && (
-            <div className={`pb-2 empty:hidden ${rise(100).className}`} style={rise(100).style}>
-              <BalanceChip />
+        {recent.length > 0 && (
+          <section aria-label="Recent nights" className="mt-5">
+            <div className={GUTTER}>
+              <Heading more={{ href: "/games", label: "All of them" }}>Recent nights</Heading>
             </div>
-          )}
-
-          {/* Signed-in player's quick stats (hidden unless linked). */}
-          {myPlayerName && (
-            <div className={`pb-2 empty:hidden ${rise(120).className}`} style={rise(120).style}>
-              <MyStatsStrip playerName={canonicalisePlayerName(myPlayerName, aliasMap)} games={games} stats={lifetimeStats} />
+            <div className={css.boxes}>
+              {[recent.slice(0, 2), recent.slice(2, 4)].map(
+                (two, row) =>
+                  two.length > 0 && (
+                    <div key={row} className={css.pair}>
+                      {two.map((n, i) => (
+                        <NightBox key={"game" in n ? n.game.id : n.night.id} night={n} left={29 + i * 193} />
+                      ))}
+                    </div>
+                  ),
+              )}
             </div>
+          </section>
+        )}
+
+        {boards.length > 0 && (
+          <section aria-label="Top of the boards" className={`mt-6 ${GUTTER}`}>
+            <Heading more={{ href: "/leaderboards", label: "All boards" }}>Top of the boards</Heading>
+            {boards.map((m) => (
+              <Link key={m.slug} href={`/leaderboards?category=${m.slug}`} className={ROW}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- small, already the right size */}
+                <img src={boardPicture(m.slug)} alt="" width={62} height={62} loading="lazy" className="-my-1 shrink-0" />
+                <RowWords title={m.title} detail={`${m.player}. ${m.counts}`} />
+                <span className="shrink-0 text-[19px] font-bold text-[#7DFF62]">{m.value}</span>
+              </Link>
+            ))}
+          </section>
+        )}
+
+        <section aria-label="Tonight and next" className={`mt-6 ${GUTTER}`}>
+          <Heading>Tonight and next</Heading>
+          {live && <Row icon="games" title={live.role === "host" ? "Your game's running" : "Game on now"} detail={live.role === "host" ? "Pick up where you left off" : "Stacks, rebuys, busts and the clock, live"} end={live.role === "host" ? "Back to the table" : "Watch"} href={live.href} />}
+          {next?.kind === "confirmed" ? (
+            <Row
+              icon="polls"
+              title={nightPart(next.dateIso, { weekday: "short", day: "numeric", month: "short" })}
+              detail={`Next game${next.startTime ? `, ${formatStartTime(next.startTime)}` : ""}. ${next.countdown}, ${next.yes ? `${next.yes} in` : "nobody in yet"}`}
+              end={next.myVote === "yes" ? "You're in" : next.myVote === "maybe" ? "Still a maybe?" : next.myVote === "no" ? "You're out" : "Are you in?"}
+              tone={next.myVote === "maybe" ? "wait" : next.myVote === "no" ? "plain" : "go"}
+              href={`/games/poll?date=${next.dateIso}`}
+            />
+          ) : (
+            <Row
+              icon="polls"
+              title={next?.kind === "open" && next.leader ? (next.leader.nights.length > 1 ? `${nameNights(next.leader.nights, { weekday: "short", joiner: "or" })}?` : `${nameNights(next.leader.nights)}'s in front`) : next ? "When can you play?" : "No game planned"}
+              detail={next?.kind === "open" && next.leader ? `Next game isn't set yet. ${next.leader.yes} in${next.leader.nights.length > 1 ? " for each" : ""}` : next ? "Nobody's in yet. Be the first." : "Dates show up here once there's a calendar"}
+              end={next?.kind === "open" && next.voted ? "See the votes" : next ? "Pick your nights" : "Open polls"}
+              href="/games/poll"
+            />
           )}
-        </KeepSpace>
-      </div>
-
-      {/* Current quarter's top three. */}
-      <div className={`${GUTTER} pb-2 ${rise(120).className}`} style={rise(120).style}>
-        <SeasonRace games={games} now={now} />
-      </div>
-
-      {/* 3. Headline metric cards + superlatives carousel. */}
-      <HeadlineStats
-        games={games}
-        pointsDates={pointsDates}
-        loaded
-        playersLoaded
-        totalPlayerCount={totalPlayerCount}
-        riseDelayMs={240}
-      />
-      <div className="relative shrink-0">
-        <SuperlativesMarquee metrics={metrics} loaded avatarMap={avatarMap} />
-      </div>
-
-      {/* 4. Lifetime profit chart + recent sessions. The recent panel
-          surfaces from `lg`; stacks below the chart on mobile. On a big
-          screen they fill what's left; on a laptop they keep a readable
-          height and the page scrolls (they used to be squashed flat). */}
-      <div className="md:shrink-0 md:grow md:min-h-[560px] px-4 md:px-6 xl:px-12 pb-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(320px,28rem)] gap-3">
-        <LifetimeProfitPanel players={chartData} loaded riseDelayMs={360} />
-        <RecentSessionsPanel
-          games={games}
-          pointsNights={recentPointsNights}
-          loaded
-          avatarsLoading={false}
-          avatarMap={avatarMap}
-          riseDelayMs={480}
-        />
+          <KeepSpace id="ledger">
+            <AdminLedgerSummary games={rawGames} />
+          </KeepSpace>
+          <KeepSpace id="mine">
+            {/* You owe the host, or they owe you. Nothing while it loads, or when you're square. */}
+            {myPlayerName && <BalanceChip />}
+            {myPlayerName && <GameAlertsCard />}
+          </KeepSpace>
+          <KeepSpace id="start" notNow={!!live}>
+            {isAdmin && !live && <Row icon="games" title="Start a new game" detail="Pick who is playing and deal" href="/games/create" />}
+          </KeepSpace>
+          <QuarterWrapBanner games={games} now={now} />
+          <YearlyRecapBanner games={games} now={now} />
+          {/* A plain link: it's a feed, not a page. */}
+          <a href={calendar} target="_blank" rel="noopener noreferrer" className={ROW}>
+            <Brass name="dates" size={27} />
+            <RowWords title="Add game nights to my calendar" detail="New dates turn up there by themselves" />
+          </a>
+        </section>
       </div>
     </main>
   );
+}
+
+function NightBox({ night, left }: { night: { game: HistoricalGame } | { night: PointsNight }; left: number }) {
+  const style = { left: `calc(${left} * var(--u))` };
+  if ("night" in night) {
+    const { id, playedAt, players } = night.night;
+    const won = placings(players, night.night.startingChips)[0];
+    return (
+      <Link href={`/games/points/${id}`} className={css.box} style={style}>
+        <small>{formatBoxDate(playedAt)}</small>
+        <span>{won?.name ?? "Points night"}</span>
+        <b>Points</b>
+      </Link>
+    );
+  }
+  const g = night.game;
+  const best = [...g.players].sort((a, b) => b.cashOut - b.buyIn - (a.cashOut - a.buyIn))[0];
+  if (!best) return null;
+  return (
+    <Link href={`/games/history/${g.id}`} className={css.box} style={style} aria-label={`${g.date}: ${best.name} won ${formatMoney(best.cashOut - best.buyIn)} from a ${formatMoney(g.totalPot)} pot`}>
+      <small>{formatBoxDate(gameDateKey(g.date) || g.date)}</small>
+      <span>{best.name}</span>
+      <b>{formatMoney(best.cashOut - best.buyIn, { short: true })}</b>
+    </Link>
+  );
+}
+
+/** "Fri 4 Dec", with the year once it isn't this one's. */
+function formatBoxDate(when: string): string {
+  const key = gameDateKey(when);
+  const year = key.slice(0, 4);
+  return `${nightPart(key, { weekday: "short", day: "numeric", month: "short" })}${year === String(new Date().getFullYear()) ? "" : ` ${year.slice(2)}`}`;
 }

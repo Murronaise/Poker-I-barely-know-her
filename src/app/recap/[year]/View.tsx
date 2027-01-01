@@ -184,10 +184,10 @@ export default async function YearlyRecapPage({
           {points && (
             <Link
               href="/leaderboards?category=the-league"
-              className="group relative col-span-2 flex items-center gap-3 overflow-hidden rounded-2xl border border-[#a78bfa]/30 bg-[linear-gradient(135deg,rgba(167,139,250,0.16),rgba(167,139,250,0.03)_60%,rgba(0,0,0,0.2))] py-3 pl-4 pr-3 transition-[border-color,box-shadow] hover:border-[#a78bfa]/60 hover:shadow-[0_0_20px_rgba(167,139,250,0.25)] md:col-span-4"
+              className="group relative col-span-2 flex items-center gap-3 overflow-hidden rounded-2xl border border-[#A9B4BD]/30 bg-[linear-gradient(135deg,rgba(167,139,250,0.16),rgba(167,139,250,0.03)_60%,rgba(0,0,0,0.2))] py-3 pl-4 pr-3 transition-[border-color,box-shadow] hover:border-[#A9B4BD]/60 hover:shadow-[0_0_20px_rgba(167,139,250,0.25)] md:col-span-4"
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-[#c4b5fd]">Points nights</span>
+                <span className="block text-sm font-bold text-[#C3CCD2]">Points nights</span>
                 <span className="block text-lg font-black leading-tight">
                   {points.nights} {points.nights === 1 ? "night" : "nights"} for pride
                 </span>

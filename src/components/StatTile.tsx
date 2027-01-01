@@ -26,10 +26,10 @@ export type StatHue = "green" | "cyan" | "blue" | "violet" | "orange" | "pink" |
 const HUES: Record<StatHue, string> = {
   green: "#7DFF62",
   cyan: "#E8C98F",
-  blue: "#60a5fa",
-  violet: "#a78bfa",
-  orange: "#fb923c",
-  pink: "#f472b6",
+  blue: "#A9B4BD",
+  violet: "#A9B4BD",
+  orange: "#FF9F2E",
+  pink: "#E8C98F",
   slate: "#94a3b8",
 };
 

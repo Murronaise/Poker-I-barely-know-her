@@ -32,7 +32,7 @@ describe("Sparkline rendering", () => {
   });
 
   it("uses red for a negative trend and green for a positive one", () => {
-    expect(render([5], false)).toContain("#ef4444");
-    expect(render([5], true)).toContain("#39FF14");
+    expect(render([5], false)).toContain("#FF6F61");
+    expect(render([5], true)).toContain("#7DFF62");
   });
 });

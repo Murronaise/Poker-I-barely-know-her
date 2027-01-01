@@ -13,7 +13,7 @@ export default function PointsPlacings({ rows, faces }: { rows: readonly PointsP
         <li
           key={r.name}
           className={`flex min-h-[3.75rem] items-center gap-3 rounded-2xl border px-3 py-2 ${
-            r.place === 1 ? "border-[#a78bfa]/60 bg-[linear-gradient(110deg,rgba(167,139,250,0.24),rgba(167,139,250,0.05))]" : "border-white/10 bg-white/5"
+            r.place === 1 ? "border-[#A9B4BD]/60 bg-[linear-gradient(110deg,rgba(167,139,250,0.24),rgba(167,139,250,0.05))]" : "border-white/10 bg-white/5"
           }`}
         >
           <span className={`w-6 shrink-0 text-center text-xl font-black tabular-nums ${MEDAL[r.place] ?? "text-white/60"}`}>{r.place}</span>
@@ -25,7 +25,7 @@ export default function PointsPlacings({ rows, faces }: { rows: readonly PointsP
               {r.stacks > 1 && ` from ${r.stacks} stacks`}
             </span>
           </span>
-          <span className="shrink-0 text-lg font-black tabular-nums text-[#c4b5fd]">
+          <span className="shrink-0 text-lg font-black tabular-nums text-[#C3CCD2]">
             {r.points === null ? <span className="text-sm font-bold text-white/65">Guest</span> : `${r.points} ${r.points === 1 ? "pt" : "pts"}`}
           </span>
         </li>

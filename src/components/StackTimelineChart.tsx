@@ -22,8 +22,8 @@ import type { StackTimeline } from "@/lib/stack-timeline";
 
 // Bright-on-dark, easy to tell apart; the lime is the app's accent.
 const COLORS = [
-  "#7DFF62", "#38bdf8", "#f472b6", "#E8C98F", "#a78bfa",
-  "#fb923c", "#2dd4bf", "#FF6F61", "#a3e635", "#e879f9",
+  "#7DFF62", "#38bdf8", "#E8C98F", "#E8C98F", "#A9B4BD",
+  "#FF9F2E", "#2dd4bf", "#FF6F61", "#a3e635", "#e879f9",
 ];
 
 const elapsed = (minutes: number) => {

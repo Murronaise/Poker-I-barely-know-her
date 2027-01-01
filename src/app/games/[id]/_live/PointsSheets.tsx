@@ -11,16 +11,16 @@ import ToolSheet, { DO_IT } from "./ToolSheet";
 import type { KnownPlayer } from "./types";
 
 const FIELD =
-  "min-h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-lg font-bold tabular-nums text-white placeholder:text-white/40 focus:border-[#a78bfa] focus:outline-none focus:ring-1 focus:ring-[#a78bfa]";
+  "min-h-12 w-full rounded-xl border border-white/15 bg-black/40 px-4 text-lg font-bold tabular-nums text-white placeholder:text-white/40 focus:border-[#A9B4BD] focus:outline-none focus:ring-1 focus:ring-[#A9B4BD]";
 
 function Choice({ icon: Icon, title, words, onClick }: { icon: LucideIcon; title: string; words: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left transition-colors hover:border-[#a78bfa]/60 active:bg-[#a78bfa]/10"
+      className="flex min-h-16 w-full items-center gap-3.5 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left transition-colors hover:border-[#A9B4BD]/60 active:bg-[#A9B4BD]/10"
     >
-      <Icon size={22} className="shrink-0 text-[#c4b5fd]" aria-hidden />
+      <Icon size={22} className="shrink-0 text-[#C3CCD2]" aria-hidden />
       <span>
         <b className="block text-base font-bold">{title}</b>
         <span className="block text-sm text-white/70">{words}</span>
@@ -87,7 +87,7 @@ export function PointsAddSheet({ known, stack, onAdd, onClose }: { known: KnownP
               <button
                 type="button"
                 onClick={() => onAdd(k.name, false)}
-                className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-left font-bold hover:border-[#a78bfa]/60"
+                className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-2.5 text-left font-bold hover:border-[#A9B4BD]/60"
               >
                 <PlayerAvatar name={k.name} avatarUrl={k.avatar_url} size={30} />
                 <span className="truncate">{k.name}</span>
@@ -155,7 +155,7 @@ export function PointsCountSheet({
               <button
                 type="button"
                 onClick={() => setTyped({ ...typed, [p.name]: String(gap) })}
-                className="min-h-11 shrink-0 rounded-xl border border-[#a78bfa]/50 px-3 text-sm font-bold text-[#ddd6fe]"
+                className="min-h-11 shrink-0 rounded-xl border border-[#A9B4BD]/50 px-3 text-sm font-bold text-[#DFE5E9]"
               >
                 The rest
               </button>

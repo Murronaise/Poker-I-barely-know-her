@@ -8,10 +8,10 @@ export default function PointsRecordCard({ record: { played, won, points } }: { 
   return (
     <Link
       href="/leaderboards?category=the-league"
-      className="group relative mb-4 flex min-h-[4.75rem] items-center gap-3 overflow-hidden rounded-2xl border border-[#a78bfa]/35 bg-[linear-gradient(110deg,rgba(167,139,250,0.18),rgba(255,255,255,0.04)_65%)] py-3 pl-4 pr-3 transition-all hover:border-[#a78bfa]/70 hover:shadow-[0_0_20px_rgba(167,139,250,0.3)]"
+      className="group relative mb-4 flex min-h-[4.75rem] items-center gap-3 overflow-hidden rounded-2xl border border-[#A9B4BD]/35 bg-[linear-gradient(110deg,rgba(167,139,250,0.18),rgba(255,255,255,0.04)_65%)] py-3 pl-4 pr-3 transition-all hover:border-[#A9B4BD]/70 hover:shadow-[0_0_20px_rgba(167,139,250,0.3)]"
     >
       <span className="relative min-w-0 flex-1">
-        <span className="block text-sm font-bold text-[#ddd6fe]">Points nights</span>
+        <span className="block text-sm font-bold text-[#DFE5E9]">Points nights</span>
         <span className="block text-lg font-black leading-tight">
           Played {played}, won {won}
         </span>
