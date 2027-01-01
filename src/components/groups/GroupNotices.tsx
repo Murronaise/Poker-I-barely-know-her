@@ -43,7 +43,7 @@ export default function GroupNotices({ userId }: { userId: string | null }) {
   );
 }
 
-const ROW = "relative z-10 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-yellow-400/35 bg-[#1d1a0c] px-4 py-2.5 md:px-6 xl:px-12";
+const ROW = "relative z-10 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-[#93692F] bg-[#15171A] px-4 py-2.5 md:px-6 xl:px-12";
 
 function Closing({ group, closes }: { group: MyGroup; closes: string }) {
   const [busy, setBusy] = useState(false);
@@ -114,12 +114,12 @@ function Asked({ group, by, money }: { group: MyGroup; by: string; money: boolea
       </div>
       {open && (
         <Sheet title={`Will you host ${group.name}?`} close={() => setOpen(false)}>
-          <div className={`${PANEL} mt-4 divide-y divide-white/[0.08] !py-1`}>
+          <div className={`${PANEL} mt-4 divide-y divide-white/[0.08] !py-0`}>
             {[
               ["You'd run the group", "Its nights, its people and its settings"],
               money ? ["You'd hold the money too", `From now on. Nights so far are still settled the way they were.`] : ["The money doesn't move", "Whoever holds it now still does"],
               [`${by} would be a co-host`, "Until they leave"],
-            ].map(([what, why]) => <p key={what} className="py-3 leading-tight"><span className="block text-base font-extrabold">{what}</span><span className="text-[15px] text-white/65">{why}</span></p>)}
+            ].map(([what, why]) => <p key={what} className="py-3 leading-tight"><span className="block text-[17px] font-bold">{what}</span><span className="text-[15px] text-[#C9C4B8]">{why}</span></p>)}
           </div>
           {wrong && <p role="alert" className="mt-3 text-[15px] font-bold leading-snug text-red-300">{wrong}</p>}
           <div className="mt-4 grid gap-2.5">

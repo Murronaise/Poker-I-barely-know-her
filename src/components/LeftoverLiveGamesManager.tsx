@@ -3,8 +3,9 @@
 import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/lib/groups/nav";
-import { motion } from "framer-motion";
-import { Loader2, MapPin, Play, Trash2 } from "@/components/icons";
+import { Loader2 } from "@/components/icons";
+import { SMALL, SMALL_GO, SMALL_STOP } from "@/components/vault/kit";
+import { RowWords } from "@/components/vault/Row";
 import { toast } from "sonner";
 import EmptyNote from "@/components/EmptyNote";
 import { askToConfirm } from "@/components/ConfirmDialog";
@@ -75,22 +76,16 @@ export default function LeftoverLiveGamesManager() {
 
   if (load.kind === "loading") {
     return (
-      <div className="flex items-center justify-center gap-2 py-12 text-cyan-300/60">
-        <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-        <span className="text-sm">Looking for games</span>
-      </div>
+      <p className="flex items-center justify-center gap-2 py-12 text-[17px] text-[#C9C4B8]">
+        <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Looking for games
+      </p>
     );
   }
   if (load.kind === "error") {
     return (
-      <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 text-center">
-        <p className="text-base font-black text-red-400">Couldn&rsquo;t load live games</p>
-        <button
-          onClick={() => { setLoad({ kind: "loading" }); void refresh(); }}
-          className="mt-3 min-h-11 px-4 rounded-lg border border-white/15 text-sm font-bold text-white/60 hover:text-white hover:border-white/30 transition-colors"
-        >
-          Try again
-        </button>
+      <div className="py-6">
+        <p className="text-[17px] font-bold text-red-400">Couldn&apos;t load the games</p>
+        <button type="button" onClick={() => { setLoad({ kind: "loading" }); void refresh(); }} className={`${SMALL} mt-3`}>Try again</button>
       </div>
     );
   }
@@ -105,57 +100,25 @@ export default function LeftoverLiveGamesManager() {
   }
 
   return (
-    <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-        <span className="text-sm font-bold text-white/80">Never ended</span>
-        <span className="inline-flex items-center gap-1.5 rounded-md border border-red-400/30 bg-red-500/10 px-2 py-0.5 text-xs font-bold tabular-nums text-red-300">
-          {rows.length}
-        </span>
-      </div>
-      <div className="divide-y divide-white/5">
-        {rows.map((r, i) => {
+    <section className="pt-4">
+      <h2 className="text-[19px] font-bold leading-tight">{rows.length} never ended</h2>
+      <ul>
+        {rows.map((r) => {
           const busy = deleting.has(r.id);
           return (
-            <motion.div
-              key={r.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: Math.min(i, 8) * 0.04 }}
-              className="group relative p-4 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-red-500/[0.04] transition-colors"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-red-400/40 group-hover:bg-red-400 transition-colors"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-base font-bold text-white truncate flex items-center gap-1.5">
-                  <MapPin size={14} className="text-white/55 shrink-0" aria-hidden="true" />
-                  {r.venue || "Unknown location"}
-                </p>
-                <p className="text-xs text-white/55 mt-1 tabular-nums">
-                  Last touched {dayAndTime(r.updatedAt)}
-                </p>
-              </div>
-              <div className="flex gap-2 shrink-0">
-                <Link
-                  href={`/games/${encodeURIComponent(r.id)}`}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-cyan-400/10 border border-white/10 hover:border-cyan-400/30 text-white/60 hover:text-cyan-200 font-black text-sm transition-colors"
-                >
-                  <Play size={12} aria-hidden="true" /> Open
-                </Link>
-                <button
-                  onClick={() => void discard(r)}
-                  disabled={busy}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(255,111,97,0.3)] font-black text-sm transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {busy ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Trash2 size={12} aria-hidden="true" />}
+            <li key={r.id} className="border-b border-white/[0.08] py-3">
+              <RowWords title={r.venue || "Unknown place"} detail={`Last touched ${dayAndTime(r.updatedAt)}`} />
+              <div className="mt-2 flex gap-2.5">
+                <Link href={`/games/${encodeURIComponent(r.id)}`} className={SMALL_GO}>Open</Link>
+                <button type="button" onClick={() => void discard(r)} disabled={busy} className={SMALL_STOP}>
+                  {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
                   Discard
                 </button>
               </div>
-            </motion.div>
+            </li>
           );
         })}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }

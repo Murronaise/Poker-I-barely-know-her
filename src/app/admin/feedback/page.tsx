@@ -2,8 +2,7 @@
 // feedback", newest first, with who sent it, a five-step status toggle and, for
 // planned / in-progress items, the public note shown on What's New.
 
-import { MessageSquareText } from "@/components/icons";
-import BackLink from "@/components/BackLink";
+import PageFrame from "@/components/groups/PageFrame";
 import AdminFeedbackList from "@/components/admin/AdminFeedbackList";
 import {
   isFeedbackCategory,
@@ -51,25 +50,12 @@ export default async function AdminFeedbackPage() {
   }));
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(232,201,143,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(232,201,143,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
-      />
-      <div className="relative max-w-2xl mx-auto">
-        <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
-        <header className="mb-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
-              <MessageSquareText className="text-cyan-400" size={22} aria-hidden="true" />
-            </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Feedback</h1>
-          </div>
-          <p className="text-white/60 text-base mt-3">
-            What players have sent from &ldquo;Send feedback&rdquo;, newest first. Each one shows who sent it.
-          </p>
-        </header>
-
+    <PageFrame
+      back={["/admin", "Host tools"]}
+      icon="message"
+      title="Feedback"
+      lead="What players have sent from Send feedback, newest first. Each one shows who sent it."
+    >
         {missing ? (
           <div className="rounded-2xl bg-amber-400/5 border border-amber-400/30 p-4">
             <p className="text-sm font-bold text-amber-300">Not set up yet</p>
@@ -87,7 +73,6 @@ export default async function AdminFeedbackPage() {
         ) : (
           <AdminFeedbackList initial={rows} comingUpReady={!noteColumnMissing} />
         )}
-      </div>
-    </main>
+    </PageFrame>
   );
 }

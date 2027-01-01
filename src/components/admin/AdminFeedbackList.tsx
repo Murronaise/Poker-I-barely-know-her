@@ -3,7 +3,9 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Bug, Globe, Inbox, Lightbulb, MessageCircle, type LucideIcon } from "@/components/icons";
+import { Bug, Lightbulb, MessageCircle, type LucideIcon } from "@/components/icons";
+import EmptyNote from "@/components/EmptyNote";
+import { choice, FIELD, SMALL_GO } from "@/components/vault/kit";
 import {
   CATEGORY_LABELS,
   FEEDBACK_STATUSES,
@@ -21,38 +23,6 @@ const CATEGORY_ICONS: Record<FeedbackCategory, LucideIcon> = {
   bug: Bug,
   idea: Lightbulb,
   other: MessageCircle,
-};
-
-const CATEGORY_TONES: Record<FeedbackCategory, string> = {
-  bug: "text-red-300 bg-red-500/10 border-red-400/30",
-  idea: "text-yellow-300 bg-yellow-400/10 border-yellow-400/30",
-  other: "text-white/60 bg-white/5 border-white/15",
-};
-
-const STATUS_TONES: Record<FeedbackStatus, string> = {
-  new: "border-[#7DFF62]/50 bg-[#7DFF62]/15 text-[#7DFF62]",
-  seen: "border-cyan-400/50 bg-cyan-400/15 text-cyan-300",
-  planned: "border-yellow-400/50 bg-yellow-400/15 text-yellow-300",
-  in_progress: "border-orange-400/50 bg-orange-400/15 text-orange-300",
-  done: "border-white/30 bg-white/10 text-white",
-};
-
-/** Left-edge status rail per row, same progression as STATUS_TONES. */
-const STATUS_RAILS: Record<FeedbackStatus, string> = {
-  new: "bg-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.7)]",
-  seen: "bg-cyan-400/70",
-  planned: "bg-yellow-400/80",
-  in_progress: "bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.6)]",
-  done: "bg-white/20",
-};
-
-/** Small dot shown beside each status name in the filter bar. */
-const STATUS_DOTS: Record<FeedbackStatus, string> = {
-  new: "bg-[#7DFF62]",
-  seen: "bg-cyan-400",
-  planned: "bg-yellow-400",
-  in_progress: "bg-orange-400",
-  done: "bg-white/40",
 };
 
 type Filter = "all" | FeedbackStatus;
@@ -104,30 +74,10 @@ function PublicNoteEditor({
 
   const live = saved !== "";
   return (
-    <div
-      className={`mt-4 rounded-xl border p-3 ${
-        live ? "border-cyan-400/30 bg-cyan-400/[0.04]" : "border-white/10 bg-black/30"
-      }`}
-    >
+    <div className="mt-4 border-l-2 border-[#93692F] pl-3.5">
       <div className="flex items-center justify-between gap-2">
-        <label
-          htmlFor={`note-${row.id}`}
-          className="flex items-center gap-1.5 text-xs font-bold text-cyan-300/80"
-        >
-          <Globe size={12} aria-hidden="true" />
-          Public note · What&apos;s New
-        </label>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs font-bold ${
-            live ? "border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]" : "border-white/15 bg-white/5 text-white/55"
-          }`}
-        >
-          <span
-            className={`size-1.5 rounded-full ${live ? "bg-[#7DFF62] shadow-[0_0_6px_rgba(57,255,20,0.9)]" : "bg-white/30"}`}
-            aria-hidden="true"
-          />
-          {live ? "Live" : "Hidden"}
-        </span>
+        <label htmlFor={`note-${row.id}`} className="text-[15px] font-semibold text-[#E8C98F]">Your note on What&apos;s New</label>
+        <span className={`text-[15px] font-semibold ${live ? "text-[#7DFF62]" : "text-[#C9C4B8]"}`}>{live ? "Showing" : "Hidden"}</span>
       </div>
       <div className="mt-2 flex gap-2">
         <input
@@ -144,20 +94,20 @@ function PublicNoteEditor({
             }
           }}
           placeholder="e.g. Working on letting you reposition your profile picture"
-          className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-base text-white placeholder:text-white/50 focus:outline-none focus:border-cyan-400/50 focus:shadow-[0_0_12px_rgba(232,201,143,0.15)] transition-[border-color,box-shadow]"
+          className={`${FIELD} min-w-0 flex-1 !px-3`}
         />
         <button
           type="button"
           onClick={save}
           disabled={!dirty || disabled || saving}
-          className="min-h-11 px-4 rounded-xl border border-cyan-400/40 bg-cyan-400/10 text-sm font-black text-cyan-300 hover:bg-cyan-400/20 disabled:opacity-40 disabled:hover:bg-cyan-400/10 transition-colors"
+          className={SMALL_GO}
         >
           {saving ? "Saving…" : "Save"}
         </button>
       </div>
-      <p className={`mt-2 text-xs ${live ? "text-white/60" : "text-white/55"}`}>
+      <p className="mt-2 text-[14.5px] leading-snug text-[#C9C4B8]">
         {live
-          ? "Live now. Players see only these words, never what they wrote."
+          ? "Players see only these words, never what they wrote."
           : "Write a line in your own words to show this on What's New. With no note it stays hidden."}
       </p>
     </div>
@@ -209,125 +159,57 @@ export default function AdminFeedbackList({
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 p-8 text-center">
-        <Inbox className="mx-auto text-cyan-300/40" size={32} aria-hidden="true" />
-        <p className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-cyan-300/80">
-          <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(232,201,143,0.9)]" aria-hidden="true" />
-          Nothing yet
-        </p>
-        <p className="mt-2 text-sm text-white/60">
-          When a player sends feedback it lands here, and you&apos;ll get a notification.
-        </p>
-      </div>
+      <EmptyNote picture="phone" title="Nothing yet">When a player sends feedback it lands here, and you&apos;ll get an alert.</EmptyNote>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter feedback">
+    <div>
+      <div className="grid grid-cols-3 gap-2 pt-1" role="group" aria-label="Filter feedback">
         {(["all", ...FEEDBACK_STATUSES] as Filter[]).map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            className={`min-h-11 inline-flex items-center gap-2 px-3.5 rounded-xl border text-sm font-bold transition-colors ${
-              filter === f
-                ? "border-cyan-400/50 bg-cyan-400/10 text-cyan-300 shadow-[0_0_14px_rgba(232,201,143,0.15)]"
-                : "border-white/10 bg-white/5 text-white/60 hover:text-white hover:border-white/25"
-            }`}
-          >
-            {f !== "all" && <span className={`size-1.5 rounded-full shrink-0 ${STATUS_DOTS[f]}`} aria-hidden="true" />}
-            {f === "all" ? "All" : STATUS_LABELS[f]}
-            <span className={`tabular-nums ${filter === f ? "text-cyan-300/60" : "text-white/50"}`}>{counts[f]}</span>
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`${choice(filter === f)} px-1 tabular-nums`}>
+            {f === "all" ? "All" : STATUS_LABELS[f]} {counts[f]}
           </button>
         ))}
       </div>
 
-      <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-          <span className="text-sm font-bold text-white/80">
-            {filter === "all" ? "Inbox" : STATUS_LABELS[filter]}
-          </span>
-          <span className="inline-flex items-center gap-2 text-xs font-bold tabular-nums text-white/50">
-            {counts.new > 0 && (
-              <span className="rounded-md border border-[#7DFF62]/30 bg-[#7DFF62]/10 px-2 py-0.5 text-[#7DFF62]">
-                {counts.new} new
-              </span>
-            )}
-            {shown.length} {shown.length === 1 ? "message" : "messages"}
-          </span>
-        </div>
-
-        {shown.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm font-bold text-white/80">
-            Nothing marked {STATUS_LABELS[filter as FeedbackStatus].toLowerCase()}
-          </p>
-        ) : (
-          <ul className="divide-y divide-white/5">
-            {shown.map((r) => {
-              const CatIcon = r.category ? CATEGORY_ICONS[r.category] : null;
-              return (
-                <li
-                  key={r.id}
-                  className={`relative p-4 transition-colors ${r.status === "new" ? "bg-[#7DFF62]/[0.03]" : ""} ${
-                    r.status === "done" ? "opacity-70" : ""
-                  }`}
-                >
-                  {/* Left rail shows the message's status at a glance. */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-y-3 left-0 w-0.5 rounded-full ${STATUS_RAILS[r.status]}`}
-                  />
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <p className="font-black truncate max-w-full">{r.playerName}</p>
-                    {r.category && CatIcon && (
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold border ${CATEGORY_TONES[r.category]}`}
-                      >
-                        <CatIcon size={12} aria-hidden="true" />
-                        {CATEGORY_LABELS[r.category]}
-                      </span>
-                    )}
-                    <time dateTime={r.createdAt} className="text-xs tabular-nums text-white/55 ml-auto">
-                      {dayAndTime(r.createdAt)}
-                    </time>
-                  </div>
-
-                  <p className="mt-3 text-base text-white/90 whitespace-pre-wrap break-words">{r.message}</p>
-
-                  <div
-                    className="mt-4 grid grid-cols-3 sm:grid-cols-5 gap-1.5"
-                    role="group"
-                    aria-label={`Status of feedback from ${r.playerName}`}
-                  >
-                    {FEEDBACK_STATUSES.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        aria-pressed={r.status === s}
-                        disabled={busyId === r.id}
-                        onClick={() => setStatus(r.id, s)}
-                        className={`min-h-11 rounded-lg border text-sm font-bold transition-colors disabled:opacity-60 ${
-                          r.status === s
-                            ? STATUS_TONES[s]
-                            : "border-white/10 bg-black/20 text-white/55 hover:text-white hover:bg-white/5"
-                        }`}
-                      >
-                        {STATUS_LABELS[s]}
-                      </button>
-                    ))}
-                  </div>
-
-                  {comingUpReady && isPublicStatus(r.status) && (
-                    <PublicNoteEditor row={r} disabled={busyId === r.id} onSaved={(note) => setNote(r.id, note)} />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
+      <div className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-3 pt-6">
+        <h2 className="text-[19px] font-bold leading-tight">{filter === "all" ? "Inbox" : STATUS_LABELS[filter]}</h2>
+        <p className="text-[15px] text-[#C9C4B8]">
+          {counts.new > 0 && <b className="text-[#FF9F2E]">{counts.new} new, </b>}
+          {shown.length} {shown.length === 1 ? "message" : "messages"}
+        </p>
       </div>
+
+      {shown.length === 0 && <p className="text-[17px] text-[#C9C4B8]">Nothing marked {STATUS_LABELS[filter as FeedbackStatus].toLowerCase()}</p>}
+      <ul>
+        {shown.map((r) => {
+          const CatIcon = r.category ? CATEGORY_ICONS[r.category] : null;
+          return (
+            <li key={r.id} className="border-b border-white/[0.08] py-4">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="max-w-full truncate text-[17px] font-bold">{r.playerName}</p>
+                {r.category && CatIcon && (
+                  <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#E8C98F]">
+                    <CatIcon size={18} aria-hidden="true" />
+                    {CATEGORY_LABELS[r.category]}
+                  </span>
+                )}
+                <time dateTime={r.createdAt} className="ml-auto text-[14.5px] tabular-nums text-[#C9C4B8]">{dayAndTime(r.createdAt)}</time>
+              </div>
+              <p className="mt-2 whitespace-pre-wrap break-words text-[17px] leading-snug">{r.message}</p>
+              <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label={`Where you're up to with ${r.playerName}'s feedback`}>
+                {FEEDBACK_STATUSES.map((s) => (
+                  <button key={s} type="button" aria-pressed={r.status === s} disabled={busyId === r.id} onClick={() => setStatus(r.id, s)} className={`${choice(r.status === s)} px-1`}>
+                    {STATUS_LABELS[s]}
+                  </button>
+                ))}
+              </div>
+              {comingUpReady && isPublicStatus(r.status) && <PublicNoteEditor row={r} disabled={busyId === r.id} onSaved={(note) => setNote(r.id, note)} />}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

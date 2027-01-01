@@ -7,7 +7,7 @@ import { whatsappShareUrl } from "@/lib/calendar-share";
 import { showCode } from "@/lib/groups/joining";
 import type { StartCode } from "@/lib/groups/joining-db";
 import { askApp } from "./ask";
-import { BOX, PANEL, SMALL } from "./GroupCard";
+import { BOX, PANEL, SMALL, SMALL_GO } from "./GroupCard";
 
 export default function StartCodes({ codes: first, site }: { codes: StartCode[]; site: string }) {
   const [codes, setCodes] = useState(first);
@@ -33,18 +33,18 @@ export default function StartCodes({ codes: first, site }: { codes: StartCode[];
   return (
     <>
       <form onSubmit={(e) => { e.preventDefault(); void make(); }} className={`${PANEL} mt-4`}>
-        <label htmlFor="code-for" className="block text-base font-extrabold">Who&apos;s it for?</label>
+        <label htmlFor="code-for" className="block text-[17px] font-bold">Who&apos;s it for?</label>
         <div className="mt-2.5 flex gap-2.5">
           <input id="code-for" value={note} maxLength={60} onChange={(e) => setNote(e.target.value)} placeholder="So you can tell them apart" autoComplete="off" className={`${BOX} min-w-0 flex-1`} />
-          <button type="submit" disabled={busy} className={`${SMALL} min-h-[50px] !border-transparent !bg-[#7DFF62] !text-[#04140a]`}>Make one</button>
+          <button type="submit" disabled={busy} className={`${SMALL_GO} min-h-12`}>Make one</button>
         </div>
       </form>
       <ul className="mt-3.5 grid gap-3">
         {codes.map((c) => (
           <li key={c.code} className={`${PANEL} flex items-center gap-2.5 ${c.used_at ? "opacity-70" : ""}`}>
             <p className="min-w-0 flex-1 leading-tight">
-              <span className={`block text-lg font-extrabold tracking-[0.06em] ${c.used_at ? "line-through" : ""}`}>{showCode(c.code)}</span>
-              <span className="text-[15px] text-white/65 [overflow-wrap:anywhere]">{c.note ? `${c.note} · ` : ""}{c.used_at ? "Used" : "Not used yet"}</span>
+              <span className={`block text-lg font-bold tracking-[0.06em] ${c.used_at ? "line-through" : ""}`}>{showCode(c.code)}</span>
+              <span className="text-[15px] text-[#C9C4B8] [overflow-wrap:anywhere]">{c.note ? `${c.note}. ` : ""}{c.used_at ? "Used" : "Not used yet"}</span>
             </p>
             {!c.used_at && (
               <>
@@ -55,7 +55,7 @@ export default function StartCodes({ codes: first, site }: { codes: StartCode[];
           </li>
         ))}
       </ul>
-      {codes.length === 0 && <p className="mt-6 text-center text-base text-white/70">No codes yet. Make one and send it to whoever&apos;s starting a group.</p>}
+      {codes.length === 0 && <p className="mt-6 text-center text-base text-[#C9C4B8]">No codes yet. Make one and send it to whoever&apos;s starting a group.</p>}
     </>
   );
 }

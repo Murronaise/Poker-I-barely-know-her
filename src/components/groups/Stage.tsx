@@ -37,7 +37,7 @@ export default function Stage({ colour, glow, back, step, wide, foot, children, 
           {(back || step) && (
             <div className="mt-3 flex h-11 items-center gap-2">
               {back && (
-                <button type="button" onClick={back} aria-label="Back" className="-ml-3 grid size-11 shrink-0 place-items-center text-white/70 hover:text-white">
+                <button type="button" onClick={back} aria-label="Back" className="-ml-3 grid size-11 shrink-0 place-items-center text-[#C9C4B8] hover:text-white">
                   <ChevronLeft size={28} aria-hidden="true" />
                 </button>
               )}

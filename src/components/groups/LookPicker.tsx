@@ -26,7 +26,7 @@ export function EmblemPicker({ picked, pick, labelledBy }: { picked: Emblem; pic
       {(Object.keys(EMBLEMS) as Emblem[]).map((e) => (
         <button
           key={e} type="button" aria-label={EMBLEMS[e]} aria-pressed={e === picked} onClick={() => pick(e)}
-          className={`grid h-[50px] place-items-center rounded-[14px] border transition-[border-color,background-color,box-shadow] ${e === picked ? "border-[#7DFF62] bg-[#7DFF62]/15 shadow-[0_0_14px_rgba(57,255,20,0.25)]" : "border-white/15 bg-black/30 hover:border-white/40"}`}
+          className={`grid h-[50px] place-items-center rounded-[14px] transition-shadow ${e === picked ? "bg-[#0b2411] shadow-[inset_0_0_0_2px_#7DFF62]" : "bg-black/50 shadow-[inset_0_0_0_1px_#59636B] hover:shadow-[inset_0_0_0_1px_#C9C4B8]"}`}
         >
           <EmblemPicture emblem={e} size={34} />
         </button>

@@ -45,7 +45,7 @@ export default function TypeCode() {
     }
   };
   const boxes = Array.from({ length: 8 }, (_, i) => (
-    <span key={i} className={`grid min-h-[58px] place-items-center rounded-[14px] border bg-black/35 text-[23px] font-extrabold transition-[border-color,box-shadow] ${focused && i === Math.min(typed.length, 7) ? "border-cyan-400 shadow-[0_0_0_3px_rgba(232,201,143,0.17)]" : "border-white/20"}`}>
+    <span key={i} className={`grid min-h-[58px] place-items-center rounded-[14px] border bg-black/35 text-[23px] font-bold transition-[border-color,box-shadow] ${focused && i === Math.min(typed.length, 7) ? "border-cyan-400 shadow-[0_0_0_3px_rgba(232,201,143,0.17)]" : "border-white/20"}`}>
       {typed[i] ?? ""}
     </span>
   ));

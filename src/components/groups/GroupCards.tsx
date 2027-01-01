@@ -32,4 +32,4 @@ export default function GroupCards({ groups, here }: { groups: MyGroup[]; here?:
   );
 }
 
-const Waiting = ({ children }: { children: string }) => <span className="rounded-full bg-[#E8C98F] px-2.5 py-0.5 text-sm font-extrabold text-[#1a1400]">{children}</span>;
+const Waiting = ({ children }: { children: string }) => <span className="rounded-full bg-[#E8C98F] px-2.5 py-0.5 text-sm font-bold text-[#1a1400]">{children}</span>;

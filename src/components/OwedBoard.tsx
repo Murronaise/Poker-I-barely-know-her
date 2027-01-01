@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, ChevronRight, MessageCircle } from "@/components/icons";
+import { SMALL, SMALL_GO } from "@/components/vault/kit";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import EmptyNote from "@/components/EmptyNote";
@@ -101,10 +102,10 @@ export default function OwedBoard({
   return (
     <>
       <header className={first ? "mb-5" : "mb-5 mt-9"}>
-        <Title className={`font-black leading-none tracking-tight ${first ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl"}`}>Who owes {to ?? "you"}</Title>
+        <Title className={`font-bold leading-tight ${first ? "text-[26px]" : "text-[22px]"}`}>Who owes {to ?? "you"}</Title>
         {open.length > 0 && (
-          <p className="mt-2 text-lg text-white/75" aria-live="polite">
-            <span className="font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(total)}</span> to come from{" "}
+          <p className="mt-1.5 text-[17px] text-[#C9C4B8]" aria-live="polite">
+            <span className="font-bold tabular-nums text-[#FF9F2E]">{formatMoneyPence(total)}</span> to come from{" "}
             {open.length === 1 ? open[0].name : `${open.length} players`}
           </p>
         )}
@@ -114,7 +115,7 @@ export default function OwedBoard({
         <EmptyNote picture="phone" title={`Nobody owes ${to ?? "you"} anything`}>Everyone who lost has paid up.</EmptyNote>
       )}
 
-      <ul className="flex flex-col gap-3">
+      <ul>
         <AnimatePresence initial={false}>
           {open.map((d) => {
             const busy = saving?.name === d.name;
@@ -122,27 +123,27 @@ export default function OwedBoard({
             return (
               <motion.li
                 key={d.name}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0, marginTop: -12 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0, marginTop: 0 }}
                 transition={{ duration: 0.3 }}
-                className="overflow-hidden rounded-2xl border border-white/10 bg-white/5"
+                className="overflow-hidden border-b border-white/[0.08]"
               >
-                <div className="p-4">
+                <div className="pt-4">
                   <div className="flex items-center gap-3">
-                    <PlayerAvatar name={d.name} avatarUrl={avatarMap[d.name]} size={48} className="shrink-0 rounded-full border border-white/10" />
+                    <PlayerAvatar name={d.name} avatarUrl={avatarMap[d.name]} size={48} className="shrink-0 rounded-full border border-white/20" />
                     <div className="min-w-0 flex-1">
-                      <h2 className="truncate text-lg font-black leading-tight">{d.name}</h2>
-                      <p className="text-sm text-white/70">
+                      <h2 className="text-[19px] font-bold leading-tight [overflow-wrap:anywhere]">{d.name}</h2>
+                      <p className="text-[15px] text-[#C9C4B8]">
                         {d.nights.length === 1 ? d.nights[0].date : nights(d.nights.length)}
                       </p>
                     </div>
-                    <p className="shrink-0 text-2xl font-black tabular-nums tracking-tight">{amount}</p>
+                    <p className="shrink-0 text-[22px] font-bold tabular-nums text-[#FF9F2E]">{amount}</p>
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
+                  <div className="mt-3 grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       disabled={saving !== null}
                       onClick={() => void paid(d)}
-                      className="inline-flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#7DFF62]/50 bg-[#7DFF62]/15 px-2 text-sm font-black text-[#7DFF62] min-[360px]:text-[15px] transition-all hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] active:translate-y-px disabled:opacity-50"
+                      className={`${SMALL_GO} !px-2`}
                     >
                       <Check size={18} strokeWidth={3} aria-hidden="true" />
                       {busy ? (saving.of > 1 ? `Saving ${saving.done + 1} of ${saving.of}` : "Saving…") : "They've paid"}
@@ -151,18 +152,18 @@ export default function OwedBoard({
                       href={whatsappShareUrl(owedMessage(d, amount, payLink(d.owesPence), to))}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/5 px-2 text-sm font-bold text-white/85 min-[360px]:text-[15px] transition-colors hover:border-white/40 hover:text-white"
+                      className={`${SMALL} !px-2`}
                     >
                       <MessageCircle size={17} aria-hidden="true" /> Remind them
                     </a>
                   </div>
                 </div>
-                <details className="group border-t border-white/[0.07]">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 px-4 text-sm font-bold text-white/70 hover:text-white [&::-webkit-details-marker]:hidden">
+                <details className="group">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[15px] font-semibold text-[#C9C4B8] hover:text-white [&::-webkit-details-marker]:hidden">
                     {d.nights.length === 1 ? "See the night" : "See the nights"}
                     <ChevronRight size={15} className="transition-transform group-open:rotate-90" aria-hidden="true" />
                   </summary>
-                  <ul className="divide-y divide-white/[0.07] px-4 pb-2">
+                  <ul className="pb-3 pl-4">
                     {d.nights.map((n) => (
                       <li key={`${n.gameId}:${n.playedAs}`}>
                         <Link
@@ -170,7 +171,7 @@ export default function OwedBoard({
                           className="flex min-h-11 items-center justify-between gap-3 text-[15px] hover:text-[#7DFF62]"
                         >
                           <span>{n.date}</span>
-                          <span className={`font-bold tabular-nums ${n.pence > 0 ? "text-[#7DFF62]" : "text-white/85"}`}>
+                          <span className={`font-bold tabular-nums ${n.pence > 0 ? "text-[#7DFF62]" : "text-white"}`}>
                             {n.pence > 0 ? `${to ? `${to} owes` : "You owe"} them ${formatMoneyPence(n.pence)}` : formatMoneyPence(-n.pence)}
                           </span>
                         </Link>

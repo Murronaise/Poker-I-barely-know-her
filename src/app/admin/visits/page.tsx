@@ -1,6 +1,7 @@
-import { Bell, Clock, Eye, Users } from "@/components/icons";
 import { loadAdminAlertsStatus } from "@/lib/admin-alerts-status";
-import BackLink from "@/components/BackLink";
+import PageFrame from "@/components/groups/PageFrame";
+import Facts from "@/components/vault/Facts";
+import { ROW, RowEnd, RowWords } from "@/components/vault/Row";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { GROUP_ONE } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
@@ -108,158 +109,32 @@ export default async function AdminVisitsPage() {
   }));
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(232,201,143,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(232,201,143,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+    <PageFrame back={["/admin", "Host tools"]} icon="eye" title="Who's about" lead="Who hasn't opened the app lately.">
+      <Facts
+        facts={[
+          ["People", people.length.toLocaleString()],
+          [`Not seen for ${STALE_DAYS} days`, staleCount.toLocaleString(), staleCount > 0],
+          ["Alerts on", alertsStatus ? `${alertsStatus.onCount} of ${alertsStatus.totalCount}` : "Couldn't load"],
+          ["Visits in the last day", last24h.toLocaleString()],
+        ]}
       />
-      <div className="relative max-w-5xl mx-auto">
-        <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
-
-        <header className="mb-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl border shrink-0 bg-cyan-400/10 border-cyan-400/25">
-              <Eye className="text-cyan-400" size={22} aria-hidden="true" />
-            </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">Who&apos;s about</h1>
-          </div>
-          <p className="text-white/60 text-base mt-3">Who hasn&apos;t opened the app lately.</p>
-          {hiddenCount > 0 && (
-            <p className="mt-1 text-xs tabular-nums text-white/55">
-              {hiddenCount.toLocaleString()} visits from bots, link previews and test browsers hidden.
-            </p>
-          )}
-        </header>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          <Stat
-            icon={Users}
-            label="People"
-            value={people.length.toLocaleString()}
-            accent="text-white/80"
-            tone="border-white/10 bg-white/5"
-          />
-          <Stat
-            icon={Clock}
-            label={`Not seen ${STALE_DAYS}+ days`}
-            value={staleCount.toLocaleString()}
-            accent={staleCount > 0 ? "text-amber-400" : "text-[#7DFF62]"}
-            tone={staleCount > 0 ? "border-amber-400/25 bg-amber-400/5" : "border-white/10 bg-white/5"}
-          />
-          <Stat
-            icon={Bell}
-            label="Alerts on"
-            value={alertsStatus ? `${alertsStatus.onCount} of ${alertsStatus.totalCount}` : "—"}
-            accent={alertsStatus?.onCount ? "text-[#7DFF62]" : "text-white/80"}
-            tone="border-white/10 bg-white/5"
-          />
-          <Stat
-            icon={Eye}
-            label="Visits, last 24h"
-            value={last24h.toLocaleString()}
-            accent="text-cyan-400"
-            tone="border-cyan-400/20 bg-cyan-400/5"
-          />
-        </div>
-
-        <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden mb-6">
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-            <span className="text-sm font-bold text-white/80">Last seen</span>
-            {staleCount > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-xs font-bold tabular-nums text-amber-300">
-                {staleCount} overdue
-              </span>
-            ) : (
-              <span className="text-xs font-bold tabular-nums text-white/50">{people.length === 1 ? "1 person" : `${people.length} people`}</span>
-            )}
-          </div>
-          <div className="grid grid-cols-12 gap-3 px-4 py-2 border-b border-white/5 text-sm font-bold text-white/70">
-            <div className="col-span-5">Person</div>
-            <div className="col-span-4 text-right">Seen</div>
-            <div className="col-span-3 text-right">Alerts</div>
-          </div>
-          {people.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm font-bold text-white/80">
-              No accounts yet
-            </p>
-          ) : (
-            <div className="divide-y divide-white/5">
-              {people.map((p) => {
-                const stale = !p.lastSeenIso || now - new Date(p.lastSeenIso).getTime() >= STALE_MS;
-                return (
-                  <div
-                    key={p.userId}
-                    className={`relative grid grid-cols-12 gap-3 px-4 py-3 items-center ${stale ? "bg-amber-400/[0.03]" : ""}`}
-                  >
-                    {/* Left rail flags anyone not seen in STALE_DAYS+ days. */}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-y-3 left-0 w-0.5 rounded-full ${stale ? "bg-amber-400/80" : "bg-transparent"}`}
-                    />
-                    <div className="col-span-5 flex min-w-0 items-center gap-2.5">
-                      <PlayerAvatar name={p.name} avatarUrl={shared.avatarMap[p.name]} size={36} className="shrink-0 rounded-full border border-white/20" />
-                      <p className="min-w-0 text-[15px] font-bold text-white truncate">{p.name}</p>
-                    </div>
-                    <div className="col-span-4 text-right">
-                      <span
-                        className={`text-sm tabular-nums ${stale ? "text-amber-400 font-bold" : "text-white/60"}`}
-                      >
-                        {p.lastSeenIso ? formatRelative(p.lastSeenIso, now) : "Never"}
-                      </span>
-                      {stale && (
-                        <span className="block text-xs font-bold text-amber-400/80">
-                          {STALE_DAYS}+ days
-                        </span>
-                      )}
-                    </div>
-                    <div className="col-span-3 text-right">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold ${
-                          p.alertsOn
-                            ? "border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]"
-                            : "border-white/15 bg-white/5 text-white/60"
-                        }`}
-                      >
-                        {p.alertsOn ? "On" : "Off"}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        <RawVisitLog visits={rawVisits} />
-      </div>
-    </main>
-  );
-}
-
-// ---------------------------------------------------------------------------
-
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  accent,
-  tone,
-}: {
-  icon: typeof Eye;
-  label: string;
-  value: string;
-  accent: string;
-  /** Border + background tint for the readout tile. */
-  tone: string;
-}) {
-  return (
-    <div className={`rounded-xl border px-3 py-3 ${tone}`}>
-      <p className="flex items-center gap-1.5 text-xs font-bold text-white/65">
-        <Icon className={`${accent} shrink-0`} size={12} aria-hidden="true" />
-        <span className="truncate">{label}</span>
-      </p>
-      <p className={`mt-1 text-xl md:text-2xl font-black tabular-nums truncate ${accent}`}>{value}</p>
-    </div>
+      <h2 className="pt-7 text-[19px] font-bold leading-tight">Last seen</h2>
+      {people.length === 0 && <p className="pt-3 text-[17px] text-[#C9C4B8]">No accounts yet</p>}
+      <ul>
+        {people.map((p) => {
+          const stale = !p.lastSeenIso || now - new Date(p.lastSeenIso).getTime() >= STALE_MS;
+          return (
+            <li key={p.userId} className={ROW}>
+              <PlayerAvatar name={p.name} avatarUrl={shared.avatarMap[p.name]} size={44} className="shrink-0 rounded-full border border-white/20" />
+              <RowWords title={p.name} detail={p.alertsOn ? "Alerts on" : "Alerts off"} />
+              <RowEnd tone={stale ? "wait" : "plain"}>{p.lastSeenIso ? formatRelative(p.lastSeenIso, now) : "Never"}</RowEnd>
+            </li>
+          );
+        })}
+      </ul>
+      <RawVisitLog visits={rawVisits} />
+      {hiddenCount > 0 && <p className="pt-4 text-[15px] leading-snug text-[#C9C4B8]">{hiddenCount.toLocaleString()} visits from bots, link previews and test browsers hidden.</p>}
+    </PageFrame>
   );
 }
 

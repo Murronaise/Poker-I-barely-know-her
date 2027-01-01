@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function StartersPage() {
   await ownerPage("/admin/starters");
   return (
-    <PageFrame back={["/admin", "Admin"]} title="Starting codes" lead="Give one to somebody who wants to run their own group. Each code works once, and you can't see inside their group.">
+    <PageFrame back={["/admin", "Host tools"]} icon="codes" title="Starting codes" lead="Give one to somebody who wants to run their own group. Each code works once, and you can't see inside their group.">
       <StartCodes codes={await startCodes()} site={SITE_URL} />
     </PageFrame>
   );

@@ -34,7 +34,7 @@ function Question({ title, children }: { title: string; children: (id: string) =
   const id = useId();
   return (
     <section className={`${PANEL} mt-3`}>
-      <h2 id={id} className="text-base font-extrabold">{title}</h2>
+      <h2 id={id} className="text-[17px] font-bold">{title}</h2>
       {children(id)}
     </section>
   );
@@ -238,11 +238,11 @@ export default function StartGroup({ signedIn, owner, myName, startCode }: { sig
     >
       <h1 className={`${TITLE} mt-4`}>Who plays?</h1>
       <p className={`${LEAD} mt-1`}>Just first names. You can score a night with them before they&apos;ve joined.</p>
-      <div className={`${PANEL} mt-3.5 divide-y divide-white/[0.08] !py-1`}>
+      <div className={`${PANEL} mt-3.5 divide-y divide-white/[0.08] !py-0`}>
         <label className="flex min-h-[70px] items-center gap-3 py-2">
           <Face name={d.host || "?"} />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm text-white/65">You. You&apos;re the host.</span>
+            <span className="block text-sm text-[#C9C4B8]">You. You&apos;re the host.</span>
             <input value={d.host} maxLength={PLAYER_NAME_MAX} onChange={(e) => set({ host: e.target.value })} aria-label="Your name" placeholder="Your first name" autoComplete="given-name" className={`${BOX} mt-1 !min-h-11`} />
           </span>
         </label>
@@ -250,8 +250,8 @@ export default function StartGroup({ signedIn, owner, myName, startCode }: { sig
           <div key={p} className="flex min-h-[58px] items-center gap-3">
             <Face name={p} />
             <span className="min-w-0 flex-1 leading-tight">
-              <span className="block truncate text-base font-extrabold">{p}</span>
-              <span className="text-sm text-white/65">Hasn&apos;t joined yet</span>
+              <span className="block truncate text-[17px] font-bold">{p}</span>
+              <span className="text-sm text-[#C9C4B8]">Hasn&apos;t joined yet</span>
             </span>
             <button type="button" onClick={() => set({ players: d.players.filter((x) => x !== p) })} aria-label={`Take ${p} off`} className="-mr-3 grid size-11 place-items-center text-white/60 hover:text-white"><X size={18} aria-hidden="true" /></button>
           </div>
@@ -266,7 +266,7 @@ export default function StartGroup({ signedIn, owner, myName, startCode }: { sig
 }
 
 export function Face({ name, className = "" }: { name: string; className?: string }) {
-  return <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full border-2 border-white/20 bg-[#1a212c] text-[14.5px] font-black ${className}`}>{twoLetters(name)}</span>;
+  return <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-full border-2 border-white/20 bg-[#1a212c] text-[14.5px] font-bold ${className}`}>{twoLetters(name)}</span>;
 }
 
 function TheTablesSet({ d, made }: { d: Draft; made: Made }) {
@@ -296,7 +296,7 @@ function TheTablesSet({ d, made }: { d: Draft; made: Made }) {
       </div>
       <GroupCard look={d} name={d.name.trim()} className="mt-4" art={<QrSquare text={link} className="w-[7.5rem] p-2.5" />}>
         <p className="mt-2 text-sm">Scan it, or type</p>
-        <p className="text-[1.35rem] font-extrabold leading-tight tracking-[0.05em] text-white">{showCode(made.join)}</p>
+        <p className="text-[1.35rem] font-bold leading-tight tracking-[0.05em] text-white">{showCode(made.join)}</p>
       </GroupCard>
     </Stage>
   );

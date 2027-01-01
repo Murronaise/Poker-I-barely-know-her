@@ -140,7 +140,7 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
           done={() => (setLoggedIn(true), join(pick))}
           above={<>
             <div className={`${styles.place} mx-auto mt-5 w-[210px] !text-center`}>
-              <span className="block truncate text-2xl font-black tracking-tight">{pick.name}</span>
+              <span className="block truncate text-2xl font-bold ">{pick.name}</span>
               <span className="block truncate text-sm font-semibold text-[#4c5a50]">{door.name}</span>
             </div>
             <h1 className={`${TITLE} mt-5 text-center`}>Nearly there, {pick.name}</h1>
@@ -179,14 +179,14 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
       <div className="mt-7 grid grid-cols-2 gap-x-3 gap-y-[21px]">
         {free.map((n) => (
           <button key={n.id} type="button" disabled={busy} onClick={() => void choose({ member: n.id, name: n.name })} className={styles.place}>
-            <span className="block truncate text-[19px] font-black tracking-tight">{n.name}</span>
+            <span className="block truncate text-[19px] font-bold ">{n.name}</span>
             <span className="text-sm font-semibold text-[#4c5a50]">{n.played ? "Played before" : "New to the table"}</span>
           </button>
         ))}
         {free.length > 0 && typing === null && (
           <button type="button" onClick={() => { setWrong(""); setTyping(""); }} className={`${styles.place} ${styles.newcomer}`}>
-            <span className="block text-[19px] font-black tracking-tight">+ I&apos;m new</span>
-            <span className="text-sm font-semibold text-white/70">Type your name</span>
+            <span className="block text-[19px] font-bold ">+ I&apos;m new</span>
+            <span className="text-sm font-semibold text-[#C9C4B8]">Type your name</span>
           </button>
         )}
       </div>
@@ -198,8 +198,8 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
       )}
       {wrong && <p role="alert" className="mt-3 text-[15px] font-bold leading-snug text-red-300">{wrong}</p>}
       <div className={`${PANEL} mb-8 mt-7`}>
-        <h2 className="text-base font-extrabold">Not your usual name?</h2>
-        <p className="text-sm leading-snug text-white/70">You can be Tom here and Big Tom in another group.</p>
+        <h2 className="text-[17px] font-bold">Not your usual name?</h2>
+        <p className="text-sm leading-snug text-[#C9C4B8]">You can be Tom here and Big Tom in another group.</p>
       </div>
     </Stage>
   );
@@ -211,7 +211,7 @@ const Doors = ({ door }: { door: AtTheDoor }) => <WidePicture src={doorPicture(d
 function Seat({ door, name }: { door: AtTheDoor; name: string }) {
   return (
     <WidePicture src={seatPicture(door.colour)} width={780} height={534} fade>
-      <span aria-hidden="true" className="absolute left-[43%] top-[58.2%] grid h-[10.6%] w-[13.4%] place-items-center overflow-hidden whitespace-nowrap font-black leading-none tracking-tight text-[#1b2a20]" style={{ fontSize: `clamp(6px, ${Math.min(15, 78 / Math.max(name.length, 4))}px, 15px)` }}>
+      <span aria-hidden="true" className="absolute left-[43%] top-[58.2%] grid h-[10.6%] w-[13.4%] place-items-center overflow-hidden whitespace-nowrap font-bold leading-none  text-[#1b2a20]" style={{ fontSize: `clamp(6px, ${Math.min(15, 78 / Math.max(name.length, 4))}px, 15px)` }}>
         {name}
       </span>
     </WidePicture>
@@ -253,11 +253,11 @@ function Waiting({ code, door, name, change }: { code: string; door: AtTheDoor; 
           <button type="button" onClick={() => void turnOn()} className={PLAIN}><BellRing size={18} aria-hidden="true" />Tell me when I&apos;m in</button>
         )}
         <div className={`${PANEL} flex items-center gap-3`}>
-          <p className="min-w-0 flex-1 leading-tight"><span className="block text-base font-extrabold">In a hurry?</span><span className="text-sm text-white/65">{door.host} gets an alert as well</span></p>
+          <p className="min-w-0 flex-1 leading-tight"><span className="block text-[17px] font-bold">In a hurry?</span><span className="text-sm text-[#C9C4B8]">{door.host} gets an alert as well</span></p>
           <button type="button" disabled={nudged} onClick={() => void nudge()} className={SMALL}>{nudged ? "Nudged" : "Send a nudge"}</button>
         </div>
         <div className={`${PANEL} flex items-center gap-3`}>
-          <p className="min-w-0 flex-1 text-base font-extrabold leading-tight">Picked the wrong name?</p>
+          <p className="min-w-0 flex-1 text-[17px] font-bold leading-tight">Picked the wrong name?</p>
           <button type="button" onClick={change} className={SMALL}>Change it</button>
         </div>
       </div>

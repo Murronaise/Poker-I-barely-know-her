@@ -1,12 +1,12 @@
 import { drawForGroup } from "@/lib/groups/settings-db";
-import { GitMerge } from "@/components/icons";
+import { WARN } from "@/components/groups/GroupCard";
 import { fetchAliasRecords } from "@/lib/aliases-db";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import AliasForm, { type NameChoice } from "@/components/AliasForm";
 import EmptyNote from "@/components/EmptyNote";
 import { getSharedData } from "@/lib/shared-data";
 import AliasRow from "@/components/AliasRow";
-import BackLink from "@/components/BackLink";
+import PageFrame from "@/components/groups/PageFrame";
 import { hostPage } from "@/lib/groups/page";
 
 export default async function View({ groupId }: { groupId: string }) {
@@ -55,58 +55,23 @@ export default async function View({ groupId }: { groupId: string }) {
   }
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(192,132,252,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
-      {/* Faint console grid behind the header, fading out downwards. Purple:
-          this tool rewrites how history is counted, not a plain admin action. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(192,132,252,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(192,132,252,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
-      />
-      <div className="relative max-w-4xl mx-auto">
-        <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
-
-        <header className="mb-8 animate-fade-up">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-purple-400/10 rounded-xl border border-purple-400/30 shrink-0">
-              <GitMerge className="text-purple-400" size={22} aria-hidden="true" />
-            </div>
-            <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">
-              Merge names
-            </h1>
-          </div>
-          <p className="text-white/60 text-base mt-3">
-            If someone&apos;s been written down two ways, join them up so they count as one player everywhere. What they owe stays under the name used on the night.
-          </p>
-        </header>
-
+    <PageFrame
+      back={["/admin", "Host tools"]}
+      icon="shuffle"
+      title="Merge names"
+      lead="If someone's been written down two ways, join them up so they count as one player everywhere. What they owe stays under the name used on the night."
+    >
         {variantSuggestions.length > 0 && (
-          <section className="bg-yellow-400/5 border border-yellow-400/30 rounded-2xl overflow-hidden mb-4">
-            <div className="flex items-center justify-between gap-3 border-b border-yellow-400/20 bg-black/30 px-4 py-2.5">
-              <h2 className="text-xs font-bold text-yellow-400">
-                Spelt more than one way
-              </h2>
-              <span className="text-xs font-bold tabular-nums text-yellow-400/60">
-                {variantSuggestions.length}
-              </span>
-            </div>
-            <div className="p-4">
-            <p className="text-xs text-white/60 mb-3">
-              Only the capital letters are different, so these already count as one
-              player. You only need to join names that are spelt differently.
+          <section className={`${WARN} mb-6`}>
+            <h2 className="text-[19px] font-bold leading-tight">Spelt more than one way</h2>
+            <p className="mt-1 text-[15px] leading-snug text-[#C9C4B8]">
+              Only the capital letters are different, so these already count as one player. You only need to join names that are spelt differently.
             </p>
-            <ul className="flex flex-col gap-1.5">
+            <ul className="mt-2 text-[15px] leading-relaxed">
               {variantSuggestions.map((s) => (
-                <li
-                  key={s.lower}
-                  className="text-xs text-white/70 bg-black/30 rounded-md px-2 py-1.5 tabular-nums"
-                >
-                  <span className="text-yellow-400">{s.lower}</span>
-                  {" → "}
-                  {s.variants.join(", ")}
-                </li>
+                <li key={s.lower}>{s.variants.join(", ")}</li>
               ))}
             </ul>
-            </div>
           </section>
         )}
 
@@ -117,19 +82,15 @@ export default async function View({ groupId }: { groupId: string }) {
             Names you join are listed here, and you can separate them again.
           </EmptyNote>
         ) : (
-          <section className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden mt-4">
-            <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
-              <h2 className="text-sm font-bold text-white/80">Joined up</h2>
-              <span className="text-sm font-bold tabular-nums text-purple-300/80">{aliases.length}</span>
-            </header>
-            <ul className="divide-y divide-white/5">
+          <section className="mt-8">
+            <h2 className="text-[19px] font-bold leading-tight">Joined up</h2>
+            <ul>
               {aliases.map((a) => (
                 <AliasRow key={a.aliasLower} alias={a} />
               ))}
             </ul>
           </section>
         )}
-      </div>
-    </main>
+    </PageFrame>
   );
 }

@@ -1,5 +1,5 @@
 // Shared "who has game alerts (push) on" lookup — backlog F1 (Admin home's
-// "Alerts on: X of Y players" card, src/components/admin/AdminHomeCards.tsx)
+// "Alerts on: X of Y players" card, src/components/admin/HostHome.tsx)
 // and G4 (Site Activity's trimmed-down "who has alerts on" column). Both
 // want the same answer; this is the one place that computes it so they can't
 // drift apart.

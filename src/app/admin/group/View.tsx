@@ -1,7 +1,7 @@
 // Hosts only: what the group decides for itself. Saved by
 // /api/admin/group-settings; what each one does is in src/lib/groups/settings.ts.
 
-import BackLink from "@/components/BackLink";
+import PageFrame from "@/components/groups/PageFrame";
 import GroupSettingsForm from "@/components/admin/GroupSettingsForm";
 import { loadAutoConfirmSettingsStatus } from "@/lib/auto-confirm-settings";
 import Link from "@/lib/groups/nav";
@@ -22,13 +22,7 @@ export default async function View({ groupId }: { groupId: string }) {
   const { settings } = group;
 
   return (
-    <main className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_rgba(7,9,9,1)_60%)] px-4 py-5 text-[#FBF2E0] md:min-h-0 md:overflow-auto md:px-6 xl:px-12">
-      <div className="mx-auto max-w-xl">
-        <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
-        <h1 className="text-3xl font-black leading-none tracking-tight md:text-4xl">Group settings</h1>
-        <p className="mt-3 text-base leading-snug text-white/70">
-          How your nights normally go. You can still change any night as you start it.
-        </p>
+    <PageFrame back={["/admin", "Host tools"]} icon="fix" title="Group settings" lead="How your nights normally go. You can still change any night as you start it.">
         <GroupSettingsForm
           now={{
             name: group.name,
@@ -51,11 +45,10 @@ export default async function View({ groupId }: { groupId: string }) {
           canOpen={groupId !== GROUP_ONE && role === "host"}
         />
         {groupId !== GROUP_ONE && role === "host" && !group.closes && (
-          <Link href="/admin/group/close" className="mx-auto -mt-16 mb-24 flex min-h-11 w-fit items-center px-4 text-base font-bold text-red-300/90 transition-colors hover:text-red-300">
+          <Link href="/admin/group/close" className="mx-auto -mt-16 mb-24 flex min-h-11 w-fit items-center px-4 text-[17px] font-semibold text-red-400">
             Close this group for good
           </Link>
         )}
-      </div>
-    </main>
+    </PageFrame>
   );
 }

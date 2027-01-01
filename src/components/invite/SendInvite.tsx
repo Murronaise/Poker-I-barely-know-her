@@ -6,6 +6,7 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { Check, Copy, MessageCircle, Send, X } from "@/components/icons";
+import { SMALL, SMALL_GO } from "@/components/vault/kit";
 import { toast } from "sonner";
 import { whatsappShareUrl } from "@/lib/calendar-share";
 import { plainError } from "@/lib/plain-error";
@@ -65,13 +66,12 @@ export function SentPanel({ sent, onClose, className = "" }: { sent: SentInvite;
       toast.error("Couldn't copy the link. Use WhatsApp instead.");
     }
   };
-  const button = "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-black whitespace-nowrap transition-colors";
   return (
-    <div role="status" className={`rise-in rounded-2xl border border-[#7DFF62]/40 bg-[#7DFF62]/[0.07] p-4 ${className}`}>
+    <div role="status" className={`rise-in border-l-2 border-[#7DFF62] py-1 pl-3.5 ${className}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-base font-black">{sent.playerName}&apos;s link is ready</p>
-          <p className="mt-0.5 text-sm text-white/65">It works once, up to {until(sent.expiresAt)}. Any older one has stopped working.</p>
+          <p className="text-[17px] font-bold">{sent.playerName}&apos;s link is ready</p>
+          <p className="mt-0.5 text-[15px] leading-snug text-[#C9C4B8]">It works once, up to {until(sent.expiresAt)}. Any older one has stopped working.</p>
         </div>
         <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center text-white/60 hover:text-white">
           <X size={18} aria-hidden="true" />
@@ -82,11 +82,11 @@ export function SentPanel({ sent, onClose, className = "" }: { sent: SentInvite;
           href={whatsappShareUrl(sent.message)}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${button} bg-[#7DFF62] text-black hover:bg-[#5BFF3D]`}
+          className={`${SMALL_GO} flex-1`}
         >
           <MessageCircle size={16} aria-hidden="true" /> Open WhatsApp
         </a>
-        <button type="button" onClick={copy} className={`${button} border border-white/15 bg-white/5 text-white hover:bg-white/10`}>
+        <button type="button" onClick={copy} className={`${SMALL} flex-1`}>
           {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {copied ? "Copied" : "Copy link"}
         </button>
