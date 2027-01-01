@@ -17,16 +17,16 @@
 .address b { color: #7DFF62; font-weight: 700; }
 .small { font-size: 13.5px; line-height: 1.4; color: rgb(255 255 255 / 0.76); }
 
-.problem { margin: 10px 1px 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: #fecaca; }
-.problem button { min-height: 44px; margin-top: 8px; padding: 0 18px; border-radius: 11px; border: 1px solid rgb(255 255 255 / 0.22); background: rgb(255 255 255 / 0.08); color: #fff; font-weight: 600; }
+.problem { margin: 10px 1px 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: #ff6f61; }
+.problem button { min-height: 44px; margin-top: 8px; padding: 0 18px; border-radius: 99px; border: 1px solid rgb(255 255 255 / 0.22); background: rgb(255 255 255 / 0.08); color: #fff; font-weight: 600; }
 
 /* The five cards. Their figures are sized by the width of the row. */
 .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 13px 4px 14px; container-type: inline-size; }
 .slot, .filled { position: relative; display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 9px; }
-.slot { border: 2px dashed rgb(255 255 255 / 0.28); background: rgb(0 0 0 / 0.28); }
+.slot { border: 2px solid #59636b; background: rgb(0 0 0 / 0.28); }
 .next { border: 2px solid #7DFF62; box-shadow: 0 0 18px rgb(57 255 20 / 0.35), inset 0 0 14px rgb(57 255 20 / 0.12); }
 .filled { padding: 0; animation: land 0.2s ease-out; }
-.card { position: absolute; inset: 0; overflow: hidden; border-radius: 9px; padding-top: 2.6cqw; background: linear-gradient(160deg, #fff, #f1efe6 45%, #dedcd0); color: #111418; box-shadow: 0 2px 0 #b9b7ab, 0 8px 14px rgb(0 0 0 / 0.55); font-size: 13.8cqw; font-weight: 700; line-height: 1; text-align: center; }
+.card { position: absolute; inset: 0; overflow: hidden; border-radius: 9px; padding-top: 2.6cqw; background: linear-gradient(160deg, #fffaf0, #fbf2e0 45%, #e6dbc4); color: #111418; box-shadow: 0 2px 0 #b9b7ab, 0 8px 14px rgb(0 0 0 / 0.55); font-size: 13.8cqw; font-weight: 700; line-height: 1; text-align: center; }
 .card svg { position: absolute; left: 50%; bottom: 2.6cqw; width: 5.8cqw; height: 6.3cqw; margin-left: -2.9cqw; fill: #111418; }
 .shake { animation: shake 0.42s ease-in-out; }
 .sending .card { animation: waiting 0.9s ease-in-out infinite alternate; }
@@ -37,7 +37,7 @@
 /* The pad: seven across, or five on a narrow phone, so a key stays easy to hit. */
 .padBox { container-type: inline-size; }
 .pad { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.key { height: 58px; border-radius: 8px; background: linear-gradient(160deg, #fff, #f1efe6 45%, #dedcd0); color: #111418; box-shadow: 0 2px 0 #b9b7ab, 0 4px 8px rgb(0 0 0 / 0.5); font-size: 27px; font-weight: 700; line-height: 58px; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+.key { height: 58px; border-radius: 8px; background: linear-gradient(160deg, #fffaf0, #fbf2e0 45%, #e6dbc4); color: #111418; box-shadow: 0 2px 0 #b9b7ab, 0 4px 8px rgb(0 0 0 / 0.5); font-size: 27px; font-weight: 700; line-height: 58px; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
 .key:not([aria-disabled="true"]):active { transform: translateY(2px); box-shadow: 0 0 0 #b9b7ab, 0 2px 4px rgb(0 0 0 / 0.5); }
 .ten { letter-spacing: -2px; }
 .used { background: rgb(255 255 255 / 0.07); color: rgb(255 255 255 / 0.25); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
@@ -48,7 +48,7 @@
 .scan svg { flex: none; }
 .scan p { font-size: 15px; font-weight: 600; line-height: 1.25; }
 
-.quiet { display: block; width: 100%; min-height: 50px; padding: 0 12px; border-radius: 14px; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.07); color: #fff; font-size: 16px; font-weight: 600; }
+.quiet { display: block; width: 100%; min-height: 50px; padding: 0 12px; border-radius: 99px; border: 1.5px solid #59636b; color: #fff; font-size: 16px; font-weight: 600; }
 .backToTv { margin-top: 8px; }
 .another { margin-top: 2px; }
 
@@ -71,7 +71,7 @@
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; }
 .row .small { margin-top: 2px; }
 .row .onNow { color: #7dff63; }
-.forget { flex: none; min-height: 44px; padding: 0 15px; border-radius: 11px; border: 1px solid rgb(248 113 113 / 0.45); color: #fca5a5; font-size: 14px; font-weight: 600; }
+.forget { flex: none; min-height: 44px; padding: 0 15px; border-radius: 99px; border: 1px solid rgb(248 113 113 / 0.45); color: #ff6f61; font-size: 14px; font-weight: 600; }
 
 .sheet button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 

@@ -14,7 +14,7 @@ export default function RanksScene() {
         {RANKS.map((r, i) => (
           <li key={r.name} style={vars({ "--k": RANKS.length - 1 - i })}>
             <span>
-              <b className="block font-black leading-tight">{r.name}</b>
+              <b className="block font-bold leading-tight">{r.name}</b>
               <span className="block text-sm leading-tight text-(--dim)">{r.is}</span>
             </span>
             <Hand cards={r.cards} />

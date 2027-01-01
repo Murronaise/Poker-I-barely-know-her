@@ -1,6 +1,6 @@
 "use client";
 
-// The whole phone, on the felt, over the top bar and the tab bar.
+// The whole phone, over the top bar and the tab bar.
 
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./tv-code.module.css";
@@ -29,7 +29,7 @@ export default function TvScreen({ children }: { children: ReactNode }) {
 
   return (
     <div ref={root} className={styles.stage}>
-      <main className={`table-cloth ${styles.screen}`}>{children}</main>
+      <main className={styles.screen}>{children}</main>
     </div>
   );
 }

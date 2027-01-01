@@ -59,7 +59,7 @@ export default function VoteScene() {
         answer("yes");
       }}
     >
-      <div className="flex items-center justify-between text-lg font-black">
+      <div className="flex items-center justify-between text-lg font-bold">
         Friday 8 January
         <svg ref={lock} viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" className={`${s.lock} ${locked ? s.shut : ""}`}>
           <path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />

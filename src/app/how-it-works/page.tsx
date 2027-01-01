@@ -74,7 +74,7 @@ function Go({ href, children }: { href: string; children: ReactNode }) {
 
 export default function HowItWorksPage() {
   return (
-    <main className="flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] px-4 py-5 md:min-h-0 md:overflow-auto">
+    <main className="flex-1 px-4 py-5 md:min-h-0 md:overflow-auto">
       <div className={`${s.page} mx-auto max-w-[480px]`}>
         <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-5" />
         <h1>How it works</h1>
@@ -139,14 +139,14 @@ export default function HowItWorksPage() {
                 points={[
                   "Watch shows rebuys, busts and the clock as they happen.",
                   "If you’re playing, you can send the host your chip count. The host counts them too, and it only goes through if you both get the same.",
-                  "The Hand Helper keeps your cards on your own phone. They’re never saved or sent.",
+                  "The Hand helper keeps your cards on your own phone. They’re never saved or sent.",
                   "If you’re playing, you can add a side bet for fun. There’s no money in it, just bragging rights.",
                 ]}
               />
             </Part>
 
             {/* Linked to from the live table and the watch page: keep the id. */}
-            <Part id="omaha-rules" when="The one that causes arguments" chip="#d97706" title="Omaha in a minute">
+            <Part id="omaha-rules" when="The one that causes arguments" chip="#1d4ed8" title="Omaha in a minute">
               <p>
                 You get four cards of your own. Your hand is always{" "}
                 <b className="text-(--ink)">two of yours and three from the table</b>. Never one, never three.
@@ -162,7 +162,7 @@ export default function HowItWorksPage() {
               />
             </Part>
 
-            <Part id="ranks" when="Keep this one handy" chip="#7c3aed" title="What beats what">
+            <Part id="ranks" when="Keep this one handy" chip="#B98A45" title="What beats what">
               <p>
                 The higher up the list, the better. If two people have the same kind of hand, the bigger cards win. An
                 exact tie splits the pot.
@@ -217,7 +217,7 @@ export default function HowItWorksPage() {
           <p className="mt-1 text-(--dim)">That’s how you hear a game is on, or off.</p>
           <Go href="/account#notifications">Go to alerts</Go>
           <h3 className="mt-4">Spotted something wrong?</h3>
-          <p className="mt-1 text-(--dim)">Tell the host, or tap Send Feedback in the menu.</p>
+          <p className="mt-1 text-(--dim)">Tell the host, or tap Send feedback in the menu.</p>
         </section>
       </div>
     </main>

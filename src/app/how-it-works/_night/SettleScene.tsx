@@ -71,7 +71,7 @@ export default function SettleScene() {
             data-v={RESULTS[name] < 0 ? "no" : "yes"}
           >
             {name}
-            <span className={`text-[17px] font-black leading-tight ${tone}`}>
+            <span className={`text-[17px] font-bold leading-tight ${tone}`}>
               <Rolling value={settled ? 0 : RESULTS[name]} format={(n) => (n === 0 ? "Paid ✓" : gain(n))} />
             </span>
           </div>

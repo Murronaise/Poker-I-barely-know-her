@@ -52,7 +52,7 @@ function Clock({ blinds, tell }: { blinds: string; tell: Dispatch<Move> }) {
   return (
     <div ref={box} className="flex items-end justify-between">
       <div>
-        <b className="block text-[34px] font-black leading-none tabular-nums">
+        <b className="block text-[34px] font-bold leading-none tabular-nums">
           {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
         </b>
         Blinds {blinds}
@@ -89,7 +89,7 @@ export default function TableScene() {
       <div className={s.oval}>
         <div className="absolute inset-0 grid place-content-center text-center font-semibold leading-tight">
           Pot
-          <b ref={middle} className="text-4xl font-black leading-tight">
+          <b ref={middle} className="text-4xl font-bold leading-tight">
             <Rolling value={pot} format={(n) => `£${n}`} />
           </b>
         </div>

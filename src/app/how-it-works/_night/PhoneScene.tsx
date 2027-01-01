@@ -21,7 +21,7 @@ function Watch() {
   const { pot, stillIn } = tableNow(night);
   return (
     <>
-      <div className="flex justify-between gap-2 text-sm text-(--dim) [&_b]:block [&_b]:text-[clamp(18px,5.1vw,21px)] [&_b]:font-black [&_b]:leading-tight [&_b]:text-(--ink)">
+      <div className="flex justify-between gap-2 text-sm text-(--dim) [&_b]:block [&_b]:text-[clamp(18px,5.1vw,21px)] [&_b]:font-bold [&_b]:leading-tight [&_b]:text-(--ink)">
         <span>
           Still in
           <b>
@@ -69,7 +69,7 @@ function CountChips() {
           </button>
         ))}
       </div>
-      <div ref={total} className="mt-4 w-fit text-[40px] font-black leading-none tabular-nums">
+      <div ref={total} className="mt-4 w-fit text-[40px] font-bold leading-none tabular-nums">
         <Rolling value={pence} format={formatPence} />
       </div>
       <p className={`${s.say} !mt-2`} aria-live="polite">
@@ -119,7 +119,7 @@ function HandHelper() {
       <div className={covered ? "invisible" : undefined}>
         <h3 className="!mt-3.5 !text-[22px]">{helperSays}</h3>
         <p className="mt-2 rounded-xl border border-amber-400/45 bg-amber-400/10 px-3 py-2 text-[15px] leading-snug text-white/85">
-          <b className="font-black text-amber-300">Looks like a full house, but isn’t.</b> It would use three of your own
+          <b className="font-bold text-amber-300">Looks like a full house, but isn’t.</b> It would use three of your own
           cards.
         </p>
       </div>
@@ -135,7 +135,7 @@ function HandHelper() {
 const TABS = [
   { name: "Watch", Pane: Watch },
   { name: "Count chips", Pane: CountChips },
-  { name: "Hand Helper", Pane: HandHelper },
+  { name: "Hand helper", Pane: HandHelper },
 ];
 
 export default function PhoneScene() {

@@ -237,26 +237,6 @@ a.stat-tile:focus-visible {
   .page-top > img { right: 0; mask-image: linear-gradient(270deg, transparent, #000 24%); }
 }
 
-/* The basement behind Home's next game card, darkest where the words are. */
-.season-room {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  background: #070909;
-  pointer-events: none;
-  animation: room-in 0.5s ease-out both;
-}
-.season-room::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgb(14 17 23 / 0.78) 14%, rgb(14 17 23 / 0.4) 46%, transparent 70%),
-    linear-gradient(0deg, rgb(14 17 23 / 0.8), transparent 50%);
-}
-@keyframes room-in { from { opacity: 0; } }
-
 /* The same idea on the bigger cards. The award cards on Home: top right. */
 .award-picture {
   position: absolute;

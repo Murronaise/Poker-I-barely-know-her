@@ -50,7 +50,7 @@ export default function BragScene() {
               {i + 1}
             </span>
             {name}
-            <span className={`ml-auto text-lg font-black tabular-nums ${total < 0 ? "text-(--red)" : "text-(--neon)"}`}>
+            <span className={`ml-auto text-lg font-bold tabular-nums ${total < 0 ? "text-(--red)" : "text-(--neon)"}`}>
               <Rolling value={total} format={gain} />
             </span>
           </motion.li>

@@ -1,13 +1,13 @@
-/* "Is this your TV?": the whole phone on the felt, with the leather round it. */
-.stage { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: #0a0c11; }
-.screen { display: flex; flex-direction: column; width: 100%; height: 100%; overflow-y: auto; overscroll-behavior: contain; border: 6px solid #17110c; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); color: #fff; }
+/* "Is this your TV?": the whole phone. */
+.stage { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: #070909; }
+.screen { display: flex; flex-direction: column; width: 100%; height: 100%; overflow-y: auto; overscroll-behavior: contain; background: #070909; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); color: #fff; }
 @media (min-width: 640px) {
   .screen { width: 424px; height: min(904px, calc(100dvh - 40px)); border-radius: 32px; box-shadow: 0 0 60px rgb(0 0 0 / 0.6); }
 }
 
 /* The question. */
 .ask { flex: 1 0 auto; display: flex; flex-direction: column; padding: clamp(14px, 10.3dvh, 92px) 18px clamp(14px, 4dvh, 34px); text-align: center; }
-.ask h1 { font-size: min(46px, 12.5vw); font-weight: 900; line-height: 1.02; letter-spacing: -0.03em; }
+.ask h1 { font-size: min(40px, 11vw); font-weight: 700; line-height: 1.02; }
 .under { max-width: 310px; margin: 16px auto 0; font-size: 17px; line-height: 1.45; color: rgb(255 255 255 / 0.9); text-wrap: balance; }
 .above { flex: 1 0 18px; }
 .below { flex: 1.8 0 18px; }
@@ -20,22 +20,22 @@
 .fan > span:nth-child(5) { transform: rotate(4.8deg) translateY(8px); }
 
 .foot { flex: 0 0 auto; }
-.warning { margin-bottom: 12px; padding: 15px 15px 16px; border-radius: 16px; background: rgb(5 7 9 / 0.7); box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06); font-size: 15px; line-height: 1.45; color: rgb(255 255 255 / 0.86); text-align: left; }
-.problem { margin-bottom: 12px; font-size: 15px; font-weight: 600; line-height: 1.4; color: #fecaca; }
-.go { display: block; width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid rgb(57 255 20 / 0.55); background: linear-gradient(rgb(57 255 20 / 0.3), rgb(57 255 20 / 0.12)), rgb(6 14 9 / 0.9); color: #39ff14; font-size: 17px; font-weight: 600; }
+.warning { margin-bottom: 12px; padding: 15px 15px 16px; border-radius: 16px; background: #15171a; font-size: 15px; line-height: 1.45; color: rgb(255 255 255 / 0.86); text-align: left; }
+.problem { margin-bottom: 12px; font-size: 15px; font-weight: 600; line-height: 1.4; color: #ff6f61; }
+.go { display: block; width: 100%; min-height: 54px; border-radius: 99px; background: #7dff62; color: #070909; font-size: 17px; font-weight: 600; }
 .go:active { transform: translateY(1px); }
-.quiet { display: flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 10px; border-radius: 14px; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.07); color: #fff; font-size: 16px; font-weight: 600; }
+.quiet { display: flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 10px; border-radius: 99px; border: 1.5px solid #59636b; color: #fff; font-size: 16px; font-weight: 600; }
 .go:focus-visible, .quiet:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 .message { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 28px 18px; text-align: center; }
-.message h1 { font-size: 30px; font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.message h1 { font-size: 30px; font-weight: 700; line-height: 1.15; text-wrap: balance; }
 
-.pick { display: flex; align-items: center; justify-content: center; min-height: 62px; margin-top: 12px; padding: 10px 16px; border-radius: 16px; border: 1px solid rgb(57 255 20 / 0.45); background: rgb(6 14 9 / 0.86); color: #fff; font-size: 18px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.pick { display: flex; align-items: center; justify-content: center; min-height: 62px; margin-top: 12px; padding: 10px 16px; border-radius: 16px; border: 1.5px solid #59636b; background: #15171a; color: #fff; font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .pick:active { transform: translateY(1px); }
 .pick:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* Once it's connected: the sheet's own pieces. */
-.title { font-size: 19px; font-weight: 900; letter-spacing: -0.01em; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
+.title { font-size: 19px; font-weight: 700; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
 .after { padding: 0 10px 22px; }
 @media (max-width: 385px) {
   .after { padding-left: 6px; padding-right: 6px; }
