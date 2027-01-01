@@ -5,7 +5,7 @@
 
 import { symbolHere } from "@/lib/groups/settings";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoneyPence } from "@/lib/money";
 import { penceFromText } from "@/lib/side-pots";
@@ -61,7 +61,7 @@ export default function FoodSplitSheet({
           aria-invalid={wrong}
           onChange={(e) => setText(e.target.value)}
           className={`h-16 w-full rounded-2xl border bg-black/55 pl-11 pr-4 text-3xl font-black tabular-nums focus:outline-none focus:ring-1 ${
-            wrong ? "border-red-500/70 text-red-400 focus:ring-red-500" : "border-white/10 focus:border-[#39FF14] focus:ring-[#39FF14]"
+            wrong ? "border-red-500/70 text-red-400 focus:ring-red-500" : "border-white/10 focus:border-[#7DFF62] focus:ring-[#7DFF62]"
           }`}
         />
       </div>
@@ -102,7 +102,7 @@ export default function FoodSplitSheet({
       <p role="status" className="mt-4 min-h-[3.25rem] text-center">
         {ready ? (
           <>
-            <span className="block text-2xl font-black tabular-nums text-[#39FF14]">{formatMoneyPence(low)} each</span>
+            <span className="block text-2xl font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(low)} each</span>
             <span className="text-sm text-white/70">
               {odd > 0 ? `The first ${odd === 1 ? "one pays" : `${odd} pay`} a penny more, so it comes out right.` : `Between ${eaters.length}.`}
             </span>

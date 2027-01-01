@@ -4,7 +4,7 @@
 // button's always at the bottom, or after the last question if that's lower.
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "@/components/icons";
 import styles from "./groups.module.css";
 import { inColour } from "./GroupCard";
 import type { Colour } from "@/lib/groups/look";
@@ -30,8 +30,8 @@ export default function Stage({ colour, glow, back, step, wide, foot, children, 
   }, [at]);
   const style: CSSProperties | undefined = colour && inColour(colour);
   return (
-    <main ref={box} tabIndex={-1} style={style} className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-[#0E1117] text-[#FAFAFA] outline-none safe-px" data-stage>
-      <div className={`mx-auto flex min-h-full max-w-md flex-col ${glow ? `${styles.glow} sm:max-w-none sm:items-center` : "bg-[radial-gradient(circle_at_50%_0,rgba(34,211,238,0.09),transparent_400px)]"}`}>
+    <main ref={box} tabIndex={-1} style={style} className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-[#070909] text-[#FBF2E0] outline-none safe-px" data-stage>
+      <div className={`mx-auto flex min-h-full max-w-md flex-col ${glow ? `${styles.glow} sm:max-w-none sm:items-center` : "bg-[radial-gradient(circle_at_50%_0,rgba(232,201,143,0.09),transparent_400px)]"}`}>
         {wide}
         <div className={`flex w-full max-w-md flex-1 flex-col px-[18px] ${wide ? "" : "safe-pt"}`}>
           {(back || step) && (
@@ -43,7 +43,7 @@ export default function Stage({ colour, glow, back, step, wide, foot, children, 
               )}
               {step && (
                 <div role="img" aria-label={`Step ${step} of 3`} className="flex flex-1 gap-1.5">
-                  {[1, 2, 3].map((n) => <span key={n} className={`h-[5px] flex-1 rounded-full transition-colors ${n <= step ? "bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.5)]" : "bg-white/15"}`} />)}
+                  {[1, 2, 3].map((n) => <span key={n} className={`h-[5px] flex-1 rounded-full transition-colors ${n <= step ? "bg-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.5)]" : "bg-white/15"}`} />)}
                 </div>
               )}
             </div>

@@ -9,9 +9,9 @@ import s from "./night.module.css";
 
 const SEATS = [
   { name: "Jo", colour: "#22c55e", at: "left-1 top-3.5 min-[360px]:left-5" },
-  { name: "Max", colour: "#ef4444", at: "right-1 top-3.5 min-[360px]:right-5" },
+  { name: "Max", colour: "#FF6F61", at: "right-1 top-3.5 min-[360px]:right-5" },
   { name: "Sam", colour: "#fbbf24", at: "bottom-3 right-1 min-[360px]:right-5" },
-  { name: "You", colour: "#22d3ee", at: "bottom-3 left-1 min-[360px]:left-5" },
+  { name: "You", colour: "#E8C98F", at: "bottom-3 left-1 min-[360px]:left-5" },
 ];
 const LEVEL_SECONDS = 15 * 60;
 const TOWER = 10;
@@ -58,7 +58,7 @@ function Clock({ blinds, tell }: { blinds: string; tell: Dispatch<Move> }) {
         Blinds {blinds}
       </div>
       <span className="flex h-[76px] items-end">
-        <Stack chips={TOWER} colour="#22d3ee" gone={TOWER - Math.ceil((left / LEVEL_SECONDS) * TOWER)} />
+        <Stack chips={TOWER} colour="#E8C98F" gone={TOWER - Math.ceil((left / LEVEL_SECONDS) * TOWER)} />
       </span>
     </div>
   );

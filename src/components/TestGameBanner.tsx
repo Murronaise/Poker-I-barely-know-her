@@ -1,6 +1,6 @@
 "use client";
 
-import { FlaskConical } from "lucide-react";
+import { FlaskConical } from "@/components/icons";
 
 /**
  * Overlay shown on every screen of an admin test game (live board and end

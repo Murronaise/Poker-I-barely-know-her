@@ -4,7 +4,7 @@
 // counting the chips at the end.
 
 import { useState } from "react";
-import { Layers, LogOut, Undo2, UserMinus, UserPlus, type LucideIcon } from "lucide-react";
+import { Layers, LogOut, Undo2, UserMinus, UserPlus, type LucideIcon } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { chipCount } from "@/lib/points-night";
 import ToolSheet, { DO_IT } from "./ToolSheet";
@@ -138,10 +138,10 @@ export function PointsCountSheet({
       <div
         aria-live="polite"
         className={`mb-3 rounded-2xl border px-4 py-3 ${
-          ready ? "border-[#39FF14]/50 bg-[#39FF14]/10" : gap < 0 ? "border-red-400/60 bg-red-500/10" : "border-white/15 bg-black/30"
+          ready ? "border-[#7DFF62]/50 bg-[#7DFF62]/10" : gap < 0 ? "border-red-400/60 bg-red-500/10" : "border-white/15 bg-black/30"
         }`}
       >
-        <p className={`text-2xl font-black tabular-nums ${ready ? "text-[#39FF14]" : gap < 0 ? "text-red-300" : ""}`}>
+        <p className={`text-2xl font-black tabular-nums ${ready ? "text-[#7DFF62]" : gap < 0 ? "text-red-300" : ""}`}>
           {ready ? "All there" : gap < 0 ? `${chipCount(-gap)} too many` : `${chipCount(gap)} to find`}
         </p>
         <p className="text-sm text-white/75 tabular-nums">{chipCount(total)} chips on the table</p>

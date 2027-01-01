@@ -5,7 +5,7 @@
 .sheet header p { flex: 1; margin-top: 2px; font-size: 12.5px; line-height: 1.25; text-wrap: balance; color: rgb(255 255 255 / 0.9); text-shadow: 0 1px 3px rgb(0 0 0 / 0.85); }
 .sheet h2 { font-size: 16px; font-weight: 800; white-space: nowrap; letter-spacing: -0.01em; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
 .done { min-height: 44px; padding: 0 4px; }
-.done span { display: block; padding: 7px 15px; border-radius: 10px; border: 1px solid rgb(57 255 20 / 0.5); background: linear-gradient(rgb(57 255 20 / 0.24), rgb(57 255 20 / 0.1)), rgb(6 14 9 / 0.9); color: #39ff14; font-size: 13px; font-weight: 700; line-height: 1.2; }
+.done span { display: block; padding: 7px 15px; border-radius: 10px; border: 1px solid rgb(57 255 20 / 0.5); background: linear-gradient(rgb(57 255 20 / 0.24), rgb(57 255 20 / 0.1)), rgb(6 14 9 / 0.9); color: #7DFF62; font-size: 13px; font-weight: 700; line-height: 1.2; }
 
 /* One line of choices on a dark plate: its name, what's picked, then the samples. */
 .pick { margin-bottom: 6px; padding: 6px 9px 9px; border-radius: 16px; background: rgb(5 7 9 / 0.66); box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06); }
@@ -32,12 +32,12 @@
 .birthday i { background-image: url(/looks/partyhat.svg); }
 
 /* What's picked: a green ring and a tick. */
-.row [aria-pressed="true"] { outline: 2px solid #39ff14; outline-offset: 2px; }
-.row [aria-pressed="true"]::after { content: ""; position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: #39ff14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.4l2.7 2.6L13 6.4' fill='none' stroke='%23062a04' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); box-shadow: 0 0 0 2px #0a0d10; }
+.row [aria-pressed="true"] { outline: 2px solid #7DFF62; outline-offset: 2px; }
+.row [aria-pressed="true"]::after { content: ""; position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: #7DFF62 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.4l2.7 2.6L13 6.4' fill='none' stroke='%23062a04' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); box-shadow: 0 0 0 2px #070909; }
 
 .who { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .who button { flex: 1 1 auto; min-width: 68px; max-width: 100%; min-height: 44px; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 12px; background: rgb(255 255 255 / 0.06); font-size: 13px; font-weight: 600; }
-.who [aria-pressed="true"] { border-color: #ffd23f; background: rgb(255 210 63 / 0.18); color: #ffe48f; }
+.who [aria-pressed="true"] { border-color: #E8C98F; background: rgb(255 210 63 / 0.18); color: #ffe48f; }
 .sheet button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 @media (max-width: 385px) {

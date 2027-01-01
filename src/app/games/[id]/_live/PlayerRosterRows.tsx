@@ -17,7 +17,7 @@
 // `wrapper.firstElementChild` to know where to fly each player's cards.
 
 import { symbolHere } from "@/lib/groups/settings";
-import { Plus, Skull, Undo2 } from "lucide-react";
+import { Plus, Skull, Undo2 } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
 import type { PlayerState } from "./types";
@@ -62,7 +62,7 @@ export const UNDO_TONE = {
 
 /** Seat stripe colour down the left edge of a player's card/row. */
 export const SEAT_STRIPE: Record<RowStatus, string> = {
-  playing: "before:bg-[#39FF14] before:shadow-[0_0_10px_rgba(57,255,20,0.7)]",
+  playing: "before:bg-[#7DFF62] before:shadow-[0_0_10px_rgba(57,255,20,0.7)]",
   busted: "before:bg-red-500/70",
   "cashed-out": "before:bg-white/25",
 };
@@ -70,7 +70,7 @@ export const SEAT_STRIPE: Record<RowStatus, string> = {
 /** Same stripe, as an inset shadow — for the sticky table cell, where a pseudo element would fight `position: sticky`. */
 const SEAT_INSET: Record<RowStatus, string> = {
   playing: "shadow-[inset_3px_0_0_rgba(57,255,20,0.75)]",
-  busted: "shadow-[inset_3px_0_0_rgba(239,68,68,0.6)]",
+  busted: "shadow-[inset_3px_0_0_rgba(255,111,97,0.6)]",
   "cashed-out": "shadow-[inset_3px_0_0_rgba(255,255,255,0.2)]",
 };
 
@@ -80,7 +80,7 @@ export const WELL =
 
 /** A rebuy preset drawn as a poker chip: dashed "edge spots" round a green face. */
 export const CHIP_BTN =
-  "inline-flex items-center justify-center gap-0.5 font-black tabular-nums rounded-full border-2 border-dashed border-[#39FF14]/40 bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.2),rgba(57,255,20,0.05)_70%)] text-[#39FF14] shadow-[0_2px_0_rgba(0,0,0,0.45)] hover:border-[#39FF14]/80 hover:shadow-[0_0_14px_rgba(57,255,20,0.35)] active:translate-y-px transition-[border-color,box-shadow,transform]";
+  "inline-flex items-center justify-center gap-0.5 font-black tabular-nums rounded-full border-2 border-dashed border-[#7DFF62]/40 bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.2),rgba(57,255,20,0.05)_70%)] text-[#7DFF62] shadow-[0_2px_0_rgba(0,0,0,0.45)] hover:border-[#7DFF62]/80 hover:shadow-[0_0_14px_rgba(57,255,20,0.35)] active:translate-y-px transition-[border-color,box-shadow,transform]";
 
 type RowProps = {
   player: PlayerState;
@@ -98,13 +98,13 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
   return (
     <tr
       key={p.name}
-      className={`group border-b border-dashed border-white/[0.07] last:border-b-0 bg-[#050709]/78 transition-colors ${
+      className={`group border-b border-dashed border-white/[0.07] last:border-b-0 bg-[#070909]/78 transition-colors ${
         cashedOut ? "[&>td>*]:opacity-75" : "hover:bg-[#0c1114]/82"
       }`}
     >
       {/* Player — opaque felt-dark background because the cell is sticky */}
       <td
-        className={`px-3 2xl:px-4 py-3.5 sticky left-0 bg-[#0a0d10] group-hover:bg-[#10161a] z-10 transition-colors ${birthday ? "shadow-[inset_4px_0_0_#ffd23f,inset_0_0_26px_rgba(255,210,63,0.22)]" : SEAT_INSET[status]}`}
+        className={`px-3 2xl:px-4 py-3.5 sticky left-0 bg-[#070909] group-hover:bg-[#10161a] z-10 transition-colors ${birthday ? "shadow-[inset_4px_0_0_#E8C98F,inset_0_0_26px_rgba(255,210,63,0.22)]" : SEAT_INSET[status]}`}
       >
         {/* The avatar MUST stay this wrapper's first child (DealAnimation targets it). */}
         <div className="flex items-center gap-2.5 min-w-0" {...{ [DEAL_TARGET_ATTR]: p.name }}>
@@ -112,8 +112,8 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             name={p.name}
             avatarUrl={p.avatar_url}
             size={52}
-            className={`rounded-full border border-white/10 shrink-0 ring-2 ring-offset-2 ring-offset-[#0a0d10] ${
-              birthday ? "ring-[#FFD23F]/80" : cashedOut ? "ring-white/10" : "ring-[#39FF14]/25"
+            className={`rounded-full border border-white/10 shrink-0 ring-2 ring-offset-2 ring-offset-[#070909] ${
+              birthday ? "ring-[#E8C98F]/80" : cashedOut ? "ring-white/10" : "ring-[#7DFF62]/25"
             }`}
           />
           <div className="flex flex-col min-w-0">
@@ -149,7 +149,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
             onChange={(e) => handlers.setPlayerInput(p.name, "buyIn", e.target.value)}
             onBlur={() => { handlers.clearDraft(p.name, "buyIn"); handlers.commitBuyInChange(p.name); }}
             placeholder="0"
-            className={`${WELL} rounded-lg py-1.5 pl-5 pr-2 text-base md:text-lg text-[#39FF14] focus:border-[#39FF14] focus:ring-[#39FF14]`}
+            className={`${WELL} rounded-lg py-1.5 pl-5 pr-2 text-base md:text-lg text-[#7DFF62] focus:border-[#7DFF62] focus:ring-[#7DFF62]`}
           />
         </div>
       </td>
@@ -218,7 +218,7 @@ export function PlayerTableRow({ player: p, rebuyPresets, handlers }: RowProps) 
         {cashedOut ? (
           <span
             className={`text-lg font-black tabular-nums whitespace-nowrap ${
-              net >= 0 ? "text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.45)]" : "text-red-400"
+              net >= 0 ? "text-[#7DFF62] drop-shadow-[0_0_8px_rgba(57,255,20,0.45)]" : "text-red-400"
             }`}
           >
             {formatMoney(net, { signed: true })}

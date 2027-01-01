@@ -57,7 +57,7 @@ export default function OmahaScene() {
           `Question ${n + 1} of ${QUESTIONS.length}. Remember: two of yours, three from the table.`
         ) : (
           <>
-            <b className={told.correct ? "text-[#39FF14]" : "text-yellow-400"}>
+            <b className={told.correct ? "text-[#7DFF62]" : "text-yellow-400"}>
               {told.correct ? "Right." : yes ? "You have, actually." : "Not this time."}
             </b>
             {told.step === "told" && ` ${question.why}`}

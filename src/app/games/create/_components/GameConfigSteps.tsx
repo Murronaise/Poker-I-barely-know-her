@@ -10,7 +10,7 @@
 
 import { symbolHere, venueHere } from "@/lib/groups/settings";
 import NumberBox from "@/components/NumberBox";
-import { BookmarkPlus, CircleDollarSign, Coins, MapPin, Timer, X } from "lucide-react";
+import { BookmarkPlus, CircleDollarSign, Coins, MapPin, Timer, X } from "@/components/icons";
 import { toast } from "sonner";
 import { saveBlindTemplate, getBlindTemplates, deleteBlindTemplate, type BlindTemplate } from "@/lib/local-store";
 import { formatMoney } from "@/lib/money";
@@ -120,7 +120,7 @@ export function BlindsStep({
               onClick={() => applyBlindPreset(p.sb, p.bb)}
               className={`${CHIP} ${
                 active
-                  ? "bg-cyan-400/15 border-cyan-400/60 text-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.2)]"
+                  ? "bg-cyan-400/15 border-cyan-400/60 text-cyan-300 shadow-[0_0_10px_rgba(232,201,143,0.2)]"
                   : "bg-black/30 border-white/10 text-white/60 hover:border-cyan-400/40 hover:text-cyan-300"
               }`}
             >
@@ -140,7 +140,7 @@ export function BlindsStep({
             setTemplates(getBlindTemplates());
             toast.success(`Saved: ${templateName}`);
           }}
-          className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 px-3.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 text-[#39FF14] transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm font-bold min-h-11 px-3.5 rounded-lg bg-[#7DFF62]/10 hover:bg-[#7DFF62]/20 border border-[#7DFF62]/30 text-[#7DFF62] transition-colors"
         >
           <BookmarkPlus size={15} /> Save this set-up
         </button>
@@ -227,7 +227,7 @@ export function TimerStep({
               onClick={() => setBlindTimer(t)}
               className={`${CHIP} ${
                 active
-                  ? "bg-yellow-400/15 border-yellow-400/60 text-yellow-300 shadow-[0_0_10px_rgba(250,204,21,0.2)]"
+                  ? "bg-yellow-400/15 border-yellow-400/60 text-yellow-300 shadow-[0_0_10px_rgba(232,201,143,0.2)]"
                   : "bg-black/30 border-white/10 text-white/60 hover:border-yellow-400/40 hover:text-yellow-300"
               }`}
             >
@@ -256,13 +256,13 @@ export function BuyInStep({
         Everyone starts with
       </label>
       <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#39FF14]/50 font-bold text-sm">{symbolHere()}</span>
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7DFF62]/50 font-bold text-sm">{symbolHere()}</span>
         <NumberBox
           id="create-game-default-buyin"
           money
           value={defaultBuyIn}
           onChange={setDefaultBuyIn}
-          className={`${FIELD} pl-7 focus:border-[#39FF14] focus:ring-[#39FF14]`}
+          className={`${FIELD} pl-7 focus:border-[#7DFF62] focus:ring-[#7DFF62]`}
         />
       </div>
       <MoneySlider
@@ -280,8 +280,8 @@ export function BuyInStep({
               onClick={() => setDefaultBuyIn(b)}
               className={`${CHIP} ${
                 active
-                  ? "bg-[#39FF14]/15 border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.2)]"
-                  : "bg-black/30 border-white/10 text-white/60 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                  ? "bg-[#7DFF62]/15 border-[#7DFF62]/60 text-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.2)]"
+                  : "bg-black/30 border-white/10 text-white/60 hover:border-[#7DFF62]/40 hover:text-[#7DFF62]"
               }`}
             >
               {b === 0 ? "None" : `${symbolHere()}${b}`}
@@ -296,7 +296,7 @@ export function BuyInStep({
         <button
           type="button"
           onClick={onHandOut}
-          className={`${CHIP} mt-3 inline-flex min-h-11 items-center gap-1.5 bg-black/30 border-white/10 text-white/75 hover:border-[#39FF14]/40 hover:text-[#39FF14]`}
+          className={`${CHIP} mt-3 inline-flex min-h-11 items-center gap-1.5 bg-black/30 border-white/10 text-white/75 hover:border-[#7DFF62]/40 hover:text-[#7DFF62]`}
         >
           <Coins size={14} /> Which chips is that?
         </button>

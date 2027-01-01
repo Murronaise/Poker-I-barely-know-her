@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import type { MyGroup } from "@/lib/groups/joining-db";
 import Link from "@/lib/groups/nav";
 import { inGroup } from "@/lib/groups/address";
@@ -18,7 +18,7 @@ export default function GroupCards({ groups, here }: { groups: MyGroup[]; here?:
                   <span>You&apos;re {g.me} here{g.role === "host" ? " · Host" : g.role === "cohost" ? " · Co-host" : ""}</span>
                   {g.askedToHost ? <Waiting>They want you to host</Waiting> : g.voteWaiting && <Waiting>Vote waiting</Waiting>}
                 </span>
-                {g === here && <span className="absolute right-4 top-1/2 -mt-[15px] grid size-[30px] place-items-center rounded-full bg-[#39FF14] text-[#04140a]"><Check size={18} strokeWidth={3.5} aria-label="You're here" /></span>}
+                {g === here && <span className="absolute right-4 top-1/2 -mt-[15px] grid size-[30px] place-items-center rounded-full bg-[#7DFF62] text-[#04140a]"><Check size={18} strokeWidth={3.5} aria-label="You're here" /></span>}
               </GroupCard>
             </a>
           </li>
@@ -32,4 +32,4 @@ export default function GroupCards({ groups, here }: { groups: MyGroup[]; here?:
   );
 }
 
-const Waiting = ({ children }: { children: string }) => <span className="rounded-full bg-[#facc15] px-2.5 py-0.5 text-sm font-extrabold text-[#1a1400]">{children}</span>;
+const Waiting = ({ children }: { children: string }) => <span className="rounded-full bg-[#E8C98F] px-2.5 py-0.5 text-sm font-extrabold text-[#1a1400]">{children}</span>;

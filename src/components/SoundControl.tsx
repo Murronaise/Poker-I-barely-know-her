@@ -6,7 +6,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Volume1, Volume2, VolumeX } from "lucide-react";
+import { Volume1, Volume2, VolumeX } from "@/components/icons";
 import BlindAlertSwitch from "@/components/BlindAlertSwitch";
 import { canSpeak, hush, letItSpeak, say } from "@/lib/blind-voice";
 import { playSound, setSoundSettings, useSoundSettings } from "@/lib/sound-pack";
@@ -80,7 +80,7 @@ export default function SoundControl({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: side === "top" ? 6 : -6, scale: 0.97, transition: { duration: 0.12 } }}
             transition={{ type: "spring", damping: 24, stiffness: 320 }}
-            className={`absolute text-left ${side === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-64 rounded-2xl border border-white/10 bg-[#0E1117]/95 backdrop-blur-xl p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(57,255,20,0.12)] ${
+            className={`absolute text-left ${side === "top" ? "bottom-full mb-2" : "top-full mt-2"} z-50 w-64 rounded-2xl border border-white/10 bg-[#070909]/95 backdrop-blur-xl p-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(57,255,20,0.12)] ${
               align === "right" ? "right-0" : "left-0"
             }`}
           >
@@ -99,12 +99,12 @@ export default function SoundControl({
                   else hush();
                 }}
                 className={`relative w-10 h-6 rounded-full before:absolute before:-inset-2.5 before:content-[''] border transition-colors shrink-0 ${
-                  muted ? "bg-white/10 border-white/15" : "bg-[#39FF14]/30 border-[#39FF14]/60"
+                  muted ? "bg-white/10 border-white/15" : "bg-[#7DFF62]/30 border-[#7DFF62]/60"
                 }`}
               >
                 <span
                   className={`absolute top-0.5 w-4.5 h-4.5 rounded-full transition-all ${
-                    muted ? "left-0.5 bg-white/50" : "left-[18px] bg-[#39FF14]"
+                    muted ? "left-0.5 bg-white/50" : "left-[18px] bg-[#7DFF62]"
                   }`}
                 />
               </button>
@@ -124,7 +124,7 @@ export default function SoundControl({
                 // Let them hear the new level once they let go.
                 onPointerUp={() => playSound("buyin")}
                 onKeyUp={() => playSound("buyin")}
-                className="h-11 min-w-0 flex-1 accent-[#39FF14] disabled:opacity-30"
+                className="h-11 min-w-0 flex-1 accent-[#7DFF62] disabled:opacity-30"
               />
               <Volume2 size={13} className="text-white/50 shrink-0" aria-hidden="true" />
               <span className="w-8 text-right font-mono text-xs text-white/60">{pct}%</span>
@@ -150,12 +150,12 @@ export default function SoundControl({
                 <span
                   aria-hidden="true"
                   className={`relative h-6 w-10 shrink-0 rounded-full border transition-colors ${
-                    voice ? "border-[#39FF14]/60 bg-[#39FF14]/30" : "border-white/15 bg-white/10"
+                    voice ? "border-[#7DFF62]/60 bg-[#7DFF62]/30" : "border-white/15 bg-white/10"
                   }`}
                 >
                   <span
                     className={`absolute top-0.5 h-4.5 w-4.5 rounded-full transition-all ${
-                      voice ? "left-[18px] bg-[#39FF14]" : "left-0.5 bg-white/50"
+                      voice ? "left-[18px] bg-[#7DFF62]" : "left-0.5 bg-white/50"
                     }`}
                   />
                 </span>

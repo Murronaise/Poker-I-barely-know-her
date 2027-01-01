@@ -5,7 +5,7 @@
 // at the top of the table brings it back.
 
 import { useState } from "react";
-import { Smartphone } from "lucide-react";
+import { Smartphone } from "@/components/icons";
 import type { LiveGameDiffLine } from "@/lib/live-game-diff";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import ToolSheet, { DO_IT } from "./ToolSheet";
@@ -94,8 +94,8 @@ export default function ClashSheet({
               </div>
               <dl className="grid grid-cols-2 gap-2">
                 {[
-                  { phone: "This phone", says: l.here, tint: "text-[#39FF14]" },
-                  { phone: "The other", says: l.there, tint: "text-[#22d3ee]" },
+                  { phone: "This phone", says: l.here, tint: "text-[#7DFF62]" },
+                  { phone: "The other", says: l.there, tint: "text-[#E8C98F]" },
                 ].map((side) => (
                   <div key={side.phone} className="rounded-xl bg-white/5 px-2.5 py-2">
                     <dt className={`flex items-center gap-1 text-[13px] font-bold ${side.tint}`}>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "@/lib/groups/nav";
-import { Camera, Bell, ChevronRight, Eye, Lock, Mail, Smartphone, Spade, Users, Vote, Wallet, type LucideIcon } from "lucide-react";
+import { Camera, Bell, ChevronRight, Eye, Lock, Mail, Smartphone, Spade, Users, Vote, Wallet, type LucideIcon } from "@/components/icons";
 import BackLink from "@/components/BackLink";
 import Picture from "@/components/Picture";
 
@@ -28,12 +28,12 @@ const SEEN: { icon: LucideIcon; tone: string; who: string; text: string }[] = [
   { icon: Users, tone: "text-cyan-300", who: "Anyone with the link", text: "Names, profile photos, results, the leaderboards, who's in for a night and who's paid. You don't need to log in to see those. A host's Monzo or PayPal name is there too, so people can pay them." },
   { icon: Camera, tone: "text-amber-300", who: "Anyone who's logged in", text: "Photos from a night." },
   { icon: Lock, tone: "text-violet-300", who: "Only you and the hosts", text: "Your email address, your own Monzo or PayPal name, your visits, your feedback, and chip counts you send in. Hosts can keep private notes about a night as well." },
-  { icon: Smartphone, tone: "text-[#39FF14]", who: "Nobody but you", text: "The cards you put into the Hand Helper. They stay on your phone and are never sent anywhere." },
+  { icon: Smartphone, tone: "text-[#7DFF62]", who: "Nobody but you", text: "The cards you put into the Hand Helper. They stay on your phone and are never sent anywhere." },
 ];
 
 export default function PrivacyPage() {
   return (
-    <main className="relative flex-1 overflow-x-clip bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.08)_0%,_rgba(14,17,23,1)_55%)] px-4 py-5 text-[#FAFAFA] md:min-h-0 md:overflow-y-auto md:px-6 xl:px-12">
+    <main className="relative flex-1 overflow-x-clip bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.08)_0%,_rgba(7,9,9,1)_55%)] px-4 py-5 text-[#FBF2E0] md:min-h-0 md:overflow-y-auto md:px-6 xl:px-12">
       <div className="relative mx-auto max-w-3xl">
         <BackLink fallbackHref="/account" fallbackLabel="Me" className="mb-5" />
 
@@ -91,7 +91,7 @@ export default function PrivacyPage() {
           </p>
           <Link
             href="/account"
-            className="group mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#39FF14]/50 bg-[#39FF14]/10 px-5 text-base font-black text-[#39FF14] transition-colors hover:bg-[#39FF14]/20"
+            className="group mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl border border-[#7DFF62]/50 bg-[#7DFF62]/10 px-5 text-base font-black text-[#7DFF62] transition-colors hover:bg-[#7DFF62]/20"
           >
             Open Me
             <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

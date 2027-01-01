@@ -4,7 +4,7 @@ import { askSite } from "@/lib/groups/ask-site";
 import { useState, useEffect, useMemo } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { BadgeCheck, Info, Eye, EyeOff, X, KeyRound } from "lucide-react";
+import { BadgeCheck, Info, Eye, EyeOff, X, KeyRound } from "@/components/icons";
 import {
   ClubDoor,
   DoorLoading,
@@ -317,7 +317,7 @@ export default function SignupPage() {
             />
             {trimmedName.length >= 2 && (
               nameHasHistory ? (
-                <p className="mt-2 text-xs text-[#39FF14] flex items-start gap-1.5">
+                <p className="mt-2 text-xs text-[#7DFF62] flex items-start gap-1.5">
                   <BadgeCheck size={12} className="mt-0.5 shrink-0" />
                   <span>Found {historicalSessions} night{historicalSessions === 1 ? "" : "s"} for &ldquo;{trimmedName}&rdquo;. Your stats will link automatically.</span>
                 </p>

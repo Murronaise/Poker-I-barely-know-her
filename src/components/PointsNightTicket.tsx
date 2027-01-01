@@ -3,7 +3,7 @@
 
 import { nameList } from "@/lib/winner-words";
 import Link from "@/lib/groups/nav";
-import { Clock, Users } from "lucide-react";
+import { Clock, Users } from "@/components/icons";
 import Picture from "@/components/Picture";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { TicketDateStub, TicketPerforation } from "@/components/SessionTicket";

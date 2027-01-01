@@ -17,16 +17,8 @@
 
 import Link, { usePathname } from "@/lib/groups/nav";
 import { SnowCap } from "@/components/festive/Festive";
-import { useEffect, useState, type ComponentType } from "react";
-import {
-  ChevronRight,
-  CircleUserRound,
-  House,
-  Spade,
-  Users,
-  Vote,
-  type LucideProps,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Brass, ChevronRight } from "@/components/icons";
 import { noteTap, tabFor, type TabId } from "@/lib/page-moves";
 import { useLiveGameLink } from "@/lib/use-live-game-link";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -64,7 +56,6 @@ type Tab = {
   id: TabId;
   href: string;
   label: string;
-  icon: ComponentType<LucideProps>;
   /** Red pulsing dot on the icon. */
   live?: boolean;
   ariaLabel?: string;
@@ -91,29 +82,25 @@ export default function BottomTabBar() {
 
   const current = tapped ?? tabFor(pathname);
   const tabs: Tab[] = [
-    { id: "home", href: "/", label: "Home", icon: House },
+    { id: "home", href: "/", label: "Home" },
     {
       id: "games",
       href: "/games",
       label: "Games",
-      icon: Spade,
       live: Boolean(live),
       ariaLabel: live ? "Games (live game in progress)" : undefined,
     },
-    { id: "polls", href: "/games/poll", label: "Polls", icon: Vote },
-    { id: "players", href: "/players", label: "Players", icon: Users },
+    { id: "polls", href: "/games/poll", label: "Polls" },
+    { id: "players", href: "/players", label: "Players" },
     {
       id: "me",
       // While the session is still unknown, /account is the safe default: it
       // sends signed-out visitors on to /login itself.
       href: signedIn === false ? "/login" : "/account",
       label: "Me",
-      icon: CircleUserRound,
       ariaLabel: signedIn === false ? "Me (log in)" : "Me (account)",
     },
   ];
-
-  const place = tabs.findIndex((tab) => tab.id === current);
 
   return (
     <>
@@ -131,20 +118,15 @@ export default function BottomTabBar() {
       <nav
         aria-label="Main"
         data-still="tab-bar"
-        className="md:hidden fixed inset-x-0 bottom-0 z-50 safe-pb safe-px border-t border-white/10 bg-[#0E1117]/90 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] select-none animate-fade-up [-webkit-tap-highlight-color:transparent]"
+        className="md:hidden fixed inset-x-0 bottom-0 z-50 safe-pb safe-px border-t border-white/10 bg-[#070909] backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] select-none animate-fade-up [-webkit-tap-highlight-color:transparent]"
       >
-        {/* Neon hairline, mirroring the one along the top of the NavBar */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/40 to-transparent opacity-60"
-        />
         <SnowCap kind="bar" />
 
         {strip && (
           <Link
             href={strip.href}
             aria-label={strip.role === "host" ? "Live game in progress: open the table" : "Live game in progress: watch it"}
-            className="group relative flex items-center gap-2.5 h-10 mx-2 mt-2 px-3 rounded-xl bg-red-500/10 border border-red-500/35 shadow-[0_0_18px_rgba(239,68,68,0.18)] active:scale-[0.98] transition-transform animate-fade-up"
+            className="group relative flex items-center gap-2.5 h-10 mx-2 mt-2 px-3 rounded-xl bg-red-500/10 border border-red-500/35 shadow-[0_0_18px_rgba(255,111,97,0.18)] active:scale-[0.98] transition-transform animate-fade-up"
           >
             <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
@@ -161,21 +143,8 @@ export default function BottomTabBar() {
         )}
 
         <ul className="relative grid grid-cols-5 h-16 px-1">
-          {place >= 0 && (
-            <li
-              aria-hidden="true"
-              style={{ transform: `translateX(${place * 100}%)` }}
-              className="absolute inset-y-1.5 left-1 w-[calc((100%-0.5rem)/5)] px-1 transition-transform duration-[360ms] ease-[cubic-bezier(.3,1.28,.5,1)]"
-            >
-              <span className="relative block h-full rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/25 shadow-[0_0_18px_rgba(57,255,20,0.2)]">
-                {/* Glowing notch on the bar's top edge */}
-                <span className="absolute -top-[7px] inset-x-3 h-0.5 rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.9)]" />
-              </span>
-            </li>
-          )}
           {tabs.map((tab) => {
             const active = current === tab.id;
-            const Icon = tab.icon;
             return (
               <li key={tab.id} className="flex">
                 <Link
@@ -187,16 +156,12 @@ export default function BottomTabBar() {
                   aria-current={active ? "page" : undefined}
                   aria-label={tab.ariaLabel}
                   className={`relative flex-1 flex flex-col items-center justify-center gap-1 min-h-11 min-w-11 rounded-xl transition-[color,transform] duration-150 active:scale-95 ${
-                    active ? "text-[#39FF14]" : "text-white/60 hover:text-white/80"
+                    active ? "text-[#7DFF62] [text-shadow:0_0_12px_#39ff14]" : "text-[#C9C4B8] hover:text-white"
                   }`}
                 >
                   <span className="relative">
-                    <Icon
-                      size={22}
-                      strokeWidth={active ? 2.4 : 2}
-                      aria-hidden="true"
-                      className={active ? "drop-shadow-[0_0_6px_rgba(57,255,20,0.7)]" : undefined}
-                    />
+                    {/* The same picture in green, and an underline, so it isn't only the colour that says where you are. */}
+                    <Brass name={active ? `${tab.id}-on` : tab.id} size={25} className={active ? "drop-shadow-[0_0_7px_rgba(57,255,20,0.55)]" : ""} />
                     {tab.live && (
                       <span className="absolute -top-0.5 -right-1 flex h-2 w-2" aria-hidden="true">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
@@ -204,7 +169,7 @@ export default function BottomTabBar() {
                       </span>
                     )}
                   </span>
-                  <span className="relative text-xs font-black tracking-widest uppercase leading-none">
+                  <span className={`relative text-sm font-semibold leading-none ${active ? "after:absolute after:inset-x-0 after:-bottom-[5px] after:h-0.5 after:rounded-full after:bg-[#7DFF62]" : ""}`}>
                     {tab.label}
                   </span>
                 </Link>

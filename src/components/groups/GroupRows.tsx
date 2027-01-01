@@ -3,7 +3,7 @@
 // On Me: which groups you're in, leaving this one, and what to do if its host has disappeared.
 
 import { useState } from "react";
-import { ChevronRight, Users } from "lucide-react";
+import { ChevronRight, Users } from "@/components/icons";
 import Link, { useWholePath } from "@/lib/groups/nav";
 import { codeIn } from "@/lib/groups/address";
 import LeaveSheet from "./LeaveSheet";

@@ -3,7 +3,7 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Bug, Globe, Inbox, Lightbulb, MessageCircle, type LucideIcon } from "lucide-react";
+import { Bug, Globe, Inbox, Lightbulb, MessageCircle, type LucideIcon } from "@/components/icons";
 import {
   CATEGORY_LABELS,
   FEEDBACK_STATUSES,
@@ -30,7 +30,7 @@ const CATEGORY_TONES: Record<FeedbackCategory, string> = {
 };
 
 const STATUS_TONES: Record<FeedbackStatus, string> = {
-  new: "border-[#39FF14]/50 bg-[#39FF14]/15 text-[#39FF14]",
+  new: "border-[#7DFF62]/50 bg-[#7DFF62]/15 text-[#7DFF62]",
   seen: "border-cyan-400/50 bg-cyan-400/15 text-cyan-300",
   planned: "border-yellow-400/50 bg-yellow-400/15 text-yellow-300",
   in_progress: "border-orange-400/50 bg-orange-400/15 text-orange-300",
@@ -39,7 +39,7 @@ const STATUS_TONES: Record<FeedbackStatus, string> = {
 
 /** Left-edge status rail per row, same progression as STATUS_TONES. */
 const STATUS_RAILS: Record<FeedbackStatus, string> = {
-  new: "bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.7)]",
+  new: "bg-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.7)]",
   seen: "bg-cyan-400/70",
   planned: "bg-yellow-400/80",
   in_progress: "bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.6)]",
@@ -48,7 +48,7 @@ const STATUS_RAILS: Record<FeedbackStatus, string> = {
 
 /** Small dot shown beside each status name in the filter bar. */
 const STATUS_DOTS: Record<FeedbackStatus, string> = {
-  new: "bg-[#39FF14]",
+  new: "bg-[#7DFF62]",
   seen: "bg-cyan-400",
   planned: "bg-yellow-400",
   in_progress: "bg-orange-400",
@@ -119,11 +119,11 @@ function PublicNoteEditor({
         </label>
         <span
           className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-xs font-bold ${
-            live ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]" : "border-white/15 bg-white/5 text-white/55"
+            live ? "border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]" : "border-white/15 bg-white/5 text-white/55"
           }`}
         >
           <span
-            className={`size-1.5 rounded-full ${live ? "bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.9)]" : "bg-white/30"}`}
+            className={`size-1.5 rounded-full ${live ? "bg-[#7DFF62] shadow-[0_0_6px_rgba(57,255,20,0.9)]" : "bg-white/30"}`}
             aria-hidden="true"
           />
           {live ? "Live" : "Hidden"}
@@ -144,7 +144,7 @@ function PublicNoteEditor({
             }
           }}
           placeholder="e.g. Working on letting you reposition your profile picture"
-          className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-base text-white placeholder:text-white/50 focus:outline-none focus:border-cyan-400/50 focus:shadow-[0_0_12px_rgba(34,211,238,0.15)] transition-[border-color,box-shadow]"
+          className="flex-1 min-w-0 min-h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-base text-white placeholder:text-white/50 focus:outline-none focus:border-cyan-400/50 focus:shadow-[0_0_12px_rgba(232,201,143,0.15)] transition-[border-color,box-shadow]"
         />
         <button
           type="button"
@@ -212,7 +212,7 @@ export default function AdminFeedbackList({
       <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 p-8 text-center">
         <Inbox className="mx-auto text-cyan-300/40" size={32} aria-hidden="true" />
         <p className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-cyan-300/80">
-          <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
+          <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(232,201,143,0.9)]" aria-hidden="true" />
           Nothing yet
         </p>
         <p className="mt-2 text-sm text-white/60">
@@ -233,7 +233,7 @@ export default function AdminFeedbackList({
             onClick={() => setFilter(f)}
             className={`min-h-11 inline-flex items-center gap-2 px-3.5 rounded-xl border text-sm font-bold transition-colors ${
               filter === f
-                ? "border-cyan-400/50 bg-cyan-400/10 text-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.15)]"
+                ? "border-cyan-400/50 bg-cyan-400/10 text-cyan-300 shadow-[0_0_14px_rgba(232,201,143,0.15)]"
                 : "border-white/10 bg-white/5 text-white/60 hover:text-white hover:border-white/25"
             }`}
           >
@@ -251,7 +251,7 @@ export default function AdminFeedbackList({
           </span>
           <span className="inline-flex items-center gap-2 text-xs font-bold tabular-nums text-white/50">
             {counts.new > 0 && (
-              <span className="rounded-md border border-[#39FF14]/30 bg-[#39FF14]/10 px-2 py-0.5 text-[#39FF14]">
+              <span className="rounded-md border border-[#7DFF62]/30 bg-[#7DFF62]/10 px-2 py-0.5 text-[#7DFF62]">
                 {counts.new} new
               </span>
             )}
@@ -270,7 +270,7 @@ export default function AdminFeedbackList({
               return (
                 <li
                   key={r.id}
-                  className={`relative p-4 transition-colors ${r.status === "new" ? "bg-[#39FF14]/[0.03]" : ""} ${
+                  className={`relative p-4 transition-colors ${r.status === "new" ? "bg-[#7DFF62]/[0.03]" : ""} ${
                     r.status === "done" ? "opacity-70" : ""
                   }`}
                 >

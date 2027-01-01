@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { MonitorPlay } from "lucide-react";
+import { MonitorPlay } from "@/components/icons";
 import TvPanel from "./TvPanel";
 import styles from "./tv-cast.module.css";
 

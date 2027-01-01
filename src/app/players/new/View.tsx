@@ -6,7 +6,7 @@ import { clearPlayerAvatarsCache } from "@/lib/player-avatars";
 import { refreshSharedDataSafely } from "@/lib/refresh-shared-data";
 import { useState, useRef, useEffect, type CSSProperties } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { Camera, User, Save, UserPlus, Spade, Sparkles, Crop, ImagePlus } from "lucide-react";
+import { Camera, User, Save, UserPlus, Spade, Sparkles, Crop, ImagePlus } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import AvatarCropper from "@/components/AvatarCropper";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
@@ -160,7 +160,7 @@ export default function NewPlayerPage() {
 
   return (
     <main
-      className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
+      className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="max-w-3xl mx-auto">
         <BackLink fallbackHref="/players" fallbackLabel="Players" className="mb-4 shrink-0" />
@@ -169,13 +169,13 @@ export default function NewPlayerPage() {
         <div
           className="rise-in flex items-center gap-3 mb-5 shrink-0"
         >
-          <div className="relative shrink-0 rounded-xl p-[1.5px] bg-[conic-gradient(from_200deg,#39FF14,#22d3ee,rgba(255,255,255,0.15),#facc15,#39FF14)] shadow-[0_0_20px_rgba(57,255,20,0.2)]">
-            <div className="p-2.5 rounded-[10.5px] bg-[#10141b]">
-              <UserPlus className="text-[#39FF14]" size={22} />
+          <div className="relative shrink-0 rounded-xl p-[1.5px] bg-[conic-gradient(from_200deg,#7DFF62,#E8C98F,rgba(255,255,255,0.15),#E8C98F,#7DFF62)] shadow-[0_0_20px_rgba(57,255,20,0.2)]">
+            <div className="p-2.5 rounded-[10.5px] bg-[#15171A]">
+              <UserPlus className="text-[#7DFF62]" size={22} />
             </div>
           </div>
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-xs font-black text-[#39FF14]/70">
+            <p className="inline-flex items-center gap-1.5 text-xs font-black text-[#7DFF62]/70">
               <Spade size={11} aria-hidden="true" />
               New to the table
             </p>
@@ -195,11 +195,11 @@ export default function NewPlayerPage() {
             className="rise-in flex flex-col gap-4"
           >
             {/* Foil-edged card preview (sibling of the Player Profile card) */}
-            <div className="rounded-3xl p-[1.5px] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_40%,rgba(255,255,255,0.1)_60%,rgba(250,204,21,0.55))] shadow-[0_0_40px_rgba(57,255,20,0.08)]">
+            <div className="rounded-3xl p-[1.5px] bg-[linear-gradient(135deg,#7DFF62,rgba(232,201,143,0.35)_40%,rgba(255,255,255,0.1)_60%,rgba(232,201,143,0.55))] shadow-[0_0_40px_rgba(57,255,20,0.08)]">
               <div className="relative rounded-[22.5px] bg-[linear-gradient(160deg,#16241c,#10141b_60%)] px-5 pt-4 pb-5">
                 {/* Holographic sheen + fine card texture */}
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22.5px] overflow-hidden">
-                  <div className="absolute -inset-y-10 -left-1/3 w-2/3 rotate-12 bg-[linear-gradient(90deg,transparent,rgba(34,211,238,0.07),rgba(57,255,20,0.06),rgba(250,204,21,0.05),transparent)] blur-xl" />
+                  <div className="absolute -inset-y-10 -left-1/3 w-2/3 rotate-12 bg-[linear-gradient(90deg,transparent,rgba(232,201,143,0.07),rgba(57,255,20,0.06),rgba(232,201,143,0.05),transparent)] blur-xl" />
                   <div className="absolute inset-0 opacity-[0.35] bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_7px)]" />
                 </div>
                 <FoilCorner className="top-2 left-2" />
@@ -210,7 +210,7 @@ export default function NewPlayerPage() {
                 {/* Card strip */}
                 <div className="relative flex items-center justify-between gap-2 mb-4 pl-2 pr-1">
                   <span className="inline-flex items-center gap-1.5 text-xs font-black text-white/55">
-                    <Spade size={11} className="text-[#39FF14]/70" aria-hidden="true" />
+                    <Spade size={11} className="text-[#7DFF62]/70" aria-hidden="true" />
                     Player card
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-black text-yellow-300 bg-yellow-400/10 border border-yellow-400/30 rounded-full px-2 py-0.5">
@@ -233,12 +233,12 @@ export default function NewPlayerPage() {
                       onChange={handleFileChange}
                     />
                     <div
-                      className={`rounded-full p-[3px] bg-[conic-gradient(from_200deg,#39FF14,#22d3ee,rgba(255,255,255,0.15),#facc15,#39FF14)] shadow-[0_0_28px_rgba(57,255,20,0.25)] transition-all duration-300 ${
+                      className={`rounded-full p-[3px] bg-[conic-gradient(from_200deg,#7DFF62,#E8C98F,rgba(255,255,255,0.15),#E8C98F,#7DFF62)] shadow-[0_0_28px_rgba(57,255,20,0.25)] transition-all duration-300 ${
                         isUploading ? "animate-pulse" : "group-hover:shadow-[0_0_34px_rgba(57,255,20,0.5)]"
                       }`}
                     >
                       <div
-                        className={`w-32 h-32 rounded-full border-[3px] border-[#10141b] overflow-hidden transition-all duration-300 ${
+                        className={`w-32 h-32 rounded-full border-[3px] border-[#15171A] overflow-hidden transition-all duration-300 ${
                           isUploading ? "opacity-70" : ""
                         }`}
                       >
@@ -261,7 +261,7 @@ export default function NewPlayerPage() {
                     {/* Always-visible camera chip, since phones have no hover */}
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0.5 right-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#39FF14] text-black ring-[3px] ring-[#121a17] shadow-[0_0_12px_rgba(57,255,20,0.5)]"
+                      className="absolute bottom-0.5 right-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#7DFF62] text-black ring-[3px] ring-[#121a17] shadow-[0_0_12px_rgba(57,255,20,0.5)]"
                     >
                       <Camera size={15} />
                     </span>
@@ -279,7 +279,7 @@ export default function NewPlayerPage() {
                     >
                       {name.trim() ? name.trim() : "Their name here"}
                     </p>
-                    <p className="mt-1 text-xs font-black text-[#39FF14]/60">
+                    <p className="mt-1 text-xs font-black text-[#7DFF62]/60">
                       {name.trim() ? "Ready to play" : "Needs a name"}
                     </p>
                   </div>
@@ -289,7 +289,7 @@ export default function NewPlayerPage() {
 
             <div>
               <label htmlFor="new-player-name" className="flex items-center gap-2 text-sm font-bold text-white/70 mb-2">
-                <User size={14} className="text-[#39FF14]" />
+                <User size={14} className="text-[#7DFF62]" />
                 Name
               </label>
               <input
@@ -299,7 +299,7 @@ export default function NewPlayerPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Phil Ivey"
-                className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-3 text-base text-white font-bold focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all"
+                className="w-full bg-black/40 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-3 text-base text-white font-bold focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62] transition-all"
               />
             </div>
 
@@ -308,7 +308,7 @@ export default function NewPlayerPage() {
               disabled={isUploading || !name.trim()}
               className={`w-full py-3.5 rounded-xl font-black tracking-tight text-lg flex items-center justify-center gap-3 transition-all ${
                 name.trim() && !isUploading
-                  ? "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
+                  ? "bg-[#7DFF62] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
                   : "bg-white/10 text-white/50 cursor-not-allowed"
               }`}
             >
@@ -346,7 +346,7 @@ export default function NewPlayerPage() {
               <button
                 type="button"
                 onClick={handleAvatarClick}
-                className="group relative w-full flex flex-col items-center justify-center gap-3 text-center rounded-2xl bg-black/30 border border-white/10 hover:border-[#39FF14]/40 transition-colors"
+                className="group relative w-full flex flex-col items-center justify-center gap-3 text-center rounded-2xl bg-black/30 border border-white/10 hover:border-[#7DFF62]/40 transition-colors"
                 style={{ minHeight: 240 }}
               >
                 {/* Printer's crop marks */}
@@ -354,8 +354,8 @@ export default function NewPlayerPage() {
                 <CropMark className="top-3 right-3 rotate-90" />
                 <CropMark className="bottom-3 right-3 rotate-180" />
                 <CropMark className="bottom-3 left-3 -rotate-90" />
-                <span className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-white/15 group-hover:border-[#39FF14]/50 transition-colors">
-                  <ImagePlus size={28} className="text-white/50 group-hover:text-[#39FF14] transition-colors" />
+                <span className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-dashed border-white/15 group-hover:border-[#7DFF62]/50 transition-colors">
+                  <ImagePlus size={28} className="text-white/50 group-hover:text-[#7DFF62] transition-colors" />
                 </span>
                 <span className="text-sm font-black text-white/60 group-hover:text-white transition-colors">
                   Choose a photo
@@ -377,7 +377,7 @@ function FoilCorner({ className }: { className: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute h-3.5 w-3.5 rounded-tl-md border-t-2 border-l-2 border-[#39FF14]/45 ${className}`}
+      className={`pointer-events-none absolute h-3.5 w-3.5 rounded-tl-md border-t-2 border-l-2 border-[#7DFF62]/45 ${className}`}
     />
   );
 }

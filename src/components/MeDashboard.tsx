@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
-import { ChevronRight, Activity } from "lucide-react";
+import { ChevronRight, Activity } from "@/components/icons";
 import { formatMoney } from "@/lib/money";
 import { isWin, isLoss } from "@/lib/win-rule";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -69,12 +69,12 @@ export function FormCard({
           >
             <div className="min-w-0">
               <p className="text-sm font-bold text-white/55">Last result</p>
-              <p className={`text-2xl md:text-3xl font-black tabular-nums ${last.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+              <p className={`text-2xl md:text-3xl font-black tabular-nums ${last.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
                 {formatMoney(last.net, { signed: true })}
               </p>
-              <p className="text-xs text-white/55 truncate group-hover:text-[#39FF14] transition-colors">{last.date}</p>
+              <p className="text-xs text-white/55 truncate group-hover:text-[#7DFF62] transition-colors">{last.date}</p>
             </div>
-            <ChevronRight size={18} className="text-white/50 group-hover:text-[#39FF14] transition-colors shrink-0" aria-hidden="true" />
+            <ChevronRight size={18} className="text-white/50 group-hover:text-[#7DFF62] transition-colors shrink-0" aria-hidden="true" />
           </Link>
 
           <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between gap-3">
@@ -92,7 +92,7 @@ export function FormCard({
                     title={`${s.date}: ${formatMoney(s.net, { signed: true })}`}
                     className={`w-6 h-6 rounded-md text-xs font-black flex items-center justify-center border ${
                       isWin(s.net)
-                        ? "bg-[#39FF14]/15 border-[#39FF14]/40 text-[#39FF14]"
+                        ? "bg-[#7DFF62]/15 border-[#7DFF62]/40 text-[#7DFF62]"
                         : isLoss(s.net)
                           ? "bg-red-500/15 border-red-500/40 text-red-400"
                           : "bg-white/10 border-white/20 text-white/60"
@@ -107,7 +107,7 @@ export function FormCard({
               {cumulative.length >= 2 && (
                 <Sparkline data={cumulative} positive={recentTotal >= 0} width={84} height={26} />
               )}
-              <span className={`text-xs font-black tabular-nums ${recentTotal >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+              <span className={`text-xs font-black tabular-nums ${recentTotal >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
                 {formatMoney(recentTotal, { signed: true })}
               </span>
             </div>

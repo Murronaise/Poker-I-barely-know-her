@@ -74,7 +74,7 @@ export default function EdgeFadeRow({
     if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey) toMiddle(link, true);
   };
 
-  const edge = "pointer-events-none absolute inset-y-0 w-10 from-[#0E1117] via-[#0E1117]/70 to-transparent transition-opacity duration-200";
+  const edge = "pointer-events-none absolute inset-y-0 w-10 from-[#070909] via-[#070909]/70 to-transparent transition-opacity duration-200";
   return (
     <div className="relative">
       <div ref={row} onScroll={fade} onClickCapture={onTap} onTouchMove={() => stop.current()} onWheel={() => stop.current()} className={`${className} ${START_CENTRED}`}>

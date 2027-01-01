@@ -24,7 +24,7 @@ import {
 import { type HistoricalGame } from "@/lib/historical-games";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
-import { Coins, Receipt } from "lucide-react";
+import { Coins, Receipt } from "@/components/icons";
 
 type Between = { banker: string; entry: LedgerEntry };
 
@@ -110,8 +110,8 @@ function Tile({ banker, entry }: Between) {
   const owesAdmin = entry.outstandingPence < 0;
   const accent = owesAdmin
     ? "border-red-400/30 bg-red-400/5"
-    : "border-[#39FF14]/30 bg-[#39FF14]/5";
-  const labelColor = owesAdmin ? "text-red-400" : "text-[#39FF14]";
+    : "border-[#7DFF62]/30 bg-[#7DFF62]/5";
+  const labelColor = owesAdmin ? "text-red-400" : "text-[#7DFF62]";
 
   return (
     <section className={`rounded-2xl border ${accent} backdrop-blur-xl p-4 md:p-5 mb-4`}>
@@ -145,7 +145,7 @@ function Tile({ banker, entry }: Between) {
                   <Receipt size={15} className="opacity-50 shrink-0" />
                   <span className="truncate">{s.date}</span>
                 </span>
-                <span className={`font-bold tabular-nums shrink-0 ${s.pence < 0 ? "text-red-400" : "text-[#39FF14]"}`}>
+                <span className={`font-bold tabular-nums shrink-0 ${s.pence < 0 ? "text-red-400" : "text-[#7DFF62]"}`}>
                   {formatLedgerPence(s.pence)}
                 </span>
               </Link>

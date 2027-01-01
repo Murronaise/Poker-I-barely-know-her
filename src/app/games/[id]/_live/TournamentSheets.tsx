@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, Handshake, Undo2, UserPlus, X } from "lucide-react";
+import { Check, Handshake, Undo2, UserPlus, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { chipWords, cupMoney, ordinal } from "@/lib/tournament";
 import type { KnownPlayer, PlayerState } from "./types";
@@ -100,17 +100,17 @@ export function KnockOutSheet({
               aria-pressed={on}
               onClick={() => toggle(p.name)}
               className={`flex min-h-[3.4rem] min-w-0 items-center gap-2 rounded-2xl px-2.5 text-left font-semibold ${
-                on ? "border-2 border-[#f0cd7a] bg-[#4a390f]" : "border border-white/20 bg-[#0b0d11]/85"
+                on ? "border-2 border-[#E8C98F] bg-[#4a390f]" : "border border-white/20 bg-[#070909]/85"
               }`}
             >
               <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={36} />
               <span className="min-w-0 flex-1 truncate">{p.name}</span>
-              {on && <Check size={17} strokeWidth={3.5} className="shrink-0 text-[#f7dc9a]" aria-hidden />}
+              {on && <Check size={17} strokeWidth={3.5} className="shrink-0 text-[#E8C98F]" aria-hidden />}
             </button>
           );
         })}
       </div>
-      {others.length > 1 && <p className="my-3 text-center text-[15px] font-bold text-[#f7dc9a]">Two players shared it? Tap them both.</p>}
+      {others.length > 1 && <p className="my-3 text-center text-[15px] font-bold text-[#E8C98F]">Two players shared it? Tap them both.</p>}
       <button type="button" disabled={by.length === 0} onClick={() => onDone(by, false)} className={`${GOLD} min-h-[3.4rem] w-full px-3 text-base ${others.length > 1 ? "" : "mt-3"}`}>
         {by.length === 0
           ? "Tap who did it"
@@ -134,7 +134,7 @@ export function KnockOutSheet({
   );
 }
 
-const ROW = "flex min-h-[3.6rem] w-full items-center gap-3 rounded-2xl border border-white/15 bg-[#0b0d11]/85 px-3.5 text-left disabled:opacity-45";
+const ROW = "flex min-h-[3.6rem] w-full items-center gap-3 rounded-2xl border border-white/15 bg-[#070909]/85 px-3.5 text-left disabled:opacity-45";
 
 export function TournamentMoreSheet({
   lastOut,
@@ -178,13 +178,13 @@ export function TournamentMoreSheet({
           {known.length > 0 && (
             <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto">
               {known.map((k) => (
-                <button key={k.name} type="button" aria-pressed={name === k.name} onClick={() => setName(k.name)} className={`min-h-11 rounded-full border px-4 text-[15px] font-semibold ${name === k.name ? "border-[#f0cd7a] bg-[#4a390f]" : "border-white/20 bg-[#0b0d11]/85"}`}>
+                <button key={k.name} type="button" aria-pressed={name === k.name} onClick={() => setName(k.name)} className={`min-h-11 rounded-full border px-4 text-[15px] font-semibold ${name === k.name ? "border-[#E8C98F] bg-[#4a390f]" : "border-white/20 bg-[#070909]/85"}`}>
                   {k.name}
                 </button>
               ))}
             </div>
           )}
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Or type a name" aria-label="Player's name" className="min-h-12 rounded-2xl border border-white/20 bg-[#0b0d11]/85 px-4 text-base outline-none focus:border-[#f0cd7a]" />
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Or type a name" aria-label="Player's name" className="min-h-12 rounded-2xl border border-white/20 bg-[#070909]/85 px-4 text-base outline-none focus:border-[#E8C98F]" />
           <button type="submit" disabled={!name.trim()} className={`${GOLD} min-h-[3.4rem] px-3 text-base`}>
             {name.trim() ? `Add ${name.trim()}` : "Add them"}
           </button>
@@ -206,21 +206,21 @@ export function TournamentMoreSheet({
     <Sheet title="More" onClose={onClose}>
       <div className="mt-2 grid gap-2">
         <button type="button" disabled={!lastOut} onClick={onUndo} className={ROW}>
-          <Undo2 size={20} className="shrink-0 text-[#f0cd7a]" aria-hidden />
+          <Undo2 size={20} className="shrink-0 text-[#E8C98F]" aria-hidden />
           <span>
             <b className="block">Undo the last knock-out</b>
             <span className="text-sm text-white/70">{lastOut ? `Puts ${lastOut} back as they were` : "Nobody's out yet"}</span>
           </span>
         </button>
         <button type="button" disabled={!canAdd} onClick={() => setAdding(true)} className={ROW}>
-          <UserPlus size={20} className="shrink-0 text-[#f0cd7a]" aria-hidden />
+          <UserPlus size={20} className="shrink-0 text-[#E8C98F]" aria-hidden />
           <span>
             <b className="block">Somebody&apos;s late</b>
             <span className="text-sm text-white/70">{canAdd ? "Add them to the table" : "Too late to join now"}</span>
           </span>
         </button>
         <button type="button" onClick={() => setSharing(true)} className={ROW}>
-          <Handshake size={20} className="shrink-0 text-[#f0cd7a]" aria-hidden />
+          <Handshake size={20} className="shrink-0 text-[#E8C98F]" aria-hidden />
           <span>
             <b className="block">Stop here and share it</b>
             <span className="text-sm text-white/70">Splits the prizes between the {left} left</span>
@@ -257,12 +257,12 @@ export function TopUpSheet({
             type="button"
             aria-pressed={has(p.name)}
             onClick={() => onSwitch(p.name)}
-            className={`flex min-h-[3.3rem] min-w-0 items-center gap-2 rounded-2xl border px-2.5 text-left ${has(p.name) ? "border-[#f0cd7a] bg-[#4a390f]" : "border-white/20 bg-[#0b0d11]/85"}`}
+            className={`flex min-h-[3.3rem] min-w-0 items-center gap-2 rounded-2xl border px-2.5 text-left ${has(p.name) ? "border-[#E8C98F] bg-[#4a390f]" : "border-white/20 bg-[#070909]/85"}`}
           >
             <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={34} />
             <span className="min-w-0">
               <b className="block truncate text-[15px]">{p.name}</b>
-              {has(p.name) && <span className="block text-[13px] text-[#f7dc9a]">Topped up</span>}
+              {has(p.name) && <span className="block text-[13px] text-[#E8C98F]">Topped up</span>}
             </span>
           </button>
         ))}

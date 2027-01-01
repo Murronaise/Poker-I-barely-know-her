@@ -50,7 +50,7 @@ export default function LeaveSheet({ group, userId, close }: { group: MyGroup; u
       {loadFailed && <div className={`${WARN} mt-4 text-[15px] leading-snug`}>We couldn&apos;t check if you owe anything. If you do, leaving doesn&apos;t clear it.</div>}
       {accounts.map((a) => (
         <div key={a.hostName} className={`${WARN} mt-4`}>
-          <p className="text-base font-extrabold text-[#fde68a]">{a.owes ? `You still owe ${a.hostName}` : `${a.hostName} still owes you`} {formatMoneyPence(Math.abs(a.total))}</p>
+          <p className="text-base font-extrabold text-[#E8C98F]">{a.owes ? `You still owe ${a.hostName}` : `${a.hostName} still owes you`} {formatMoneyPence(Math.abs(a.total))}</p>
           <p className="text-[15px] leading-snug text-white/75">{a.owes ? `Leaving doesn't clear it. ${a.hostName} will still see it.` : `${a.hostName} will still see it, but you won't.`}</p>
           {a.owes && <Link href="/account#balance" onClick={close} className={`${SMALL} mt-3 w-full`}>Pay it first</Link>}
         </div>

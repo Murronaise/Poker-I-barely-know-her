@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowUp, ChevronDown, Minus, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, Minus, Sparkles, TrendingUp } from "@/components/icons";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { fetchSavedGames } from "@/lib/games-db";
@@ -128,7 +128,7 @@ export default function LeaderboardShifts({
                 <li key={change.player}>
                   <Link
                     href={`/leaderboards?category=${slug}`}
-                    className="flex min-h-13 items-center gap-3 px-4 py-2 transition-colors hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#39FF14]/60"
+                    className="flex min-h-13 items-center gap-3 px-4 py-2 transition-colors hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7DFF62]/60"
                   >
                     <MoveBadge change={change} />
                     <span className="min-w-0 flex-1 text-sm leading-snug text-white/70">
@@ -150,7 +150,7 @@ export default function LeaderboardShifts({
             type="button"
             onClick={() => setShowAll((v) => !v)}
             aria-expanded={showAll}
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-bold text-white/80 transition-colors hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-bold text-white/80 transition-colors hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
           >
             {showAll ? "Hide the boards" : `See all ${boards.length} boards`}
             <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${showAll ? "rotate-180" : ""}`} />
@@ -210,7 +210,7 @@ function BoardCard({ board, index }: { board: CategoryPositionChanges; index: nu
 
 function ShiftRow({ change: c, signed }: { change: PositionChange; signed?: boolean }) {
   const negative = isNegativeFormatted(c.value);
-  const valueClass = !signed ? "text-white/70" : negative ? "text-red-400" : "text-[#39FF14]";
+  const valueClass = !signed ? "text-white/70" : negative ? "text-red-400" : "text-[#7DFF62]";
   const label =
     c.before === null
       ? `${c.player} enters at #${c.after}`
@@ -248,7 +248,7 @@ function MoveBadge({ change: c }: { change: PositionChange }) {
   if (c.delta > 0) {
     return (
       <span
-        className={`${base} border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.25)]`}
+        className={`${base} border-[#7DFF62]/40 bg-[#7DFF62]/10 text-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.25)]`}
         aria-hidden="true"
       >
         <ArrowUp size={12} strokeWidth={3} />+{c.delta}

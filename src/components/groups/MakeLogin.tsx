@@ -4,7 +4,7 @@
 // made for a group, so it isn't put in Toby's (20270104_groups_screens.sql).
 
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/icons";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { plainError } from "@/lib/plain-error";
 import { validateEmail, validatePassword } from "@/lib/validation";

@@ -19,7 +19,7 @@
 .emblem { flex: none; object-fit: contain; filter: drop-shadow(0 5px 6px #0009); }
 
 /* The whole screen, with a glow of the group's colour behind it. */
-.glow { background: radial-gradient(circle at 50% 24%, var(--f1) 0, var(--f3) 36%, #0e1117 68%); }
+.glow { background: radial-gradient(circle at 50% 24%, var(--f1) 0, var(--f3) 36%, #070909 68%); }
 
 .pill { background: linear-gradient(100deg, var(--f1), var(--f3)); border: 1px solid color-mix(in srgb, var(--f1), #fff 30%); }
 
@@ -41,7 +41,7 @@
 button.place:hover, button.place:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 24px #0009, 0 0 22px rgba(57, 255, 20, 0.35), inset 0 0 0 3px #fffdf5, inset 0 0 0 4px #d9b45b; }
 .newcomer { color: #fff; background: none; border: 2px dashed #ffffff4d; box-shadow: none; }
 .newcomer::before { display: none; }
-button.newcomer:hover, button.newcomer:focus-visible { box-shadow: none; border-color: #39ff14; }
+button.newcomer:hover, button.newcomer:focus-visible { box-shadow: none; border-color: #7DFF62; }
 
 /* The bottom fades into the page. */
 .doors { mask-image: linear-gradient(#000 82%, #0000); }

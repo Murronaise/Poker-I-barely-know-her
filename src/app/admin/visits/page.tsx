@@ -1,4 +1,4 @@
-import { Bell, Clock, Eye, Users } from "lucide-react";
+import { Bell, Clock, Eye, Users } from "@/components/icons";
 import { loadAdminAlertsStatus } from "@/lib/admin-alerts-status";
 import BackLink from "@/components/BackLink";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -108,10 +108,10 @@ export default async function AdminVisitsPage() {
   }));
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(232,201,143,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(232,201,143,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
       <div className="relative max-w-5xl mx-auto">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
@@ -143,14 +143,14 @@ export default async function AdminVisitsPage() {
             icon={Clock}
             label={`Not seen ${STALE_DAYS}+ days`}
             value={staleCount.toLocaleString()}
-            accent={staleCount > 0 ? "text-amber-400" : "text-[#39FF14]"}
+            accent={staleCount > 0 ? "text-amber-400" : "text-[#7DFF62]"}
             tone={staleCount > 0 ? "border-amber-400/25 bg-amber-400/5" : "border-white/10 bg-white/5"}
           />
           <Stat
             icon={Bell}
             label="Alerts on"
             value={alertsStatus ? `${alertsStatus.onCount} of ${alertsStatus.totalCount}` : "—"}
-            accent={alertsStatus?.onCount ? "text-[#39FF14]" : "text-white/80"}
+            accent={alertsStatus?.onCount ? "text-[#7DFF62]" : "text-white/80"}
             tone="border-white/10 bg-white/5"
           />
           <Stat
@@ -216,7 +216,7 @@ export default async function AdminVisitsPage() {
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold ${
                           p.alertsOn
-                            ? "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]"
+                            ? "border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]"
                             : "border-white/15 bg-white/5 text-white/60"
                         }`}
                       >

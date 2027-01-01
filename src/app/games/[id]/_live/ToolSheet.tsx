@@ -6,7 +6,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { DOCK, SHEET } from "./cardSheet";
 
 export default function ToolSheet({
@@ -84,4 +84,4 @@ export default function ToolSheet({
 
 /** The green button that finishes the job. */
 export const DO_IT =
-  "w-full min-h-14 rounded-2xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.2),rgba(57,255,20,0.07)),linear-gradient(#0a120c,#0a120c)] px-4 text-base font-black text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#39FF14]/20 active:translate-y-px disabled:border-white/10 disabled:bg-none disabled:bg-black/40 disabled:text-white/50";
+  "w-full min-h-14 rounded-2xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.2),rgba(57,255,20,0.07)),linear-gradient(#0a120c,#0a120c)] px-4 text-base font-black text-[#7DFF62] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#7DFF62]/20 active:translate-y-px disabled:border-white/10 disabled:bg-none disabled:bg-black/40 disabled:text-white/50";

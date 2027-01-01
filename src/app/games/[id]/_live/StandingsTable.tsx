@@ -11,7 +11,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Crown } from "lucide-react";
+import { Crown } from "@/components/icons";
 import AchievementBurst from "@/components/AchievementBurst";
 import { formatMoney } from "@/lib/money";
 import { DRUMROLL_S, revealSchedule } from "@/lib/standings-reveal";
@@ -25,21 +25,21 @@ export type RankedPlayer = PlayerState & { net: number };
 const COLUMNS = "grid grid-cols-[1fr_auto] sm:grid-cols-4 gap-4 px-5";
 const ROW = `${COLUMNS} py-3 items-center hover:bg-white/[0.04] transition-colors`;
 /** A dark plate under each player, so red and green read the same on every cloth. */
-const PLATE = "rounded-xl bg-[#050709]/76 ring-1 ring-inset ring-white/[0.08]";
+const PLATE = "rounded-xl bg-[#070909]/76 ring-1 ring-inset ring-white/[0.08]";
 
 // Look: the last hand laid on the felt. Each seat carries a stripe down its
 // left edge — gold for the night's top spot, green for anyone up, red for
 // anyone down — so the table reads at a glance.
 function rowClass(p: RankedPlayer, first: boolean) {
   const stripe = first && p.net > 0
-    ? "before:bg-yellow-400 before:shadow-[0_0_10px_rgba(250,204,21,0.7)]"
+    ? "before:bg-yellow-400 before:shadow-[0_0_10px_rgba(232,201,143,0.7)]"
     : p.net > 0
-      ? "before:bg-[#39FF14]/70"
+      ? "before:bg-[#7DFF62]/70"
       : p.net < 0
         ? "before:bg-red-400/60"
         : "before:bg-white/20";
   return `relative ${ROW} before:absolute before:left-0 before:inset-y-2 before:w-[3px] before:rounded-r-full ${stripe}${
-    first && p.net > 0 ? " bg-[linear-gradient(90deg,rgba(250,204,21,0.07),transparent_60%)]" : ""
+    first && p.net > 0 ? " bg-[linear-gradient(90deg,rgba(232,201,143,0.07),transparent_60%)]" : ""
   }`;
 }
 
@@ -97,7 +97,7 @@ function RowCells({
         {formatMoney(p.cashOut || 0)}
       </div>
       <div
-        className={`text-right font-black text-xl whitespace-nowrap ${p.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}
+        className={`text-right font-black text-xl whitespace-nowrap ${p.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}
       >
         {winner && revealAt !== undefined ? (
           <motion.span
@@ -130,11 +130,11 @@ function HiddenRow({ revealAt, drumroll }: { revealAt: number; drumroll: boolean
       {drumroll ? (
         // The held breath: the top slot heats up and rattles.
         <motion.div
-          className="h-8 flex-1 flex items-center px-4 rounded-lg border border-yellow-400/40 bg-yellow-400/10 text-xs font-black tracking-[0.3em] uppercase text-yellow-400"
-          initial={{ opacity: 0.25, boxShadow: "inset 0 0 0px rgba(250,204,21,0)" }}
+          className="h-8 flex-1 flex items-center px-4 rounded-lg border border-yellow-400/40 bg-yellow-400/10 text-xs font-black text-yellow-400"
+          initial={{ opacity: 0.25, boxShadow: "inset 0 0 0px rgba(232,201,143,0)" }}
           animate={{
             opacity: 1,
-            boxShadow: "inset 0 0 22px rgba(250,204,21,0.55)",
+            boxShadow: "inset 0 0 22px rgba(232,201,143,0.55)",
             x: [0, -2, 2, -3, 3, -4, 4, -4, 4, 0],
           }}
           transition={{ delay: revealAt - DRUMROLL_S, duration: DRUMROLL_S, ease: "easeIn" }}
@@ -208,7 +208,7 @@ export default function StandingsTable({
               <div>Player</div>
               <div className="hidden sm:block text-right">Buy-in</div>
               <div className="hidden sm:block text-right">Cash-out</div>
-              <div className="text-right text-[#39FF14]/90">Profit</div>
+              <div className="text-right text-[#7DFF62]/90">Profit</div>
             </div>
             <div className="grid gap-1.5">
               {ranked.map((p, i) => {
@@ -226,8 +226,8 @@ export default function StandingsTable({
                     {winner && (
                       <motion.span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-r from-yellow-400/20 via-[#39FF14]/15 to-transparent"
-                        style={{ boxShadow: "inset 0 0 26px rgba(250,204,21,0.55)" }}
+                        className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-r from-yellow-400/20 via-[#7DFF62]/15 to-transparent"
+                        style={{ boxShadow: "inset 0 0 26px rgba(232,201,143,0.55)" }}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: [0, 1, 0.7, 0] }}
                         transition={{ delay: at, duration: 1.4, times: [0, 0.12, 0.6, 1] }}

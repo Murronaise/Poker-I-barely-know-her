@@ -13,7 +13,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Calendar as CalendarIcon, Lock, ShieldAlert, Send, Loader2,
   X, Star, ChevronDown, Info,
-} from "lucide-react";
+} from "@/components/icons";
 import PageTitle from "@/components/PageTitle";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
@@ -840,7 +840,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
 
   return (
     <main
-      className="flex-1 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
+      className="flex-1 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
     >
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
@@ -858,7 +858,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
             <button
               onClick={startPushReminder}
               disabled={pushBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-sm transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#7DFF62]/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] font-bold text-sm transition-all disabled:opacity-50"
             >
               <Send size={13} />
               Send push reminder
@@ -870,13 +870,13 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       {pushConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={() => setPushConfirm(null)}>
           <div
-            className="relative w-full max-w-sm bg-[#0E1117]/95 backdrop-blur-xl border border-[#39FF14]/20 rounded-2xl p-4 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(57,255,20,0.08)]"
+            className="relative w-full max-w-sm bg-[#070909]/95 backdrop-blur-xl border border-[#7DFF62]/20 rounded-2xl p-4 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(57,255,20,0.08)]"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label="Confirm push reminder"
           >
             <FoilEdge />
-            <p className="flex items-center gap-1.5 text-sm font-black text-[#39FF14] mb-2">
+            <p className="flex items-center gap-1.5 text-sm font-black text-[#7DFF62] mb-2">
               <Send size={11} aria-hidden="true" />
               Push reminder
             </p>
@@ -884,7 +884,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
               Send a reminder to {pushConfirm.toSend} {pushConfirm.toSend === 1 ? "person" : "people"} who haven&apos;t voted?
             </p>
             {pushConfirm.recentlySentAt && (
-              <p className="text-yellow-400/80 text-sm mb-1">
+              <p className="text-amber-400/80 text-sm mb-1">
                 A reminder already went out in the last 12 hours. Sending again anyway.
               </p>
             )}
@@ -897,7 +897,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
               </button>
               <button
                 onClick={sendPushReminder}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/40 text-[#39FF14] font-bold text-sm"
+                className="flex-1 px-3 py-2.5 rounded-lg bg-[#7DFF62]/15 hover:bg-[#7DFF62]/25 border border-[#7DFF62]/40 text-[#7DFF62] font-bold text-sm"
               >
                 Send
               </button>
@@ -909,7 +909,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       {cancelSheet && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={() => !cancelBusy && setCancelSheet(null)}>
           <div
-            className="relative w-full max-w-sm bg-[#0E1117]/95 backdrop-blur-xl border border-red-500/25 rounded-2xl p-4 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(239,68,68,0.08)]"
+            className="relative w-full max-w-sm bg-[#070909]/95 backdrop-blur-xl border border-red-500/25 rounded-2xl p-4 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(255,111,97,0.08)]"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label="Cancel this game night"
@@ -928,7 +928,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
                 type="checkbox"
                 checked={cancelAlert}
                 onChange={(e) => setCancelAlert(e.target.checked)}
-                className="w-5 h-5 mt-0.5 rounded border-white/20 bg-black/40 accent-[#39FF14] cursor-pointer shrink-0"
+                className="w-5 h-5 mt-0.5 rounded border-white/20 bg-black/40 accent-[#7DFF62] cursor-pointer shrink-0"
               />
               <span className="text-sm font-semibold text-white/80">
                 Also tell everyone — &quot;Game&apos;s off for {formatIsoDateShort(cancelSheet.game_date)}&quot;
@@ -956,14 +956,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       )}
 
       {missingYears.length > 0 && iAmAdmin && (
-        <div className="relative mb-8 bg-gradient-to-r from-yellow-500/15 via-yellow-500/5 to-transparent border border-yellow-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
+        <div className="relative mb-8 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent border border-amber-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
           <FoilEdge tone="amber" />
           <div>
-            <h3 className="text-yellow-400 font-bold mb-1 flex items-center gap-2">
+            <h3 className="text-amber-400 font-bold mb-1 flex items-center gap-2">
               <ShieldAlert size={18} />
               One thing to sort out
             </h3>
-            <p className="text-yellow-400/70 text-sm font-semibold">
+            <p className="text-amber-400/70 text-sm font-semibold">
               Nobody can vote on {missingYears.join(" and ")} until its dates are added.
             </p>
           </div>
@@ -973,7 +973,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
                 key={y}
                 onClick={() => handleInitialize(y)}
                 disabled={initializing}
-                className="min-h-11 px-4 py-2 rounded-xl bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-400 font-black text-sm transition-colors disabled:opacity-50"
+                className="min-h-11 px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-400 font-black text-sm transition-colors disabled:opacity-50"
               >
                 {initializing ? "Adding…" : `Add ${y}`}
               </button>
@@ -993,7 +993,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
       ) : !pollsAggregated ? (
         <div className="relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-12 text-center max-w-2xl mx-auto mt-12">
           <FoilEdge />
-          <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#39FF14]/10 to-cyan-400/10 border border-white/10 flex items-center justify-center">
+          <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#7DFF62]/10 to-cyan-400/10 border border-white/10 flex items-center justify-center">
             <CalendarIcon className="text-white/50" size={40} />
           </div>
           <h2 className="text-2xl font-black tracking-tight mb-2">No nights to show yet</h2>
@@ -1016,7 +1016,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
           />
 
           <h2 className="flex items-center gap-2 mb-3 text-lg md:text-xl font-black tracking-tight">
-            <CalendarIcon size={18} className="text-[#39FF14]" aria-hidden="true" />
+            <CalendarIcon size={18} className="text-[#7DFF62]" aria-hidden="true" />
             Full calendar
           </h2>
           <VoteLegend />
@@ -1057,7 +1057,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
               <button
                 type="button"
                 onClick={() => setVisibleMonths(6)}
-                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-black text-sm transition-colors"
+                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] font-black text-sm transition-colors"
               >
                 <ChevronDown size={14} aria-hidden="true" />
                 Show the next {6 - visibleMonths} months too
@@ -1133,7 +1133,7 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
 // --- Foil edge: the thin lit strip along a card's top, same family as the
 // ticket cards on Home/Games. Static (no animation), so nothing to contain. ---
 const FOIL_TONES = {
-  green: "via-[#39FF14]/70",
+  green: "via-[#7DFF62]/70",
   cyan: "via-cyan-300/60",
   amber: "via-amber-300/70",
   red: "via-red-400/70",
@@ -1155,15 +1155,15 @@ function VoteLegend() {
     <div className="mb-6 rounded-2xl bg-white/[0.03] border border-white/10 p-3 md:p-4">
       <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-bold text-white/60">
         <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md bg-[#39FF14] border border-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.5)] shrink-0" aria-hidden="true" />
+          <span className="w-5 h-5 rounded-md bg-[#7DFF62] border border-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.5)] shrink-0" aria-hidden="true" />
           You&apos;re in
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md bg-yellow-400/15 border border-yellow-400/60 shrink-0" aria-hidden="true" />
+          <span className="w-5 h-5 rounded-md bg-amber-400/15 border border-amber-400/60 shrink-0" aria-hidden="true" />
           Maybe
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md bg-red-500/10 border border-red-500/50 bg-[linear-gradient(135deg,transparent_45%,rgba(239,68,68,0.45)_45%,rgba(239,68,68,0.45)_55%,transparent_55%)] shrink-0" aria-hidden="true" />
+          <span className="w-5 h-5 rounded-md bg-red-500/10 border border-red-500/50 bg-[linear-gradient(135deg,transparent_45%,rgba(255,111,97,0.45)_45%,rgba(255,111,97,0.45)_55%,transparent_55%)] shrink-0" aria-hidden="true" />
           You said no
         </span>
         <span className="inline-flex items-center gap-2">
@@ -1171,8 +1171,8 @@ function VoteLegend() {
           No response yet
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md border border-[#39FF14]/60 bg-[#39FF14]/10 flex items-center justify-center shrink-0" aria-hidden="true">
-            <Lock size={10} className="text-[#39FF14]" />
+          <span className="w-5 h-5 rounded-md border border-[#7DFF62]/60 bg-[#7DFF62]/10 flex items-center justify-center shrink-0" aria-hidden="true">
+            <Lock size={10} className="text-[#7DFF62]" />
           </span>
           Confirmed
         </span>

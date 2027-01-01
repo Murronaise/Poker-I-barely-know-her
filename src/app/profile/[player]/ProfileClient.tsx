@@ -23,7 +23,7 @@ import {
   Flame,
   CalendarCheck,
   Spade,
-} from "lucide-react";
+} from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import KeepSpace from "@/components/home/KeepSpace";
 import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
@@ -284,7 +284,7 @@ export default function ProfileClient({
 
   return (
     <main
-      className="rise-in flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
+      className="rise-in flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="max-w-7xl mx-auto flex flex-col gap-4">
         <BackLink fallbackHref="/players" fallbackLabel="Players" />
@@ -294,11 +294,11 @@ export default function ProfileClient({
             outside it (the sheen has its own clipped layer). Raised above
             the later sections so that menu paints over them. */}
         <Reveal i={0} className="relative z-10">
-        <div className="rounded-3xl p-[1.5px] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_40%,rgba(255,255,255,0.1)_60%,rgba(250,204,21,0.55))] shadow-[0_0_40px_rgba(57,255,20,0.08)]">
+        <div className="rounded-3xl p-[1.5px] bg-[linear-gradient(135deg,#7DFF62,rgba(232,201,143,0.35)_40%,rgba(255,255,255,0.1)_60%,rgba(232,201,143,0.55))] shadow-[0_0_40px_rgba(57,255,20,0.08)]">
         <div className="relative rounded-[22.5px] bg-[linear-gradient(160deg,#16241c,#10141b_60%)] p-4 md:p-6">
           {/* Holographic sheen + fine card texture */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22.5px] overflow-hidden">
-            <div className="absolute -inset-y-10 -left-1/3 w-2/3 rotate-12 bg-[linear-gradient(90deg,transparent,rgba(34,211,238,0.07),rgba(57,255,20,0.06),rgba(250,204,21,0.05),transparent)] blur-xl" />
+            <div className="absolute -inset-y-10 -left-1/3 w-2/3 rotate-12 bg-[linear-gradient(90deg,transparent,rgba(232,201,143,0.07),rgba(57,255,20,0.06),rgba(232,201,143,0.05),transparent)] blur-xl" />
             <div className="absolute inset-0 opacity-[0.35] bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_7px)]" />
           </div>
           {/* Corner flourishes */}
@@ -310,14 +310,14 @@ export default function ProfileClient({
           {/* Card strip: series label on the left, credentials on the right */}
           <div className="relative flex items-center justify-between gap-2 mb-3 md:mb-4 pl-2 pr-1">
             <span className="inline-flex items-center gap-1.5 text-xs font-black text-white/55">
-              <Spade size={11} className="text-[#39FF14]/70" aria-hidden="true" />
+              <Spade size={11} className="text-[#7DFF62]/70" aria-hidden="true" />
               Player card
             </span>
             {(isVerified || isMine) && (
               <div className="flex items-center gap-1.5">
                 {isVerified && (
                   <span
-                    className="inline-flex items-center gap-1 text-xs font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
+                    className="inline-flex items-center gap-1 text-xs font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.15)]"
                     title="Linked to a registered account"
                   >
                     <BadgeCheck size={11} />
@@ -336,7 +336,7 @@ export default function ProfileClient({
         <HatRoom className="h-3 md:h-8" />
         <div className="relative flex gap-3.5 md:gap-6 items-center">
           <div
-            className={`relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-full shrink-0 ${
+            className={`relative group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 rounded-full shrink-0 ${
               canEdit ? "cursor-pointer" : ""
             }`}
             role={canEdit ? "button" : undefined}
@@ -367,12 +367,12 @@ export default function ProfileClient({
             )}
             {/* Glowing foil ring around the portrait */}
             <div
-              className={`rounded-full p-[3px] bg-[conic-gradient(from_200deg,#39FF14,#22d3ee,rgba(255,255,255,0.15),#facc15,#39FF14)] shadow-[0_0_28px_rgba(57,255,20,0.25)] transition-all duration-300 ${
+              className={`rounded-full p-[3px] bg-[conic-gradient(from_200deg,#7DFF62,#E8C98F,rgba(255,255,255,0.15),#E8C98F,#7DFF62)] shadow-[0_0_28px_rgba(57,255,20,0.25)] transition-all duration-300 ${
                 isUploading ? "animate-pulse" : canEdit ? "group-hover:shadow-[0_0_34px_rgba(57,255,20,0.5)]" : ""
               }`}
             >
               <div
-                className={`w-[84px] h-[84px] md:w-32 md:h-32 rounded-full border-[3px] border-[#10141b] overflow-hidden transition-all duration-300 ${
+                className={`w-[84px] h-[84px] md:w-32 md:h-32 rounded-full border-[3px] border-[#15171A] overflow-hidden transition-all duration-300 ${
                   isUploading ? "opacity-70" : ""
                 }`}
               >
@@ -405,7 +405,7 @@ export default function ProfileClient({
                 the top of the viewport. */}
             {canEdit && showAvatarMenu && (
               <div
-                className="absolute top-full left-0 mt-3 bg-[#0E1117] border border-white/15 rounded-2xl shadow-[0_0_30px_rgba(0,0,0,0.6)] z-30 overflow-hidden min-w-[200px]"
+                className="absolute top-full left-0 mt-3 bg-[#070909] border border-white/15 rounded-2xl shadow-[0_0_30px_rgba(0,0,0,0.6)] z-30 overflow-hidden min-w-[200px]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <button
@@ -413,7 +413,7 @@ export default function ProfileClient({
                   onClick={() => { setShowAvatarMenu(false); fileInputRef.current?.click(); }}
                   className="w-full flex items-center gap-3 px-4 py-3 text-base font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors text-left"
                 >
-                  <Camera size={15} className="text-[#39FF14]" />
+                  <Camera size={15} className="text-[#7DFF62]" />
                   {avatarUrl ? "Replace Image" : "Upload Image"}
                 </button>
                 <div className="border-t border-white/5" />
@@ -436,7 +436,7 @@ export default function ProfileClient({
             <PlayerTagline text={tagline} className="text-sm md:text-base" />
             {!showWelcome && (
               loaded ? (
-                <p className={`mt-1.5 text-[clamp(1.75rem,9vw,2.25rem)] font-black leading-none tabular-nums whitespace-nowrap ${totalNet >= 0 ? "text-[#39FF14] drop-shadow-[0_0_14px_rgba(57,255,20,0.45)]" : "text-red-400 drop-shadow-[0_0_14px_rgba(248,113,113,0.4)]"}`}>
+                <p className={`mt-1.5 text-[clamp(1.75rem,9vw,2.25rem)] font-black leading-none tabular-nums whitespace-nowrap ${totalNet >= 0 ? "text-[#7DFF62] drop-shadow-[0_0_14px_rgba(57,255,20,0.45)]" : "text-red-400 drop-shadow-[0_0_14px_rgba(248,113,113,0.4)]"}`}>
                   <span className="sr-only">Lifetime profit </span>
                   {formatNet(totalNet)}
                 </p>
@@ -462,7 +462,7 @@ export default function ProfileClient({
                   </span>
                 )}
                 {showWinStreak && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#39FF14]/30 bg-[#39FF14]/10 px-2.5 py-1 text-[#39FF14]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#7DFF62]/30 bg-[#7DFF62]/10 px-2.5 py-1 text-[#7DFF62]">
                     <Flame size={12} aria-hidden="true" />
                     {streakCount}-game win streak
                   </span>
@@ -484,7 +484,7 @@ export default function ProfileClient({
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); handleAvatarClick(); }}
-                className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+                className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] transition-colors"
               >
                 <Camera size={14} aria-hidden="true" /> Photo
               </button>
@@ -509,7 +509,7 @@ export default function ProfileClient({
                 <InviteButton
                   playerName={playerName}
                   hasAccount={ownerUserId !== null}
-                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/40 text-[#39FF14] transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2.5 rounded-lg bg-[#7DFF62]/10 hover:bg-[#7DFF62]/20 border border-[#7DFF62]/40 text-[#7DFF62] transition-colors disabled:opacity-60"
                 />
               )}
             </div>
@@ -618,12 +618,12 @@ export default function ProfileClient({
         <Reveal i={4}>
         <CollapsibleSection
           title="Recent nights"
-          icon={<Calendar className="text-[#39FF14]" size={18} />}
+          icon={<Calendar className="text-[#7DFF62]" size={18} />}
           rightSlot={
             <Link
               href="/games"
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex min-h-11 items-center -my-3.5 px-2 -mx-2 whitespace-pre text-sm font-bold text-white/60 hover:text-[#39FF14] transition-colors"
+              className="inline-flex min-h-11 items-center -my-3.5 px-2 -mx-2 whitespace-pre text-sm font-bold text-white/60 hover:text-[#7DFF62] transition-colors"
             >
               <span className="hidden sm:inline">View </span>All →
             </Link>
@@ -638,9 +638,9 @@ export default function ProfileClient({
                   <li key={s.id}>
                     <Link
                       href={`/games/history/${s.id}`}
-                      className={`group relative flex items-stretch rounded-xl border border-white/10 bg-[linear-gradient(100deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015))] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 ${
+                      className={`group relative flex items-stretch rounded-xl border border-white/10 bg-[linear-gradient(100deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015))] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 ${
                         positive
-                          ? "hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)]"
+                          ? "hover:border-[#7DFF62]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)]"
                           : "hover:border-red-400/40 hover:shadow-[0_0_20px_rgba(248,113,113,0.18)]"
                       }`}
                     >
@@ -658,8 +658,8 @@ export default function ProfileClient({
                       </div>
                       {/* Perforation with punched notches */}
                       <div aria-hidden="true" className="relative w-px shrink-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.2)_0_3px,transparent_3px_7px)]">
-                        <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#11151c] border-b border-white/10" />
-                        <span className="absolute -bottom-[6px] -left-[5px] h-[10px] w-[11px] rounded-t-full bg-[#11151c] border-t border-white/10" />
+                        <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#15171A] border-b border-white/10" />
+                        <span className="absolute -bottom-[6px] -left-[5px] h-[10px] w-[11px] rounded-t-full bg-[#15171A] border-t border-white/10" />
                       </div>
                       {/* Body: the money */}
                       <div className="flex flex-1 min-w-0 items-center gap-2 px-3 py-2.5">
@@ -683,14 +683,14 @@ export default function ProfileClient({
                         <div className="shrink-0 flex items-center gap-1">
                           <span
                             className={`text-base md:text-lg font-black tabular-nums ${
-                              positive ? "text-[#39FF14]" : "text-red-400"
+                              positive ? "text-[#7DFF62]" : "text-red-400"
                             }`}
                           >
                             {formatMoney(s.net, { signed: true })}
                           </span>
                           <ChevronRight
                             size={14}
-                            className="text-white/20 group-hover:text-[#39FF14] transition-colors"
+                            className="text-white/20 group-hover:text-[#7DFF62] transition-colors"
                           />
                         </div>
                       </div>
@@ -735,9 +735,9 @@ export default function ProfileClient({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="rounded-3xl p-[1.5px] w-full max-w-[min(92vw,22rem)] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_45%,rgba(255,255,255,0.08)_70%,rgba(250,204,21,0.45))] shadow-[0_0_40px_rgba(57,255,20,0.15)]"
+            className="rounded-3xl p-[1.5px] w-full max-w-[min(92vw,22rem)] bg-[linear-gradient(135deg,#7DFF62,rgba(232,201,143,0.35)_45%,rgba(255,255,255,0.08)_70%,rgba(232,201,143,0.45))] shadow-[0_0_40px_rgba(57,255,20,0.15)]"
           >
-          <div className="bg-[linear-gradient(160deg,#141d19,#0E1117_60%)] rounded-[22.5px] p-4 sm:p-6 max-h-[92dvh] overflow-y-auto relative">
+          <div className="bg-[linear-gradient(160deg,#141d19,#070909_60%)] rounded-[22.5px] p-4 sm:p-6 max-h-[92dvh] overflow-y-auto relative">
             <button
               onClick={closeCropper}
               disabled={isUploading}
@@ -747,7 +747,7 @@ export default function ProfileClient({
               <X size={20} />
             </button>
             <p className="inline-flex items-center gap-1.5 text-xs font-black text-white/55 mb-1">
-              <Spade size={10} className="text-[#39FF14]/70" aria-hidden="true" /> Card portrait
+              <Spade size={10} className="text-[#7DFF62]/70" aria-hidden="true" /> Card portrait
             </p>
             <h3 className="text-xl font-black tracking-tight mb-1 pr-10">
               Crop your picture
@@ -778,7 +778,7 @@ export default function ProfileClient({
                 type="button"
                 onClick={handleCropSave}
                 disabled={isUploading || !cropReady}
-                className="px-3 py-3 rounded-xl text-sm font-black bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow disabled:opacity-40 disabled:hover:shadow-none"
+                className="px-3 py-3 rounded-xl text-sm font-black bg-[#7DFF62] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow disabled:opacity-40 disabled:hover:shadow-none"
               >
                 {isUploading ? <span className="animate-pulse">Saving…</span> : "Save"}
               </button>
@@ -807,7 +807,7 @@ function CardCorner({ className }: { className: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute h-3.5 w-3.5 rounded-tl-md border-t-2 border-l-2 border-[#39FF14]/45 ${className}`}
+      className={`pointer-events-none absolute h-3.5 w-3.5 rounded-tl-md border-t-2 border-l-2 border-[#7DFF62]/45 ${className}`}
     />
   );
 }

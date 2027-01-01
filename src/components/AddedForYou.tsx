@@ -1,4 +1,4 @@
-import { MessageCirclePlus } from "lucide-react";
+import { MessageCirclePlus } from "@/components/icons";
 
 /** Under a player's own buttons when a host answered for them (5.10). */
 export default function AddedForYou({ host, className = "" }: { host: string; className?: string }) {

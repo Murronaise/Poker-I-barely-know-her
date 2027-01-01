@@ -18,7 +18,7 @@ export default function Sparkline({
   const mode = sparklineMode(data);
   if (mode === "none") return null;
 
-  const stroke = positive ? "#39FF14" : "#ef4444";
+  const stroke = positive ? "#7DFF62" : "#FF6F61";
 
   // One point has no direction to show: draw a single mark at the latest end.
   if (mode === "dot") {

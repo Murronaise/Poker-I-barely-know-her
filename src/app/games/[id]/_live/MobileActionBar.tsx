@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, Pause, Play, UserPlus } from "lucide-react";
+import { ArrowUp, Pause, Play, UserPlus } from "@/components/icons";
 import SoundControl from "@/components/SoundControl";
 
 /**
@@ -52,10 +52,10 @@ export default function MobileActionBar({
   onAdd: () => void;
 }) {
   const toggleStyle = isRunning
-    ? "bg-[linear-gradient(180deg,rgba(239,68,68,0.24),rgba(239,68,68,0.1))] text-red-400 border-red-500/50"
+    ? "bg-[linear-gradient(180deg,rgba(255,111,97,0.24),rgba(255,111,97,0.1))] text-red-400 border-red-500/50"
     : expired
-      ? "bg-[linear-gradient(180deg,rgba(34,211,238,0.24),rgba(34,211,238,0.1))] text-cyan-300 border-cyan-400/50"
-      : "bg-[linear-gradient(180deg,rgba(57,255,20,0.22),rgba(57,255,20,0.08))] text-[#39FF14] border-[#39FF14]/50";
+      ? "bg-[linear-gradient(180deg,rgba(232,201,143,0.24),rgba(232,201,143,0.1))] text-cyan-300 border-cyan-400/50"
+      : "bg-[linear-gradient(180deg,rgba(57,255,20,0.22),rgba(57,255,20,0.08))] text-[#7DFF62] border-[#7DFF62]/50";
   const clockColor = expired
     ? "text-red-400"
     : lowTime
@@ -103,7 +103,7 @@ export default function MobileActionBar({
           type="button"
           onClick={onAdd}
           aria-label="Add a player"
-          className={`shrink-0 w-12 min-h-12 rounded-xl bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.05))] border border-[#39FF14]/35 text-[#39FF14] inline-flex items-center justify-center hover:border-[#39FF14]/60 transition-[border-color,transform,box-shadow] ${TACTILE}`}
+          className={`shrink-0 w-12 min-h-12 rounded-xl bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.05))] border border-[#7DFF62]/35 text-[#7DFF62] inline-flex items-center justify-center hover:border-[#7DFF62]/60 transition-[border-color,transform,box-shadow] ${TACTILE}`}
         >
           <UserPlus size={20} />
         </button>

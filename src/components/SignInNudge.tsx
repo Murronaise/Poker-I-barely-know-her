@@ -18,7 +18,7 @@
 import Link, { usePathname } from "@/lib/groups/nav";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LogIn, X } from "lucide-react";
+import { LogIn, X } from "@/components/icons";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isLiveGameRoute } from "@/components/BottomTabBar";
 
@@ -157,7 +157,7 @@ export default function SignInNudge() {
             data-still="sign-in-nudge"
             className="fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-[58] flex justify-center px-3 pointer-events-none"
           >
-            <div className="pointer-events-auto relative w-full max-w-md rounded-2xl border border-[#39FF14]/30 bg-[#0E1117]/90 backdrop-blur-xl p-4 pr-11 shadow-[0_8px_40px_rgba(0,0,0,0.6),0_0_30px_rgba(57,255,20,0.08)]">
+            <div className="pointer-events-auto relative w-full max-w-md rounded-2xl border border-[#7DFF62]/30 bg-[#070909]/90 backdrop-blur-xl p-4 pr-11 shadow-[0_8px_40px_rgba(0,0,0,0.6),0_0_30px_rgba(57,255,20,0.08)]">
               <button
                 type="button"
                 onClick={dismiss}
@@ -171,7 +171,7 @@ export default function SignInNudge() {
                 <Link
                   href={`/login?next=${encodeURIComponent(pathname + window.location.search + window.location.hash)}`}
                   onClick={() => setShownOn(null)}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#39FF14]/50 bg-[#39FF14]/20 px-4 text-sm font-black text-[#39FF14] transition-colors hover:bg-[#39FF14]/30"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#7DFF62]/50 bg-[#7DFF62]/20 px-4 text-sm font-black text-[#7DFF62] transition-colors hover:bg-[#7DFF62]/30"
                 >
                   <LogIn size={14} />
                   Log in

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "@/lib/groups/nav";
 import { useReducedMotion } from "framer-motion";
-import { Banknote, Check, Crown, History, LoaderCircle, Plus, RefreshCw, Scale, TriangleAlert, UserRound, Users } from "lucide-react";
+import { Banknote, Check, Crown, History, LoaderCircle, Plus, RefreshCw, Scale, TriangleAlert, UserRound, Users } from "@/components/icons";
 import LeaderboardShifts from "@/components/LeaderboardShifts";
 import UnlockedAchievements from "@/components/UnlockedAchievements";
 import GameReactions from "@/components/GameReactions";
@@ -40,18 +40,18 @@ const QUIET =
 /** Shown when a game was opened with nobody at the table. */
 export function NoPlayersScreen() {
   return (
-    <main className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 text-[#FAFAFA]">
+    <main className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 text-[#FBF2E0]">
       {/* Look: an empty table — the felt-and-rail card with nobody seated. */}
       <div className={`${RAIL} max-w-md w-full text-center p-8`}>
         <div aria-hidden className={SEAM} />
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-[#39FF14]/40 bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] mb-5">
-          <Users className="text-[#39FF14]" size={26} />
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-[#7DFF62]/40 bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] mb-5">
+          <Users className="text-[#7DFF62]" size={26} />
         </div>
         <h2 className="text-2xl font-black tracking-tight mb-2">No players</h2>
         <p className="text-white/85 mb-6 text-base">This game has no players yet. Set up a new one to start tracking.</p>
         <Link
           href="/games/create"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#7DFF62] text-black font-black rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_40px_rgba(57,255,20,0.55)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <Plus size={18} />
           Set up a game
@@ -64,17 +64,17 @@ export function NoPlayersScreen() {
 /** Opened a live link for a game that has already been saved to history. */
 export function FinishedGameScreen({ gameId, points = false }: { gameId: string; points?: boolean }) {
   return (
-    <main className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 text-[#FAFAFA]">
+    <main className="flex-1 min-h-0 flex items-center justify-center px-6 py-10 text-[#FBF2E0]">
       <div className={`${RAIL} max-w-md w-full text-center p-8`}>
         <div aria-hidden className={SEAM} />
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-[#39FF14]/40 bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] mb-5">
-          <Check className="text-[#39FF14]" size={26} />
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed border-[#7DFF62]/40 bg-black/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] mb-5">
+          <Check className="text-[#7DFF62]" size={26} />
         </div>
         <h2 className="text-2xl font-black tracking-tight mb-2">This night&apos;s finished</h2>
         <p className="text-white/60 mb-6 text-base">This game has ended and its results are saved.</p>
         <Link
           href={`/games/${points ? "points" : "history"}/${encodeURIComponent(gameId)}`}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#39FF14] text-black font-black rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#7DFF62] text-black font-black rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_4px_0_rgba(0,0,0,0.55),0_0_30px_rgba(57,255,20,0.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,0.55)] transition-[box-shadow,transform]"
         >
           <History size={18} />
           See the results
@@ -112,9 +112,9 @@ function WinnerHero({ winners }: { winners: RankedPlayer[] }) {
           {winners.slice(0, 3).map((p) => (
             <span
               key={p.name}
-              className="rounded-full p-[3px] bg-[conic-gradient(from_210deg,#FDE68A,#FACC15,#FDE68A,#FACC15,#FDE68A)] shadow-[0_0_26px_rgba(250,204,21,0.45)]"
+              className="rounded-full p-[3px] bg-[conic-gradient(from_210deg,#E8C98F,#E8C98F,#E8C98F,#E8C98F,#E8C98F)] shadow-[0_0_26px_rgba(232,201,143,0.45)]"
             >
-              <PlayerAvatar festiveHat="gold" name={p.name} avatarUrl={p.avatar_url} size={shared ? 52 : 68} className="rounded-full border-2 border-[#0E1117]" />
+              <PlayerAvatar festiveHat="gold" name={p.name} avatarUrl={p.avatar_url} size={shared ? 52 : 68} className="rounded-full border-2 border-[#070909]" />
             </span>
           ))}
         </span>
@@ -123,7 +123,7 @@ function WinnerHero({ winners }: { winners: RankedPlayer[] }) {
           <Crown
             size={24}
             aria-hidden="true"
-            className="absolute -top-3.5 -right-1 rotate-12 fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]"
+            className="absolute -top-3.5 -right-1 rotate-12 fill-yellow-400 text-yellow-400 drop-shadow-[0_0_8px_rgba(232,201,143,0.8)]"
           />
         </OffSeason>
       </span>
@@ -134,7 +134,7 @@ function WinnerHero({ winners }: { winners: RankedPlayer[] }) {
         <h1 className="mt-1 text-2xl md:text-3xl font-black tracking-tight leading-tight [overflow-wrap:anywhere]">
           {winners.map((p) => p.name).join(" & ")}
         </h1>
-        <span className="block text-xl font-black tabular-nums text-[#39FF14] drop-shadow-[0_0_10px_rgba(57,255,20,0.4)]">
+        <span className="block text-xl font-black tabular-nums text-[#7DFF62] drop-shadow-[0_0_10px_rgba(57,255,20,0.4)]">
           {formatMoney(winners[0].net, { signed: true })}
           {shared && <span className="text-sm text-white/60"> each</span>}
         </span>
@@ -203,7 +203,7 @@ export default function ResultsScreen({
   const canSettle = saved && !isTest;
 
   return (
-    <main className="flex-1 min-h-0 overflow-auto px-4 sm:px-6 xl:px-12 py-6 text-[#FAFAFA]">
+    <main className="flex-1 min-h-0 overflow-auto px-4 sm:px-6 xl:px-12 py-6 text-[#FBF2E0]">
       {isTest && <TestGameBanner ended />}
       <div className="max-w-4xl mx-auto">
         {/* Look: closing out the table — a dealer-button style badge, then
@@ -216,13 +216,13 @@ export default function ResultsScreen({
           ) : (
             <>
               <div className="shrink-0 w-12 h-12 rounded-full border-[3px] border-[#14100c] bg-[radial-gradient(circle_at_50%_35%,rgba(57,255,20,0.25),rgba(8,30,17,0.9))] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_0_0_1px_rgba(57,255,20,0.3),0_0_18px_rgba(57,255,20,0.25)] flex items-center justify-center">
-                <div className="w-9 h-9 rounded-full border border-dashed border-[#39FF14]/50 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-full border border-dashed border-[#7DFF62]/50 flex items-center justify-center">
                   {shown === "saving" ? (
-                    <LoaderCircle className="text-[#39FF14] motion-safe:animate-spin" size={18} strokeWidth={3} />
+                    <LoaderCircle className="text-[#7DFF62] motion-safe:animate-spin" size={18} strokeWidth={3} />
                   ) : alarm ? (
                     <TriangleAlert className="text-yellow-400" size={18} strokeWidth={3} />
                   ) : (
-                    <Check className="text-[#39FF14]" size={18} strokeWidth={3} />
+                    <Check className="text-[#7DFF62]" size={18} strokeWidth={3} />
                   )}
                 </div>
               </div>
@@ -278,7 +278,7 @@ export default function ResultsScreen({
           {[
             { label: "Pot", value: formatMoney(ranked.reduce((sum, p) => sum + p.buyIn, 0)), tone: "text-cyan-300" },
             { label: "Players", value: String(ranked.length), tone: "text-violet-300" },
-            { label: "In profit", value: String(ranked.filter((p) => isWin(p.net)).length), tone: "text-[#39FF14]" },
+            { label: "In profit", value: String(ranked.filter((p) => isWin(p.net)).length), tone: "text-[#7DFF62]" },
           ].map((s) => (
             <div key={s.label} className="min-w-0 px-2 py-2.5 text-center">
               <dt className="text-xs font-bold text-white/60">{s.label}</dt>
@@ -337,7 +337,7 @@ export default function ResultsScreen({
           {canSettle && (
             <Link
               href={gamePaymentsPath(gameId)}
-              className={`${BTN} w-full sm:w-auto min-h-13 inline-flex items-center justify-center gap-2 border-[#39FF14] bg-[#39FF14] font-black text-black shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_3px_0_rgba(0,0,0,0.55),0_0_22px_rgba(57,255,20,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_3px_0_rgba(0,0,0,0.55),0_0_32px_rgba(57,255,20,0.5)]`}
+              className={`${BTN} w-full sm:w-auto min-h-13 inline-flex items-center justify-center gap-2 border-[#7DFF62] bg-[#7DFF62] font-black text-black shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_3px_0_rgba(0,0,0,0.55),0_0_22px_rgba(57,255,20,0.3)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_3px_0_rgba(0,0,0,0.55),0_0_32px_rgba(57,255,20,0.5)]`}
             >
               <Banknote size={18} aria-hidden="true" />
               Settle up

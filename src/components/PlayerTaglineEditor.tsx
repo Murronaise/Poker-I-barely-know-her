@@ -6,7 +6,7 @@
 
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/components/icons";
 import { toast } from "sonner";
 import { TAGLINE_MAX } from "@/lib/player-tagline";
 import { plainError } from "@/lib/plain-error";
@@ -60,7 +60,7 @@ export default function PlayerTaglineEditor({
         <button
           type="button"
           onClick={open}
-          className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+          className="inline-flex items-center gap-2 min-h-11 text-sm font-bold px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] transition-colors"
         >
           <Pencil size={14} aria-hidden="true" /> Tagline
         </button>
@@ -83,7 +83,7 @@ export default function PlayerTaglineEditor({
           if (e.key === "Escape") setEditing(false);
         }}
         placeholder="e.g. Always bluffs on a Tuesday"
-        className="w-full rounded-lg bg-white/5 border border-white/10 focus:border-[#39FF14]/50 px-3 py-2 text-base text-white placeholder:text-white/50 outline-none"
+        className="w-full rounded-lg bg-white/5 border border-white/10 focus:border-[#7DFF62]/50 px-3 py-2 text-base text-white placeholder:text-white/50 outline-none"
         autoFocus
       />
       <div className="mt-1.5 flex items-center justify-between gap-2">
@@ -97,7 +97,7 @@ export default function PlayerTaglineEditor({
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="min-h-11 text-sm font-bold px-4 py-2.5 rounded-lg bg-[#39FF14]/15 border border-[#39FF14]/40 text-[#39FF14] disabled:opacity-50"
+          className="min-h-11 text-sm font-bold px-4 py-2.5 rounded-lg bg-[#7DFF62]/15 border border-[#7DFF62]/40 text-[#7DFF62] disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save"}
         </button>

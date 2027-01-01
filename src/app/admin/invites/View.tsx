@@ -1,7 +1,7 @@
 // Admin-only: send players their own link into the app (5.9). Who's been sent
 // one is only readable by the server, so it's worked out here.
 
-import { Send } from "lucide-react";
+import { Send } from "@/components/icons";
 import BackLink from "@/components/BackLink";
 import InviteList, { type Invitee, type Member } from "@/components/admin/InviteList";
 import { loadAppPeople } from "@/lib/app-people";
@@ -42,10 +42,10 @@ export default async function View({ groupId }: { groupId: string }) {
   waiting.sort((a, b) => b.nights - a.nights);
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_#0E1117_60%)] text-white p-4 md:p-8">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_#070909_60%)] text-white p-4 md:p-8">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:linear-gradient(black,transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(232,201,143,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(232,201,143,0.05)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:linear-gradient(black,transparent)]"
       />
       <div className="relative mx-auto max-w-2xl">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />

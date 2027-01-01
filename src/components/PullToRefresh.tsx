@@ -19,7 +19,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "@/lib/groups/nav";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/components/icons";
 import { useInstallEnvironment } from "@/lib/install-platform";
 import { isLiveGameRoute } from "@/components/BottomTabBar";
 
@@ -205,16 +205,16 @@ export default function PullToRefresh() {
       >
         <motion.div
           style={{ rotate, scale }}
-          className={`w-10 h-10 rounded-full flex items-center justify-center bg-[#0E1117]/90 backdrop-blur-xl border transition-[border-color,box-shadow] duration-200 ${
+          className={`w-10 h-10 rounded-full flex items-center justify-center bg-[#070909]/90 backdrop-blur-xl border transition-[border-color,box-shadow] duration-200 ${
             lit
-              ? "border-[#39FF14]/60 shadow-[0_0_20px_rgba(57,255,20,0.5)]"
+              ? "border-[#7DFF62]/60 shadow-[0_0_20px_rgba(57,255,20,0.5)]"
               : "border-white/15 shadow-[0_6px_20px_rgba(0,0,0,0.5)]"
           }`}
         >
           <RefreshCw
             size={18}
             strokeWidth={2.5}
-            className={`text-[#39FF14] ${lit ? "drop-shadow-[0_0_6px_rgba(57,255,20,0.8)]" : "opacity-70"} ${busy ? "animate-spin" : ""}`}
+            className={`text-[#7DFF62] ${lit ? "drop-shadow-[0_0_6px_rgba(57,255,20,0.8)]" : "opacity-70"} ${busy ? "animate-spin" : ""}`}
           />
         </motion.div>
       </motion.div>

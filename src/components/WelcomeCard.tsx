@@ -2,7 +2,7 @@
 
 import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
-import { Spade, CalendarCheck, Download, Trophy } from "lucide-react";
+import { Spade, CalendarCheck, Download, Trophy } from "@/components/icons";
 
 type Props = {
   playerName: string;
@@ -21,11 +21,11 @@ export default function WelcomeCard({ playerName, rsvpHref = "/games/poll", clas
   return (
     <section
       aria-labelledby="welcome-heading"
-      className={`rise-in bg-white/5 backdrop-blur-xl border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.08)] rounded-2xl p-5 md:p-6 ${className}`}
+      className={`rise-in bg-white/5 backdrop-blur-xl border border-[#7DFF62]/30 shadow-[0_0_24px_rgba(57,255,20,0.08)] rounded-2xl p-5 md:p-6 ${className}`}
     >
       <div className="flex items-center gap-3 mb-3">
-        <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/20">
-          <Spade className="text-[#39FF14]" size={20} aria-hidden="true" />
+        <div className="p-2.5 bg-[#7DFF62]/10 rounded-xl border border-[#7DFF62]/20">
+          <Spade className="text-[#7DFF62]" size={20} aria-hidden="true" />
         </div>
         <h2 id="welcome-heading" className="text-lg md:text-xl font-black tracking-tight">
           Welcome, {playerName}
@@ -47,7 +47,7 @@ export default function WelcomeCard({ playerName, rsvpHref = "/games/poll", clas
               href={a.href}
               className={`min-h-11 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-black border transition-colors ${
                 a.tone === "primary"
-                  ? "bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border-[#39FF14]/50 text-[#39FF14]"
+                  ? "bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border-[#7DFF62]/50 text-[#7DFF62]"
                   : "bg-white/5 hover:bg-white/10 border-white/10 hover:border-white/30 text-white/80"
               }`}
             >

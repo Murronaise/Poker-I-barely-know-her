@@ -5,7 +5,7 @@ import { useEffect, useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/lib/groups/nav";
-import { Check, ClipboardList, History, ChevronRight } from "lucide-react";
+import { Check, ClipboardList, History, ChevronRight } from "@/components/icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { getVenue, setVenue, getBlindTemplates, getStoredPlayers, type BlindTemplate } from "@/lib/local-store";
@@ -498,7 +498,7 @@ export default function CreateGamePage() {
 
   return (
     <main
-      className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
+      className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
     >
       <BackLink fallbackHref="/games" fallbackLabel="Games" className="mb-4 shrink-0" />
 
@@ -508,19 +508,19 @@ export default function CreateGamePage() {
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[repeating-linear-gradient(0deg,transparent,transparent_23px,#FAFAFA_23px,#FAFAFA_24px)]"
+          className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[repeating-linear-gradient(0deg,transparent,transparent_23px,#FBF2E0_23px,#FBF2E0_24px)]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#39FF14]/10 blur-3xl"
+          className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-[#7DFF62]/10 blur-3xl"
         />
         <div className="relative p-4 md:p-5">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/30 shrink-0 shadow-[0_0_18px_rgba(57,255,20,0.2)]">
-              <ClipboardList className="text-[#39FF14]" size={22} />
+            <div className="p-2.5 bg-[#7DFF62]/10 rounded-xl border border-[#7DFF62]/30 shrink-0 shadow-[0_0_18px_rgba(57,255,20,0.2)]">
+              <ClipboardList className="text-[#7DFF62]" size={22} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#39FF14]/70">
+              <p className="text-xs font-bold text-[#7DFF62]/70">
                 Deal them in
               </p>
               <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none mt-1">
@@ -558,20 +558,20 @@ export default function CreateGamePage() {
 
       {shownSetup && forCash && (
         <div
-          className={`rise-in mb-3 shrink-0 rounded-2xl border border-[#39FF14]/50 bg-[#39FF14]/[0.07] backdrop-blur-xl transition-all ${
-            lastLoaded ? "" : "border-dashed hover:border-solid hover:bg-[#39FF14]/[0.12] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+          className={`rise-in mb-3 shrink-0 rounded-2xl border border-[#7DFF62]/50 bg-[#7DFF62]/[0.07] backdrop-blur-xl transition-all ${
+            lastLoaded ? "" : "border-dashed hover:border-solid hover:bg-[#7DFF62]/[0.12] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
           }`}
         >
           <button type="button" onClick={applyLastSetup} className="group flex w-full items-center gap-3 px-4 py-3 text-left">
-            <span className="p-2 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/25 shrink-0 group-hover:rotate-[-20deg] transition-transform">
+            <span className="p-2 bg-[#7DFF62]/10 rounded-xl border border-[#7DFF62]/25 shrink-0 group-hover:rotate-[-20deg] transition-transform">
               {lastLoaded ? (
-                <Check className="text-[#39FF14]" size={20} strokeWidth={3} aria-hidden="true" />
+                <Check className="text-[#7DFF62]" size={20} strokeWidth={3} aria-hidden="true" />
               ) : (
-                <History className="text-[#39FF14]" size={20} aria-hidden="true" />
+                <History className="text-[#7DFF62]" size={20} aria-hidden="true" />
               )}
             </span>
             <span className="flex flex-col min-w-0 flex-1">
-              <span className="text-base font-black tracking-wide text-[#39FF14]" aria-live="polite">
+              <span className="text-base font-black tracking-wide text-[#7DFF62]" aria-live="polite">
                 {lastLoaded ? "Set up like last time" : "Same as last time"}
               </span>
               <span className="text-sm text-white/70">
@@ -583,7 +583,7 @@ export default function CreateGamePage() {
               </span>
             </span>
             {!lastLoaded && (
-              <ChevronRight className="text-[#39FF14]/60 shrink-0 group-hover:translate-x-0.5 transition-transform" size={18} aria-hidden="true" />
+              <ChevronRight className="text-[#7DFF62]/60 shrink-0 group-hover:translate-x-0.5 transition-transform" size={18} aria-hidden="true" />
             )}
           </button>
           {lastLoaded && (

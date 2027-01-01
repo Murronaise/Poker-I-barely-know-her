@@ -15,7 +15,7 @@ import { symbolHere } from "@/lib/groups/settings";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, ChevronRight, Coins, Undo2, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, Coins, Undo2, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import type { ChipCountRequestRow } from "@/lib/chip-requests-db";
 import { formatMoney, formatMoneyPence } from "@/lib/money";
@@ -24,10 +24,10 @@ import { GuestBadge, type PlayerRowHandlers } from "./PlayerRosterRows";
 import type { PlayerState } from "./types";
 
 const TONE: Record<CountUpState, { box: string; text: string; bar: string }> = {
-  counting: { box: "border-cyan-400/35 bg-cyan-400/[0.07]", text: "text-white", bar: "#22d3ee" },
-  balanced: { box: "border-[#39FF14]/45 bg-[#39FF14]/10", text: "text-[#39FF14]", bar: "#39FF14" },
-  over: { box: "border-red-500/55 bg-red-500/10", text: "text-red-400", bar: "#f87171" },
-  short: { box: "border-red-500/55 bg-red-500/10", text: "text-red-400", bar: "#f87171" },
+  counting: { box: "border-cyan-400/35 bg-cyan-400/[0.07]", text: "text-white", bar: "#E8C98F" },
+  balanced: { box: "border-[#7DFF62]/45 bg-[#7DFF62]/10", text: "text-[#7DFF62]", bar: "#7DFF62" },
+  over: { box: "border-red-500/55 bg-red-500/10", text: "text-red-400", bar: "#FF6F61" },
+  short: { box: "border-red-500/55 bg-red-500/10", text: "text-red-400", bar: "#FF6F61" },
 };
 
 /** The part of the screen a phone's keyboard isn't covering, so the total stays in view while typing. */
@@ -177,7 +177,7 @@ export default function CountUpSheet({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: reduceMotion ? 0 : Math.min(i, 8) * 0.03 }}
                 className={`relative shrink-0 flex flex-wrap items-center gap-x-2.5 max-[339px]:gap-x-1.5 gap-y-1.5 rounded-xl border border-white/[0.07] bg-black/35 pl-3.5 pr-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full ${
-                  bust ? "before:bg-red-500/70" : blank ? "before:bg-cyan-400/80" : "before:bg-[#39FF14]/80"
+                  bust ? "before:bg-red-500/70" : blank ? "before:bg-cyan-400/80" : "before:bg-[#7DFF62]/80"
                 }`}
               >
                 <PlayerAvatar
@@ -249,7 +249,7 @@ export default function CountUpSheet({
                           else e.currentTarget.blur();
                         }}
                         placeholder="—"
-                        className="w-full min-h-11 rounded-lg border border-white/10 bg-black/55 py-2 pl-6 pr-2.5 text-right text-lg font-bold tabular-nums text-white shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all"
+                        className="w-full min-h-11 rounded-lg border border-white/10 bg-black/55 py-2 pl-6 pr-2.5 text-right text-lg font-bold tabular-nums text-white shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)] focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62] transition-all"
                       />
                     </div>
                   </>
@@ -260,7 +260,7 @@ export default function CountUpSheet({
                     {last.pence > 0 ? (
                       <>
                         Last one. Should come to{" "}
-                        <span className="font-black tabular-nums text-[#39FF14]">{formatMoneyPence(last.pence)}</span>
+                        <span className="font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(last.pence)}</span>
                       </>
                     ) : (
                       "Last one. Should have nothing left."
@@ -292,7 +292,7 @@ export default function CountUpSheet({
             disabled={totals.state !== "balanced"}
             className={`w-full min-h-12 rounded-xl border-2 text-sm font-black transition-all ${
               totals.state === "balanced"
-                ? "border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
+                ? "border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#7DFF62] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#7DFF62]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
                 : "border-white/10 bg-black/40 text-white/50 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]"
             }`}
           >

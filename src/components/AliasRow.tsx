@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { Loader2, Trash2, ArrowRight } from "lucide-react";
+import { Loader2, Trash2, ArrowRight } from "@/components/icons";
 import { deleteAlias, type AliasRecord } from "@/lib/aliases-db";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";

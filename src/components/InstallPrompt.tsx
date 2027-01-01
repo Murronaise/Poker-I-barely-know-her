@@ -32,7 +32,7 @@ import {
   SquarePlus,
   X,
   type LucideProps,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 import {
   copySiteLink,
@@ -272,16 +272,16 @@ function InstallCard({ variant }: { variant: Variant }) {
           transition: { type: "spring", damping: 26, stiffness: 260, delay: 1.2 },
         }}
         exit={{ y: 48, opacity: 0, transition: { duration: 0.2 } }}
-        className="pointer-events-auto relative mx-3 mb-3 sm:mx-auto sm:max-w-md overflow-hidden rounded-2xl border border-[#39FF14]/25 bg-[#0E1117]/85 backdrop-blur-xl shadow-[0_0_40px_rgba(57,255,20,0.15),0_12px_40px_rgba(0,0,0,0.6)]"
+        className="pointer-events-auto relative mx-3 mb-3 sm:mx-auto sm:max-w-md overflow-hidden rounded-2xl border border-[#7DFF62]/25 bg-[#070909]/85 backdrop-blur-xl shadow-[0_0_40px_rgba(57,255,20,0.15),0_12px_40px_rgba(0,0,0,0.6)]"
       >
         {/* Glass tint + neon hairline */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-[#39FF14]/10 via-white/[0.03] to-cyan-400/[0.06] pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-br from-[#7DFF62]/10 via-white/[0.03] to-cyan-400/[0.06] pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/70 to-transparent"
+          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7DFF62]/70 to-transparent"
         />
 
         <div className="relative p-3.5 sm:p-4">
@@ -303,7 +303,7 @@ function InstallCard({ variant }: { variant: Variant }) {
               className="shrink-0 rounded-xl border border-white/10 shadow-[0_0_18px_rgba(57,255,20,0.35)]"
             />
             <div className="min-w-0">
-              <p className="text-sm font-black text-[#39FF14]">
+              <p className="text-sm font-black text-[#7DFF62]">
                 {eyebrow}
               </p>
               <h2 id={titleId} className="text-sm sm:text-base font-black tracking-tight leading-tight text-white">
@@ -326,7 +326,7 @@ function InstallCard({ variant }: { variant: Variant }) {
                   <span className="absolute top-1 left-1.5 font-mono text-sm font-black text-white/70">
                     {i + 1}
                   </span>
-                  <span className="flex items-center justify-center w-8 h-8 rounded-lg border border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]">
+                  <span className="flex items-center justify-center w-8 h-8 rounded-lg border border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]">
                     <step.icon size={16} aria-hidden="true" />
                   </span>
                   <span className="text-xs font-bold leading-tight text-white/90">{step.title}</span>
@@ -339,7 +339,7 @@ function InstallCard({ variant }: { variant: Variant }) {
           <div className="mt-2.5 flex items-center justify-between gap-3">
             <Link
               href="/install"
-              className="inline-flex items-center gap-1 text-sm font-black text-[#39FF14]/80 hover:text-[#39FF14] transition-colors"
+              className="inline-flex items-center gap-1 text-sm font-black text-[#7DFF62]/80 hover:text-[#7DFF62] transition-colors"
             >
               Full instructions
               <ArrowRight size={12} />
@@ -349,7 +349,7 @@ function InstallCard({ variant }: { variant: Variant }) {
               <button
                 type="button"
                 onClick={runInstallPrompt}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-sm transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-sm transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
               >
                 <Download size={14} />
                 Install app
@@ -360,7 +360,7 @@ function InstallCard({ variant }: { variant: Variant }) {
               <button
                 type="button"
                 onClick={onOpenSafari}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-sm transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-sm transition-colors hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
               >
                 <Compass size={14} />
                 Open in Safari

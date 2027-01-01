@@ -44,7 +44,7 @@ export default function BragScene() {
             key={name}
             layout="position"
             transition={{ type: "spring", bounce: 0.3, duration: 0.7 }}
-            className={`flex items-center gap-3 rounded-[14px] bg-white/[0.06] px-3 py-2 font-bold ${name === "You" ? "ring-1 ring-inset ring-[#39FF14]/50" : ""}`}
+            className={`flex items-center gap-3 rounded-[14px] bg-white/[0.06] px-3 py-2 font-bold ${name === "You" ? "ring-1 ring-inset ring-[#7DFF62]/50" : ""}`}
           >
             <span className={s.medal} data-place={i + 1}>
               {i + 1}

@@ -16,7 +16,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/lib/groups/nav";
-import { Dices, Plus, Trash2, Trophy } from "lucide-react";
+import { Dices, Plus, Trash2, Trophy } from "@/components/icons";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -196,7 +196,7 @@ export default function SideBets({
                 {resolved && !isEditing && (
                   <div className="mt-2 flex items-center justify-between gap-2">
                     {bet.winnerName ? (
-                      <span className="inline-flex min-w-0 items-center gap-2 text-[15px] font-black text-[#39FF14]">
+                      <span className="inline-flex min-w-0 items-center gap-2 text-[15px] font-black text-[#7DFF62]">
                         <PlayerAvatar name={bet.winnerName} avatarUrl={avatarMap[bet.winnerName]} size={28} className="shrink-0 rounded-full" />
                         <span className="truncate">{bet.winnerName} won</span>
                         <Trophy size={15} className="shrink-0" aria-hidden="true" />
@@ -234,7 +234,7 @@ export default function SideBets({
                           type="button"
                           disabled={busy}
                           onClick={() => void saveResult(bet, n)}
-                          className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1.5 pr-4 text-[15px] font-bold transition-colors hover:border-[#39FF14]/50 hover:bg-[#39FF14]/10 disabled:opacity-50"
+                          className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-1.5 pr-4 text-[15px] font-bold transition-colors hover:border-[#7DFF62]/50 hover:bg-[#7DFF62]/10 disabled:opacity-50"
                         >
                           {n && <PlayerAvatar name={n} avatarUrl={avatarMap[n]} size={32} festiveHat="none" className="shrink-0 rounded-full" />}
                           <span className={`truncate ${n ? "" : "pl-2.5"}`}>{n ?? "Nobody"}</span>

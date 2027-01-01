@@ -66,7 +66,7 @@ export default async function RivalsPage({
   const h2h = a && b ? computeHeadToHead(games, a, b) : null;
 
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       <div className="max-w-5xl mx-auto">
         <BackLink fallbackHref="/leaderboards" fallbackLabel="Leaderboards" className="mb-4" />
         <RivalsView players={players.map((p) => p.name)} h2h={h2h} pairs={pairs} avatarMap={avatarMap} />

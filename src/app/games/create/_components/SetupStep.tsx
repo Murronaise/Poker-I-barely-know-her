@@ -7,7 +7,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Check, type LucideIcon } from "lucide-react";
+import { Check, type LucideIcon } from "@/components/icons";
 import { useIsMounted } from "@/lib/use-hydration";
 
 export type StepAccent = "green" | "pink" | "cyan" | "yellow";
@@ -18,11 +18,11 @@ export const STEP_ACCENTS: Record<
   { text: string; badge: string; edge: string; tick: string; bar: string }
 > = {
   green: {
-    text: "text-[#39FF14]",
-    badge: "bg-[#39FF14]/10 border-[#39FF14]/40 text-[#39FF14]",
-    edge: "from-[#39FF14]/80 via-[#39FF14]/20",
-    tick: "bg-[#39FF14] border-[#39FF14] text-black shadow-[0_0_12px_rgba(57,255,20,0.55)]",
-    bar: "bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.6)]",
+    text: "text-[#7DFF62]",
+    badge: "bg-[#7DFF62]/10 border-[#7DFF62]/40 text-[#7DFF62]",
+    edge: "from-[#7DFF62]/80 via-[#7DFF62]/20",
+    tick: "bg-[#7DFF62] border-[#7DFF62] text-black shadow-[0_0_12px_rgba(57,255,20,0.55)]",
+    bar: "bg-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.6)]",
   },
   pink: {
     text: "text-pink-400",
@@ -35,15 +35,15 @@ export const STEP_ACCENTS: Record<
     text: "text-cyan-400",
     badge: "bg-cyan-400/10 border-cyan-400/40 text-cyan-300",
     edge: "from-cyan-400/80 via-cyan-400/20",
-    tick: "bg-cyan-400 border-cyan-400 text-black shadow-[0_0_12px_rgba(34,211,238,0.55)]",
-    bar: "bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.6)]",
+    tick: "bg-cyan-400 border-cyan-400 text-black shadow-[0_0_12px_rgba(232,201,143,0.55)]",
+    bar: "bg-cyan-400 shadow-[0_0_8px_rgba(232,201,143,0.6)]",
   },
   yellow: {
     text: "text-yellow-400",
     badge: "bg-yellow-400/10 border-yellow-400/40 text-yellow-300",
     edge: "from-yellow-400/80 via-yellow-400/20",
-    tick: "bg-yellow-400 border-yellow-400 text-black shadow-[0_0_12px_rgba(250,204,21,0.55)]",
-    bar: "bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.6)]",
+    tick: "bg-yellow-400 border-yellow-400 text-black shadow-[0_0_12px_rgba(232,201,143,0.55)]",
+    bar: "bg-yellow-400 shadow-[0_0_8px_rgba(232,201,143,0.6)]",
   },
 };
 

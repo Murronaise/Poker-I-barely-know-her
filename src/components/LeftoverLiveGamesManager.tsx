@@ -4,7 +4,7 @@ import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
-import { Loader2, MapPin, Play, Trash2 } from "lucide-react";
+import { Loader2, MapPin, Play, Trash2 } from "@/components/icons";
 import { toast } from "sonner";
 import EmptyNote from "@/components/EmptyNote";
 import { askToConfirm } from "@/components/ConfirmDialog";
@@ -146,7 +146,7 @@ export default function LeftoverLiveGamesManager() {
                 <button
                   onClick={() => void discard(r)}
                   disabled={busy}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(239,68,68,0.3)] font-black text-sm transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(255,111,97,0.3)] font-black text-sm transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {busy ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Trash2 size={12} aria-hidden="true" />}
                   Discard

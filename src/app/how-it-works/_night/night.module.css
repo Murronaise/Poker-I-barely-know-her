@@ -4,12 +4,12 @@
    device for less motion. */
 
 .page {
-  --ink: #fafafa;
+  --ink: #FBF2E0;
   --dim: #b9bfc9;
-  --neon: #39ff14;
-  --cyan: #22d3ee;
-  --red: #f87171;
-  --gold: #facc15;
+  --neon: #7DFF62;
+  --cyan: #E8C98F;
+  --red: #FF6F61;
+  --gold: #E8C98F;
   --line: #ffffff1c;
   color: var(--ink);
   font-size: 16px;
@@ -40,7 +40,7 @@
   height: calc(var(--w) * 1.36);
   border-radius: calc(var(--w) * 0.17);
   background: linear-gradient(160deg, #fdfdf9, #efefe7 45%, #dcdcd2);
-  color: #14171c;
+  color: #15171A;
   font-weight: 900;
   font-size: calc(var(--w) * 0.4);
   line-height: 1;
@@ -72,7 +72,7 @@
   gap: 5px;
 }
 .chip {
-  --c: #ef4444;
+  --c: #FF6F61;
   --e: #fff;
   width: 28px;
   height: 28px;
@@ -133,7 +133,7 @@
 }
 .dealt a {
   background: linear-gradient(160deg, #fdfdf9, #efefe7 45%, #dcdcd2);
-  color: #14171c;
+  color: #15171A;
   font-weight: 700;
   font-size: 15px;
   line-height: 1.12;
@@ -160,7 +160,7 @@
   line-height: 1;
 }
 .dealt .redSuit {
-  color: #14171c;
+  color: #15171A;
 }
 .dealt .redSuit b {
   color: #c81e3e;
@@ -549,12 +549,12 @@
   display: grid;
   place-items: center;
   font-weight: 900;
-  color: #14171c;
+  color: #15171A;
   background: #8b93a1;
   transition: background 0.4s;
 }
 .medal[data-place="1"] {
-  background: #facc15;
+  background: #E8C98F;
 }
 .medal[data-place="2"] {
   background: #d5dae2;

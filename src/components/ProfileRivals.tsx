@@ -6,7 +6,7 @@
 
 import Link from "@/lib/groups/nav";
 import { useMemo } from "react";
-import { Swords, ChevronRight, Smile, Skull } from "lucide-react";
+import { Swords, ChevronRight, Smile, Skull } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { formatCurrency } from "@/lib/format";
@@ -27,7 +27,7 @@ function RivalTile({
 }) {
   const best = kind === "best";
   const Icon = best ? Smile : Skull;
-  const accent = best ? "text-[#39FF14]" : "text-red-400";
+  const accent = best ? "text-[#7DFF62]" : "text-red-400";
   const label = best ? "Best opponent" : "Nemesis";
   if (!record) {
     return (
@@ -48,14 +48,14 @@ function RivalTile({
       href={rivalsHref(player, record.opponent)}
       className={`group relative overflow-hidden rounded-xl border border-white/10 p-3 pl-4 flex items-center gap-3 transition-all ${
         best
-          ? "bg-[linear-gradient(100deg,rgba(57,255,20,0.08),rgba(0,0,0,0.3)_55%)] hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)]"
+          ? "bg-[linear-gradient(100deg,rgba(57,255,20,0.08),rgba(0,0,0,0.3)_55%)] hover:border-[#7DFF62]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)]"
           : "bg-[linear-gradient(100deg,rgba(248,113,113,0.08),rgba(0,0,0,0.3)_55%)] hover:border-red-400/40 hover:shadow-[0_0_20px_rgba(248,113,113,0.2)]"
       }`}
     >
       <span
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 w-1 ${
-          best ? "bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.6)]" : "bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.5)]"
+          best ? "bg-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.6)]" : "bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.5)]"
         }`}
       />
       <div className="relative shrink-0">
@@ -63,12 +63,12 @@ function RivalTile({
           name={record.opponent}
           avatarUrl={avatarUrl}
           size={48}
-          className={`rounded-full border-2 ${best ? "border-[#39FF14]/30" : "border-red-400/30"}`}
+          className={`rounded-full border-2 ${best ? "border-[#7DFF62]/30" : "border-red-400/30"}`}
         />
         <span
           aria-hidden="true"
-          className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0E1117] border flex items-center justify-center ${
-            best ? "border-[#39FF14]/50" : "border-red-400/50"
+          className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#070909] border flex items-center justify-center ${
+            best ? "border-[#7DFF62]/50" : "border-red-400/50"
           }`}
         >
           <Icon size={11} className={accent} />

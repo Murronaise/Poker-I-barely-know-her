@@ -24,7 +24,7 @@ import {
   BookOpen,
   Crown,
   Palette,
-} from "lucide-react";
+} from "@/components/icons";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import {
   clearLiveGameId,
@@ -1285,7 +1285,7 @@ export default function LiveGameBoard({
   }
 
   return (
-    <main className="relative isolate flex-1 md:min-h-0 md:overflow-hidden text-[#FAFAFA] flex flex-col xl:flex-row gap-3 px-3 md:px-6 xl:px-8 py-3">
+    <main className="relative isolate flex-1 md:min-h-0 md:overflow-hidden text-[#FBF2E0] flex flex-col xl:flex-row gap-3 px-3 md:px-6 xl:px-8 py-3">
       {/* UI-11: faint felt backdrop behind the cards (decorative only). */}
       <div aria-hidden="true" className="table-felt pointer-events-none absolute inset-0 -z-10" />
       {deal && <DealAnimation key={deal.round} names={deal.names} clearTo={deal.clearTo} onDone={() => setDeal(null)} />}
@@ -1359,11 +1359,11 @@ export default function LiveGameBoard({
             </div>
 
             {onBreak ? (
-              <p className="text-2xl font-black tracking-[0.3em] uppercase mb-1 pl-[0.3em] text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]">
+              <p className="text-2xl font-black mb-1 text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]">
                 Break
               </p>
             ) : (
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/65 px-3 py-0.5 text-white/75 font-bold tracking-widest uppercase text-xs mb-2 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#070909]/65 px-3 py-0.5 text-white/75 font-bold text-xs mb-2 shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
                 Level {blindLevel}
                 {schedule && <span className="text-cyan-300/90">· Auto</span>}
               </p>
@@ -1387,12 +1387,12 @@ export default function LiveGameBoard({
             </div>
             <p
               className={`text-lg font-black tracking-widest tabular-nums ${
-                onBreak ? "text-cyan-300/40" : "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.45)]"
+                onBreak ? "text-cyan-300/40" : "text-cyan-300 drop-shadow-[0_0_10px_rgba(232,201,143,0.45)]"
               }`}
             >
               {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
             </p>
-            <p className="text-xs font-bold tracking-widest text-white/75 uppercase mt-1.5 pt-1.5 border-t border-dashed border-white/10 flex items-center gap-1">
+            <p className="text-xs font-bold text-white/75 mt-1.5 pt-1.5 border-t border-dashed border-white/10 flex items-center gap-1">
               <ArrowUp size={9} className="text-cyan-400/70" />
               Next: {nextLevelText(schedule, smallBlind, bigBlind, formatMoney)}
             </p>
@@ -1405,8 +1405,8 @@ export default function LiveGameBoard({
                   isRunning
                     ? "bg-[#1c090c]/90 text-red-400 border border-red-500/50 hover:bg-[#2c0d11]/90"
                     : expired
-                      ? "bg-[#08222a]/90 text-cyan-300 border border-cyan-400/50 hover:bg-[#0c323d]/90 hover:shadow-[0_0_24px_rgba(34,211,238,0.35)]"
-                      : "bg-[#0c220d]/90 text-[#39FF14] border border-[#39FF14]/50 hover:bg-[#123313]/90 hover:shadow-[0_0_24px_rgba(57,255,20,0.4)]"
+                      ? "bg-[#08222a]/90 text-cyan-300 border border-cyan-400/50 hover:bg-[#0c323d]/90 hover:shadow-[0_0_24px_rgba(232,201,143,0.35)]"
+                      : "bg-[#0c220d]/90 text-[#7DFF62] border border-[#7DFF62]/50 hover:bg-[#123313]/90 hover:shadow-[0_0_24px_rgba(57,255,20,0.4)]"
                 }`}
                 title={
                   expired
@@ -1427,13 +1427,13 @@ export default function LiveGameBoard({
               </button>
               <button
                 onClick={resetTimer}
-                className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#050709]/70 border border-white/15 hover:bg-[#1a1e22]/80 transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#070909]/70 border border-white/15 hover:bg-[#1a1e22]/80 transition-colors"
                 title="Reset (R)"
                 aria-label="Reset timer"
               >
                 <RotateCcw size={20} />
               </button>
-              <SoundControl alertsFor={gameId} className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#050709]/70 border border-white/15 hover:bg-[#1a1e22]/80 transition-colors" />
+              <SoundControl alertsFor={gameId} className="w-11 h-11 flex items-center justify-center rounded-xl bg-[#070909]/70 border border-white/15 hover:bg-[#1a1e22]/80 transition-colors" />
             </div>
           </div>
         </div>
@@ -1471,7 +1471,7 @@ export default function LiveGameBoard({
         <button
           onClick={calculateResults}
           disabled={finalizing}
-          className="hidden xl:block w-full py-3 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#39FF14] font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] active:translate-y-px transition-all text-base shrink-0 disabled:opacity-50 disabled:pointer-events-none"
+          className="hidden xl:block w-full py-3 rounded-xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#7DFF62] font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] hover:bg-[#7DFF62]/20 hover:shadow-[0_0_30px_rgba(57,255,20,0.3)] active:translate-y-px transition-all text-base shrink-0 disabled:opacity-50 disabled:pointer-events-none"
         >
           End game
         </button>
@@ -1487,8 +1487,8 @@ export default function LiveGameBoard({
         <div className="px-4 py-2.5 border-b border-black/60 shadow-[0_1px_0_rgba(255,255,255,0.05)] flex items-center justify-between gap-2 shrink-0 bg-[linear-gradient(rgba(5,7,9,0.84),rgba(5,7,9,0.72))]">
           <h2 className="flex items-center gap-2 shrink-0 whitespace-nowrap text-sm sm:text-base md:text-lg font-black tracking-tight text-white/80">
             <span aria-hidden className="relative flex w-2 h-2 shrink-0">
-              <span className="absolute inset-0 rounded-full bg-[#39FF14] animate-ping opacity-60" />
-              <span className="relative w-2 h-2 rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.9)]" />
+              <span className="absolute inset-0 rounded-full bg-[#7DFF62] animate-ping opacity-60" />
+              <span className="relative w-2 h-2 rounded-full bg-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.9)]" />
             </span>
             Live table
           </h2>
@@ -1546,7 +1546,7 @@ export default function LiveGameBoard({
             <button
               onClick={openAddPlayer}
               title="Add a player who arrived late"
-              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/30 hover:border-[#39FF14]/60 text-[#39FF14] font-bold text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_0_rgba(0,0,0,0.45)] hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[background-color,border-color,box-shadow]"
+              className="hidden md:inline-flex items-center gap-1 px-2.5 min-h-8 rounded-lg bg-[#7DFF62]/10 hover:bg-[#7DFF62]/20 border border-[#7DFF62]/30 hover:border-[#7DFF62]/60 text-[#7DFF62] font-bold text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_0_rgba(0,0,0,0.45)] hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[background-color,border-color,box-shadow]"
             >
               <UserPlus size={12} /> Add
             </button>
@@ -1582,7 +1582,7 @@ export default function LiveGameBoard({
               ? "border-red-500/30 bg-[#26090d]/75"
               : lowTime
                 ? "border-yellow-400/30 bg-[#221b06]/75"
-                : "border-black/60 bg-[#050709]/60"
+                : "border-black/60 bg-[#070909]/60"
           }`}
         >
           {/* Time-left fuse: the same level-progress the timer card drains, as a hairline along the strip's bottom edge. */}
@@ -1590,24 +1590,24 @@ export default function LiveGameBoard({
             aria-hidden
             className={`absolute left-0 bottom-0 h-[2px] transition-[width] duration-1000 ease-linear pointer-events-none ${
               expired
-                ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"
+                ? "bg-red-500 shadow-[0_0_8px_rgba(255,111,97,0.8)]"
                 : lowTime
-                  ? "bg-yellow-300 shadow-[0_0_8px_rgba(250,204,21,0.8)]"
-                  : "bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.8)]"
+                  ? "bg-yellow-300 shadow-[0_0_8px_rgba(232,201,143,0.8)]"
+                  : "bg-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.8)]"
             }`}
             style={{ width: `${fillPct}%` }}
           />
           <span className="flex items-center gap-2 text-sm font-black tabular-nums text-white/80 min-w-0 truncate">
             <Clock
               size={14}
-              className={`shrink-0 ${expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-[#39FF14]"}`}
+              className={`shrink-0 ${expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-[#7DFF62]"}`}
             />
             <span className="text-cyan-300/90">
               {formatMoney(smallBlind)} / {formatMoney(bigBlind)}
             </span>{" "}
             <span
               className={`rounded-md bg-black/40 px-1 py-px shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)] ${
-                expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-[#39FF14]"
+                expired ? "text-red-400" : lowTime ? "text-yellow-300" : "text-[#7DFF62]"
               }`}
             >
               {formatTime(timeLeft)}
@@ -1909,7 +1909,7 @@ export default function LiveGameBoard({
             <span className="flex items-center gap-2 tabular-nums">
               <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
                 <span className="text-xs font-bold text-white/60 mb-0.5">In</span>
-                <span className="text-sm font-black text-[#39FF14] truncate">{formatMoney(totalBuyIns)}</span>
+                <span className="text-sm font-black text-[#7DFF62] truncate">{formatMoney(totalBuyIns)}</span>
               </span>
               <span className="min-w-0 flex flex-col leading-none rounded-lg border border-white/[0.07] bg-black/45 px-2.5 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)]">
                 <span className="text-xs font-bold text-white/60 mb-0.5">Out</span>
@@ -1921,7 +1921,7 @@ export default function LiveGameBoard({
             type="button"
             onClick={calculateResults}
             disabled={finalizing}
-            className="shrink-0 px-4 min-h-11 rounded-lg border border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-all disabled:opacity-50 disabled:pointer-events-none"
+            className="shrink-0 px-4 min-h-11 rounded-lg border border-[#7DFF62]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.16),rgba(57,255,20,0.06))] text-[#7DFF62] font-black text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:bg-[#7DFF62]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-all disabled:opacity-50 disabled:pointer-events-none"
           >
             End game
           </button>

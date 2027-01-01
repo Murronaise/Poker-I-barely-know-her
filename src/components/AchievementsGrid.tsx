@@ -6,7 +6,7 @@
 
 import { useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence } from "framer-motion";
-import { Award } from "lucide-react";
+import { Award } from "@/components/icons";
 import BadgePopup from "@/components/BadgePopup";
 import { OnShelf, Shelves } from "@/components/Shelf";
 import {
@@ -86,7 +86,7 @@ export default function AchievementsGrid({
           type="button"
           onClick={() => setShowAll((v) => !v)}
           aria-expanded={showAll}
-          className="sm:hidden mt-4 w-full min-h-11 rounded-xl border border-white/10 bg-black/20 text-sm font-black text-white/60 hover:text-[#39FF14] transition-colors"
+          className="sm:hidden mt-4 w-full min-h-11 rounded-xl border border-white/10 bg-black/20 text-sm font-black text-white/60 hover:text-[#7DFF62] transition-colors"
         >
           {showAll ? "Show fewer" : `Show all ${badges.length}`}
         </button>

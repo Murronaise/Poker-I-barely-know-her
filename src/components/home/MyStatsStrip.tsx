@@ -1,6 +1,6 @@
 import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
-import { ArrowRight, UserRound } from "lucide-react";
+import { ArrowRight, UserRound } from "@/components/icons";
 import Sparkline from "@/components/Sparkline";
 import { formatMoney } from "@/lib/money";
 import { ordinal } from "@/lib/format";
@@ -36,7 +36,7 @@ function FormChip({ net, latest }: { net: number | null; latest: boolean }) {
       }}
     >
       {/* Edge spots, like the stripes on a real chip */}
-      <span aria-hidden className="absolute inset-[1.5px] rounded-full border-2 border-dashed border-[#0E1117]/70" />
+      <span aria-hidden className="absolute inset-[1.5px] rounded-full border-2 border-dashed border-[#070909]/70" />
       <span className="relative text-xs font-black leading-none text-white">{letter}</span>
     </span>
   );
@@ -76,7 +76,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
   const place = standing(me, stats);
   const up = me.netLifetime >= 0;
   const rgb = up ? GREEN : RED;
-  const tone = (n: number) => (n >= 0 ? "text-[#39FF14]" : "text-red-400");
+  const tone = (n: number) => (n >= 0 ? "text-[#7DFF62]" : "text-red-400");
   const wins = results.filter((r) => isWin(r.net)).length;
 
   // Oldest → newest, left to right, padded with empty sockets on the left.
@@ -96,7 +96,7 @@ export default function MyStatsStrip({ playerName, games, stats }: Props) {
     <Link
       href={`/profile/${encodeURIComponent(lower.replace(/ /g, "-"))}`}
       aria-label={`${ariaParts.join(", ")}. Open your profile.`}
-      className="group relative block overflow-hidden rounded-2xl p-4 backdrop-blur-xl border border-[rgba(var(--me-rgb),0.25)] hover:border-[rgba(var(--me-rgb),0.55)] shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_24px_rgba(var(--me-rgb),0.3),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+      className="group relative block overflow-hidden rounded-2xl p-4 backdrop-blur-xl border border-[rgba(var(--me-rgb),0.25)] hover:border-[rgba(var(--me-rgb),0.55)] shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_24px_rgba(var(--me-rgb),0.3),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
       style={{
         "--me-rgb": rgb,
         background: `radial-gradient(120% 90% at 0% 0%, rgba(${rgb},0.14) 0%, rgba(${rgb},0.04) 45%, transparent 70%), linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))`,

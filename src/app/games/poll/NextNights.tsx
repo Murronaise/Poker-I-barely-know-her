@@ -6,7 +6,7 @@
 
 import { settingsHere } from "@/lib/groups/settings";
 import { useMemo, type CSSProperties } from "react";
-import { CalendarClock, ChevronRight, Lock, MessageCirclePlus, Star } from "lucide-react";
+import { CalendarClock, ChevronRight, Lock, MessageCirclePlus, Star } from "@/components/icons";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
 import { todayUk } from "@/lib/format";
 import { frontRunners, playableWeekends, type PlayableWeekend } from "@/lib/playable-weekends";
@@ -53,7 +53,7 @@ function NightButton({
       className={
         "relative min-w-0 min-h-[76px] rounded-xl border flex flex-col items-center justify-center px-0.5 pt-3.5 pb-1.5 text-center tabular-nums select-none touch-manipulation transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 " +
         dayCellColorClasses(option, myVote, false) +
-        (isConfirmed ? " ring-2 ring-[#39FF14]/80 ring-offset-1 ring-offset-[#0E1117]" : "")
+        (isConfirmed ? " ring-2 ring-[#7DFF62]/80 ring-offset-1 ring-offset-[#070909]" : "")
       }
     >
       {option.is_bank_holiday && (
@@ -66,9 +66,9 @@ function NightButton({
       {isConfirmed && (
         <span
           aria-hidden="true"
-          className={`absolute top-0.5 right-0.5 flex items-center justify-center w-3.5 h-3.5 rounded-full ${iAmIn ? "bg-black/75" : "bg-[#39FF14]"}`}
+          className={`absolute top-0.5 right-0.5 flex items-center justify-center w-3.5 h-3.5 rounded-full ${iAmIn ? "bg-black/75" : "bg-[#7DFF62]"}`}
         >
-          <Lock size={8} strokeWidth={3} className={iAmIn ? "text-[#39FF14]" : "text-black"} />
+          <Lock size={8} strokeWidth={3} className={iAmIn ? "text-[#7DFF62]" : "text-black"} />
         </span>
       )}
       <span aria-hidden="true" className="flex flex-wrap justify-center gap-x-1 text-sm font-black leading-tight opacity-70">
@@ -82,7 +82,7 @@ function NightButton({
       <span aria-hidden="true" className="text-2xl font-black leading-none my-1">{date.getDate()}</span>
       <span
         aria-hidden="true"
-        className={`text-xs font-black leading-tight ${iAmIn ? "text-black/75" : yes > 0 ? "text-[#39FF14]" : "text-white/55"}`}
+        className={`text-xs font-black leading-tight ${iAmIn ? "text-black/75" : yes > 0 ? "text-[#7DFF62]" : "text-white/55"}`}
       >
         {yes > 0 ? `${yes} in` : "None in"}
       </span>
@@ -102,9 +102,9 @@ function Faces({ voters, users }: { voters: string[]; users: UserMap }) {
         const u = users[uid] ?? { player_name: "Unknown", avatar_url: null };
         return u.avatar_url ? (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img key={uid} {...optimizedAvatarSrc(u.avatar_url, 28)} alt="" className="w-6 h-6 rounded-full object-cover border-2 border-[#0E1117] bg-white/10" />
+          <img key={uid} {...optimizedAvatarSrc(u.avatar_url, 28)} alt="" className="w-6 h-6 rounded-full object-cover border-2 border-[#070909] bg-white/10" />
         ) : (
-          <span key={uid} className="w-6 h-6 rounded-full border-2 border-[#0E1117] bg-white/15 flex items-center justify-center text-xs font-black text-white/70">
+          <span key={uid} className="w-6 h-6 rounded-full border-2 border-[#070909] bg-white/15 flex items-center justify-center text-xs font-black text-white/70">
             {u.player_name.charAt(0).toUpperCase()}
           </span>
         );
@@ -138,7 +138,7 @@ export function NextNights({
   return (
     <section aria-labelledby="next-nights-heading" className="mb-6 md:mb-8">
       <h2 id="next-nights-heading" className="flex items-center gap-2 text-lg md:text-xl font-black tracking-tight">
-        <CalendarClock size={18} className="text-[#39FF14]" aria-hidden="true" />
+        <CalendarClock size={18} className="text-[#7DFF62]" aria-hidden="true" />
         Next nights
       </h2>
       <p className="mt-1 mb-3 text-sm text-white/65">
@@ -153,7 +153,7 @@ export function NextNights({
           const subject = confirmed ? [confirmed] : leaders;
           const voters = [...new Set(subject.flatMap((n) => tallies.get(n.id)?.voters.yes ?? []))];
           const yes = tallies.get(subject[0]?.id)?.yes ?? 0;
-          const lineColour = !confirmed ? (subject.length > 0 ? "text-white/75" : "text-white/60") : yes < quorum ? "text-amber-300" : "text-[#39FF14]";
+          const lineColour = !confirmed ? (subject.length > 0 ? "text-white/75" : "text-white/60") : yes < quorum ? "text-amber-300" : "text-[#7DFF62]";
           const lit = w.fridayIso === highlighted;
           const left = onAddAnswers ? stillToAnswer(w.nights) : null;
           const month = w.monthLabel.split(" ")[0];
@@ -162,13 +162,13 @@ export function NextNights({
             <div
               key={w.fridayIso}
               className={`rise-in relative min-w-0 flex flex-col rounded-2xl bg-white/5 backdrop-blur-xl border p-3 ${
-                lit ? "border-[#39FF14]/35 shadow-[0_0_30px_rgba(57,255,20,0.1)]" : "border-white/10"
+                lit ? "border-[#7DFF62]/35 shadow-[0_0_30px_rgba(57,255,20,0.1)]" : "border-white/10"
               }`}
               style={{ "--rise-delay": `${i * 80}ms` } as CSSProperties}
             >
               {i === 0 && <SnowCap />}
               {lit && (
-                <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-[#39FF14]/70 to-transparent" />
+                <span aria-hidden="true" className="pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent via-[#7DFF62]/70 to-transparent" />
               )}
               <h3 className="mb-2.5 text-sm font-black tracking-tight text-white">
                 {w.position ? `${w.position === "first" ? "First" : "Last"} weekend of ${month}` : `Week of ${Number(w.nights[0].game_date.slice(8))} ${month}`}

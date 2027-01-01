@@ -4,7 +4,7 @@
 // The card at the top is the group's own, and fills in as you go.
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { Copy, MessageCircle, X } from "lucide-react";
+import { Copy, MessageCircle, X } from "@/components/icons";
 import { toast } from "sonner";
 import { useRouter } from "@/lib/groups/nav";
 import { whatsappShareUrl } from "@/lib/calendar-share";
@@ -40,7 +40,7 @@ function Question({ title, children }: { title: string; children: (id: string) =
   );
 }
 
-const chip = (on: boolean) => `min-h-11 rounded-[14px] border px-3.5 font-bold transition-colors ${on ? "border-[#39FF14]/70 bg-[#39FF14]/15 text-[#39FF14]" : "border-white/15 bg-black/30 text-white/80 hover:border-white/40"}`;
+const chip = (on: boolean) => `min-h-11 rounded-[14px] border px-3.5 font-bold transition-colors ${on ? "border-[#7DFF62]/70 bg-[#7DFF62]/15 text-[#7DFF62]" : "border-white/15 bg-black/30 text-white/80 hover:border-white/40"}`;
 
 export default function StartGroup({ signedIn, owner, myName, startCode }: { signedIn: boolean; owner: boolean; myName: string; startCode: string }) {
   const router = useRouter();
@@ -212,7 +212,7 @@ export default function StartGroup({ signedIn, owner, myName, startCode }: { sig
               <label className={`${chip(true)} relative flex items-center gap-1`}>
                 <span className="sr-only">Currency</span>
                 <span aria-hidden="true">{symbol} ▾</span>
-                <select value={d.currency} onChange={(e) => set({ currency: e.target.value as CurrencyCode })} className="absolute inset-0 cursor-pointer bg-[#10151d] text-base opacity-0">
+                <select value={d.currency} onChange={(e) => set({ currency: e.target.value as CurrencyCode })} className="absolute inset-0 cursor-pointer bg-[#15171A] text-base opacity-0">
                   {(Object.keys(CURRENCIES) as CurrencyCode[]).map((c) => <option key={c} value={c}>{CURRENCIES[c].symbol} {CURRENCIES[c].name}</option>)}
                 </select>
               </label>

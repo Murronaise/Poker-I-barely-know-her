@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { CheckCircle, KeyRound } from "lucide-react";
+import { CheckCircle, KeyRound } from "@/components/icons";
 import {
   ClubDoor,
   doorInputClass,
@@ -160,7 +160,7 @@ export default function ResetPasswordPage() {
         </div>
       ) : done ? (
         <div className="space-y-2 text-center py-2">
-          <div className="inline-flex items-center gap-2 text-[#39FF14]">
+          <div className="inline-flex items-center gap-2 text-[#7DFF62]">
             <CheckCircle size={18} aria-hidden="true" />
             <span className="text-sm font-black">All set</span>
           </div>

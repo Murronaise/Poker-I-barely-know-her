@@ -154,7 +154,7 @@ export default function DealAnimation({
                   height: 56,
                   marginLeft: -28,
                   marginTop: -28,
-                  border: "2px solid #39FF14",
+                  border: "2px solid #7DFF62",
                   boxShadow: "0 0 18px rgba(57,255,20,0.55), inset 0 0 12px rgba(57,255,20,0.25)",
                 }}
                 initial={{ opacity: 0, scale: 0.6 }}

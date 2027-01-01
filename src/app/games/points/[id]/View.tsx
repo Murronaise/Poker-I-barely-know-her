@@ -2,7 +2,7 @@ import { drawForGroup } from "@/lib/groups/settings-db";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { wonWords } from "@/lib/winner-words";
-import { ChevronRight, Clock, Layers, MapPin } from "lucide-react";
+import { ChevronRight, Clock, Layers, MapPin } from "@/components/icons";
 import Link from "@/lib/groups/nav";
 import BackLink from "@/components/BackLink";
 import PointsPlacings from "@/components/PointsPlacings";
@@ -25,7 +25,7 @@ export default async function PointsNightPage({ groupId, params }: { groupId: st
   const top = rows.filter((r) => r.place === 1).map((r) => r.name);
   const lasted = `${Math.floor(night.minutes / 60)}h ${String(night.minutes % 60).padStart(2, "0")}m`;
   return (
-    <main className="flex-1 bg-[radial-gradient(ellipse_at_50%_0,rgba(167,139,250,0.18),transparent_55%)] px-4 py-5 text-[#FAFAFA] md:min-h-0 md:overflow-y-auto md:px-6">
+    <main className="flex-1 bg-[radial-gradient(ellipse_at_50%_0,rgba(167,139,250,0.18),transparent_55%)] px-4 py-5 text-[#FBF2E0] md:min-h-0 md:overflow-y-auto md:px-6">
       <div className="mx-auto w-full max-w-xl">
         <BackLink fallbackHref="/games" fallbackLabel="Games" className="mb-4" />
         <p className="text-sm font-bold text-[#c4b5fd]">Points night, {formatGameDate(new Date(night.playedAt))}</p>

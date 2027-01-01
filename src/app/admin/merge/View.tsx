@@ -1,5 +1,5 @@
 import { drawForGroup } from "@/lib/groups/settings-db";
-import { GitMerge } from "lucide-react";
+import { GitMerge } from "@/components/icons";
 import { fetchAliasRecords } from "@/lib/aliases-db";
 import { fetchEffectiveGames } from "@/lib/game-store";
 import AliasForm, { type NameChoice } from "@/components/AliasForm";
@@ -55,7 +55,7 @@ export default async function View({ groupId }: { groupId: string }) {
   }
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(192,132,252,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(192,132,252,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       {/* Faint console grid behind the header, fading out downwards. Purple:
           this tool rewrites how history is counted, not a plain admin action. */}
       <div

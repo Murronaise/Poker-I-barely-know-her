@@ -9,7 +9,7 @@
 
 import { venueHere } from "@/lib/groups/settings";
 import type { CSSProperties, ReactNode } from "react";
-import { CircleDollarSign, Coins, FlaskConical, ListOrdered, MapPin, Timer, Trophy, Users } from "lucide-react";
+import { CircleDollarSign, Coins, FlaskConical, ListOrdered, MapPin, Timer, Trophy, Users } from "@/components/icons";
 import { formatMoney } from "@/lib/money";
 import type { ScheduleMode } from "@/components/BlindScheduleEditor";
 import { entryPence } from "@/lib/tournament";
@@ -66,7 +66,7 @@ export default function GameSummaryFooter({
         </p>
         <div className="flex flex-wrap gap-1.5">
           <SummaryChip>
-            <Users size={11} className="text-[#39FF14]/70" /> {selectedPlayers.length} seated
+            <Users size={11} className="text-[#7DFF62]/70" /> {selectedPlayers.length} seated
           </SummaryChip>
           <SummaryChip>
             <MapPin size={11} className="text-pink-400/70" /> {venue.trim() || venueHere()}
@@ -77,7 +77,7 @@ export default function GameSummaryFooter({
                 <Trophy size={11} className="text-yellow-400/70" /> Tournament
               </SummaryChip>
               <SummaryChip>
-                <Coins size={11} className="text-[#39FF14]/70" /> {formatMoney(entryPence(tournament.state) / 100)} each
+                <Coins size={11} className="text-[#7DFF62]/70" /> {formatMoney(entryPence(tournament.state) / 100)} each
               </SummaryChip>
               <SummaryChip>
                 <Timer size={11} className="text-yellow-400/70" /> about {tournament.hours} hours
@@ -92,7 +92,7 @@ export default function GameSummaryFooter({
             <Timer size={11} className="text-yellow-400/70" /> {blindTimer}m
           </SummaryChip>
           <SummaryChip>
-            <Coins size={11} className="text-[#39FF14]/70" />{" "}
+            <Coins size={11} className="text-[#7DFF62]/70" />{" "}
             {chipsEach ? `${chipsEach} chips each` : defaultBuyIn > 0 ? `${formatMoney(defaultBuyIn)} buy-in` : "Blank buy-in"}
           </SummaryChip>
           {!chipsEach && <SummaryChip>
@@ -105,8 +105,8 @@ export default function GameSummaryFooter({
       </div>
       {/* Perforation */}
       <div aria-hidden className="relative h-0 border-t-2 border-dashed border-white/10">
-        <span className="absolute -left-2.5 -top-2.5 w-5 h-5 rounded-full bg-[#0E1117] border-r border-white/10" />
-        <span className="absolute -right-2.5 -top-2.5 w-5 h-5 rounded-full bg-[#0E1117] border-l border-white/10" />
+        <span className="absolute -left-2.5 -top-2.5 w-5 h-5 rounded-full bg-[#070909] border-r border-white/10" />
+        <span className="absolute -right-2.5 -top-2.5 w-5 h-5 rounded-full bg-[#070909] border-l border-white/10" />
       </div>
       <div className="flex flex-col gap-2 p-3">
         {isAdminUser && (

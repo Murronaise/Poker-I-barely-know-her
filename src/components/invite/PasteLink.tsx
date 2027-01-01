@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { Link2 } from "lucide-react";
+import { Link2 } from "@/components/icons";
 import { doorInputClass } from "@/app/(auth)/_components/ClubDoor";
 import { inviteCodeIn } from "@/lib/invite-words";
 

@@ -7,7 +7,7 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useMemo, useState } from "react";
 import Link from "@/lib/groups/nav";
-import { Check, ExternalLink, Info, Loader2, PartyPopper, Scale } from "lucide-react";
+import { Check, ExternalLink, Info, Loader2, PartyPopper, Scale } from "@/components/icons";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { DrawnCheck, PAID_MOMENT_MS, PaidBurst, PaidRowGlow } from "@/components/PaidMoment";
@@ -226,10 +226,10 @@ export default function PayoutsBoard({ payer = null, banker, items, avatarMap, h
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden animate-fade-up">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
           <span className="text-xs font-bold text-white/55">Paid out so far</span>
-          <span className="text-xs font-bold text-[#39FF14]/80">Clear</span>
+          <span className="text-xs font-bold text-[#7DFF62]/80">Clear</span>
         </div>
         <div className="p-8 text-center">
-          <PartyPopper className="mx-auto text-[#39FF14] mb-3" size={28} aria-hidden="true" />
+          <PartyPopper className="mx-auto text-[#7DFF62] mb-3" size={28} aria-hidden="true" />
           <p className="text-lg font-black tracking-tight">No winners to pay</p>
           <p className="text-sm text-white/60 mt-1">
             {singleGame ? "Nobody finished up on this night." : "Every winner has been paid."}
@@ -245,12 +245,12 @@ export default function PayoutsBoard({ payer = null, banker, items, avatarMap, h
       <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden animate-fade-up">
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-black/30 px-4 py-2.5">
           <span className="text-xs font-bold text-white/55">Paid out so far</span>
-          <span className="text-xs font-bold tabular-nums text-[#39FF14]/80">{pct}% marked paid</span>
+          <span className="text-xs font-bold tabular-nums text-[#7DFF62]/80">{pct}% marked paid</span>
         </div>
         <div className="p-4 md:p-5">
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <p className="text-xl md:text-2xl font-black" aria-live="polite">
-            <span className="text-[#39FF14] tabular-nums">{paidCount}</span>
+            <span className="text-[#7DFF62] tabular-nums">{paidCount}</span>
             <span className="text-white/60"> of </span>
             <span className="tabular-nums">{total}</span>
             <span className="text-white/60"> paid</span>
@@ -268,14 +268,14 @@ export default function PayoutsBoard({ payer = null, banker, items, avatarMap, h
           aria-label="Payouts marked paid"
         >
           <div
-            className="h-full bg-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.6)] transition-[width] duration-500"
+            className="h-full bg-[#7DFF62] shadow-[0_0_12px_rgba(57,255,20,0.6)] transition-[width] duration-500"
             style={{ width: `${pct}%` }}
           />
         </div>
         {/* Trust disclosure: kept boxed and readable, not faded into the
             background, because it's the guarantee that nothing here moves money. */}
         <p className="text-xs text-white/60 mt-4 flex items-start gap-1.5 rounded-lg border border-white/10 bg-black/30 px-3 py-2">
-          <Info size={12} className="shrink-0 mt-0.5 text-[#39FF14]/80" aria-hidden="true" />
+          <Info size={12} className="shrink-0 mt-0.5 text-[#7DFF62]/80" aria-hidden="true" />
           <span>
             The app doesn&apos;t send money. The Pay buttons open PayPal or Monzo with the amount filled in. Pay there, then come back and tap &ldquo;Mark paid&rdquo;.
           </span>
@@ -307,15 +307,15 @@ export default function PayoutsBoard({ payer = null, banker, items, avatarMap, h
             style={{ animationDelay: `${Math.min(gi, 8) * 50}ms` }}
             className={`relative overflow-hidden animate-fade-up bg-white/5 backdrop-blur-xl border rounded-2xl p-4 md:p-5 transition-[border-color,box-shadow] ${
               allPaid
-                ? "border-[#39FF14]/30"
-                : "border-white/10 hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.12)]"
+                ? "border-[#7DFF62]/30"
+                : "border-white/10 hover:border-[#7DFF62]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.12)]"
             }`}
           >
             {/* Status rail: lit green once everything to this winner is marked paid. */}
             <span
               aria-hidden="true"
               className={`absolute inset-y-4 left-0 w-0.5 rounded-full transition-colors ${
-                allPaid ? "bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.8)]" : "bg-white/15"
+                allPaid ? "bg-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.8)]" : "bg-white/15"
               }`}
             />
             <div className="flex items-center gap-3">
@@ -327,11 +327,11 @@ export default function PayoutsBoard({ payer = null, banker, items, avatarMap, h
                 </p>
               </div>
               {allPaid ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30">
                   <Check size={12} aria-hidden="true" /> Paid
                 </span>
               ) : (
-                <p className="text-xl md:text-2xl font-black text-[#39FF14] tabular-nums shrink-0">
+                <p className="text-xl md:text-2xl font-black text-[#7DFF62] tabular-nums shrink-0">
                   {formatCurrency(unpaidPence / 100)}
                 </p>
               )}
@@ -353,7 +353,7 @@ export default function PayoutsBoard({ payer = null, banker, items, avatarMap, h
                     type="button"
                     onClick={() => markAll(unpaid)}
                     disabled={groupBusy}
-                    className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-sm font-black border text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/40 hover:bg-[#39FF14]/20 disabled:opacity-60 transition-colors"
+                    className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 min-h-11 rounded-lg text-sm font-black border text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/40 hover:bg-[#7DFF62]/20 disabled:opacity-60 transition-colors"
                   >
                     {groupBusy ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
                     Mark all paid
@@ -408,7 +408,7 @@ export default function PayoutsBoard({ payer = null, banker, items, avatarMap, h
 
             <p className="mt-4 mb-1.5 flex items-center gap-3 text-xs font-bold text-white/50">
               <span>Night by night</span>
-              <span className="h-px flex-1 bg-gradient-to-r from-[#39FF14]/25 to-transparent" aria-hidden="true" />
+              <span className="h-px flex-1 bg-gradient-to-r from-[#7DFF62]/25 to-transparent" aria-hidden="true" />
             </p>
             <ul className="flex flex-col gap-1.5">
               {g.items.map((i) => {
@@ -424,16 +424,16 @@ export default function PayoutsBoard({ payer = null, banker, items, avatarMap, h
                     {celebrating && <PaidRowGlow />}
                     <Link
                       href={`/games/history/${encodeURIComponent(i.gameId)}`}
-                      className="min-w-0 text-sm leading-tight text-white/70 transition-colors hover:text-[#39FF14]"
+                      className="min-w-0 text-sm leading-tight text-white/70 transition-colors hover:text-[#7DFF62]"
                     >
                       {i.gameLabel}
                     </Link>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className={`text-sm font-black tabular-nums ${isPaid ? "text-white/55 line-through" : "text-[#39FF14]"}`}>
+                      <span className={`text-sm font-black tabular-nums ${isPaid ? "text-white/55 line-through" : "text-[#7DFF62]"}`}>
                         {formatCurrency(i.pence / 100)}
                       </span>
                       {isPaid ? (
-                        <span className="relative inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30">
+                        <span className="relative inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30">
                           {celebrating ? <DrawnCheck size={10} /> : <Check size={10} aria-hidden="true" />} Paid
                           {celebrating && <PaidBurst />}
                         </span>
@@ -445,7 +445,7 @@ export default function PayoutsBoard({ payer = null, banker, items, avatarMap, h
                           }}
                           disabled={isBusy}
                           aria-label={`Mark ${formatCurrency(i.pence / 100)} to ${i.playerName} as paid`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md text-sm font-black border text-[#39FF14]/90 bg-[#39FF14]/5 border-[#39FF14]/30 hover:text-[#39FF14] hover:border-[#39FF14]/60 hover:bg-[#39FF14]/15 hover:shadow-[0_0_12px_rgba(57,255,20,0.25)] disabled:opacity-60 transition-[color,background-color,border-color,box-shadow]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-9 rounded-md text-sm font-black border text-[#7DFF62]/90 bg-[#7DFF62]/5 border-[#7DFF62]/30 hover:text-[#7DFF62] hover:border-[#7DFF62]/60 hover:bg-[#7DFF62]/15 hover:shadow-[0_0_12px_rgba(57,255,20,0.25)] disabled:opacity-60 transition-[color,background-color,border-color,box-shadow]"
                         >
                           {isBusy ? <Loader2 size={10} className="animate-spin" /> : <Check size={10} />}
                           Mark paid

@@ -14,7 +14,7 @@ import {
   Users,
   Wallet,
   Repeat,
-} from "lucide-react";
+} from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { SpectatorSeating } from "@/components/host-tools/SeatDraw";
 import BlindAlertSwitch from "@/components/BlindAlertSwitch";
@@ -86,7 +86,7 @@ const SCANLINES =
   "pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.03)_0px,rgba(255,255,255,0.03)_1px,transparent_1px,transparent_4px)]";
 
 /** Test-card colour bars for the "stand by" screens, in the app palette. */
-const BARS = ["bg-white/70", "bg-[#39FF14]/80", "bg-cyan-300/80", "bg-amber-300/80", "bg-fuchsia-400/70", "bg-red-500/80", "bg-white/20"];
+const BARS = ["bg-white/70", "bg-[#7DFF62]/80", "bg-cyan-300/80", "bg-amber-300/80", "bg-fuchsia-400/70", "bg-red-500/80", "bg-white/20"];
 
 function ColourBars({ className = "" }: { className?: string }) {
   return (
@@ -102,9 +102,9 @@ function ColourBars({ className = "" }: { className?: string }) {
 function OnAirBug({ live }: { live: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 shrink-0 rounded-md border px-2 py-1 text-xs font-black uppercase tracking-[0.12em] leading-none ${
+      className={`inline-flex items-center gap-1.5 shrink-0 rounded-md border px-2 py-1 text-xs font-black leading-none ${
         live
-          ? "border-red-500/70 bg-red-600/90 text-white shadow-[0_0_16px_rgba(239,68,68,0.45)]"
+          ? "border-red-500/70 bg-red-600/90 text-white shadow-[0_0_16px_rgba(255,111,97,0.45)]"
           : "border-white/15 bg-white/5 text-white/60"
       }`}
     >
@@ -126,7 +126,7 @@ function Crawl({ items, reduceMotion }: { items: { key: string; text: string; to
     items.map((it) => (
       <span key={`${dup ? "b" : "a"}-${it.key}`} className="inline-flex items-center gap-3 pr-3">
         <span className={`font-bold ${it.tone}`}>{it.text}</span>
-        <span className="text-[#39FF14]/60 text-[9px]">◆</span>
+        <span className="text-[#7DFF62]/60 text-[9px]">◆</span>
       </span>
     ));
   return (
@@ -134,7 +134,7 @@ function Crawl({ items, reduceMotion }: { items: { key: string; text: string; to
       aria-hidden
       className="flex items-stretch h-8 rounded-lg overflow-hidden border border-white/10 bg-black/40 backdrop-blur-xl text-xs"
     >
-      <span className="shrink-0 flex items-center px-2.5 bg-[#39FF14] text-[#0E1117] text-xs font-black uppercase tracking-[0.12em]">
+      <span className="shrink-0 flex items-center px-2.5 bg-[#7DFF62] text-[#070909] text-xs font-black">
         Wire
       </span>
       <div className="relative flex-1 min-w-0 overflow-hidden flex items-center [mask-image:linear-gradient(90deg,transparent,black_5%,black_95%,transparent)]">
@@ -157,10 +157,10 @@ function Crawl({ items, reduceMotion }: { items: { key: string; text: string; to
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="table-room relative flex-1 text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-4 md:py-6">
+    <div className="table-room relative flex-1 text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-4 md:py-6">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(34,211,238,0.06)_0%,_transparent_55%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(232,201,143,0.06)_0%,_transparent_55%)]"
       />
       <div className="relative">{children}</div>
     </div>
@@ -191,14 +191,14 @@ function Notice({
         <div className="relative p-6">
           <div className="flex items-center justify-center gap-2 mb-3">
             <OnAirBug live={false} />
-            <span className="text-xs font-black uppercase tracking-[0.16em] text-white/50">Please stand by</span>
+            <span className="text-xs font-black text-white/50">Please stand by</span>
           </div>
-          <h1 className="text-xl font-black tracking-widest uppercase mb-2">{title}</h1>
+          <h1 className="text-xl font-black mb-2">{title}</h1>
           <p className="text-white/60 text-base mb-5">{body}</p>
           {href && cta && (
             <Link
               href={href}
-              className="inline-flex min-h-12 items-center gap-2 px-5 py-2.5 rounded-xl border border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] font-black text-base hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
+              className="inline-flex min-h-12 items-center gap-2 px-5 py-2.5 rounded-xl border border-[#7DFF62]/40 bg-[#7DFF62]/10 text-[#7DFF62] font-black text-base hover:bg-[#7DFF62]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] transition-all"
             >
               {cta} <ChevronRight size={14} />
             </Link>
@@ -212,20 +212,20 @@ function Notice({
 function StatusPill({ p, money }: { p: SpectatorPlayer; money: (n: number) => string }) {
   if (p.status === "in") {
     return (
-      <span className="text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
+      <span className="text-xs font-black px-2 py-1 rounded-md bg-[#7DFF62]/10 border border-[#7DFF62]/30 text-[#7DFF62]">
         In
       </span>
     );
   }
   if (p.status === "busted") {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-red-500/10 border border-red-500/30 text-red-400">
+      <span className="inline-flex items-center gap-1 text-xs font-black px-2 py-1 rounded-md bg-red-500/10 border border-red-500/30 text-red-400">
         <Skull size={10} /> Bust
       </span>
     );
   }
   return (
-    <span className="text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md bg-white/5 border border-white/10 text-white/60 tabular-nums">
+    <span className="text-xs font-black px-2 py-1 rounded-md bg-white/5 border border-white/10 text-white/60 tabular-nums">
       Out {money(p.cashOut ?? 0)}
     </span>
   );
@@ -297,7 +297,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
       <Shell>
         <div className="max-w-xs mx-auto mt-24 flex flex-col items-center gap-3">
           <ColourBars className="h-1.5 w-full rounded-full overflow-hidden opacity-70 motion-safe:animate-pulse" />
-          <div className="flex items-center gap-3 text-white/60 font-bold tracking-widest uppercase text-sm">
+          <div className="flex items-center gap-3 text-white/60 font-bold text-sm">
             <span className="h-2 w-2 rounded-full bg-cyan-300/70 animate-pulse" /> Finding the table…
           </div>
         </div>
@@ -319,16 +319,16 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
       <Shell>
         <div className="rise-in mx-auto mt-6 flex max-w-md flex-col items-center px-4 text-center">
           <span className="relative block h-44 w-44">
-            <span aria-hidden className="absolute -inset-8 bg-[radial-gradient(circle,_rgba(250,204,21,0.2)_0%,_transparent_65%)]" />
+            <span aria-hidden className="absolute -inset-8 bg-[radial-gradient(circle,_rgba(232,201,143,0.2)_0%,_transparent_65%)]" />
             <Picture name="cup" eager className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]" />
           </span>
           <h1 className="mt-5 text-balance text-3xl font-black leading-tight tracking-tight">{wonWords(result.winners)}</h1>
-          <p className="mt-2 text-4xl font-black leading-none tabular-nums text-[#39FF14] drop-shadow-[0_0_16px_rgba(57,255,20,0.4)]">
+          <p className="mt-2 text-4xl font-black leading-none tabular-nums text-[#7DFF62] drop-shadow-[0_0_16px_rgba(57,255,20,0.4)]">
             {result.won}
           </p>
           <Link
             href={result.href}
-            className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#39FF14] px-6 text-base font-black text-[#0E1117] shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow hover:shadow-[0_0_28px_rgba(57,255,20,0.6)]"
+            className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#7DFF62] px-6 text-base font-black text-[#070909] shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow hover:shadow-[0_0_28px_rgba(57,255,20,0.6)]"
           >
             See everyone&apos;s results <ChevronRight size={18} aria-hidden="true" />
           </Link>
@@ -397,14 +397,14 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
 
   const stats = [
     { label: "Still in", value: `${summary.inCount} / ${summary.players.length}`, icon: Users, tone: "text-white" },
-    { label: forPoints ? "Chips" : "Pot", value: money(summary.pot), icon: Wallet, tone: "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]" },
+    { label: forPoints ? "Chips" : "Pot", value: money(summary.pot), icon: Wallet, tone: "text-cyan-300 drop-shadow-[0_0_10px_rgba(232,201,143,0.35)]" },
     { label: forPoints ? "Extra stacks" : "Rebuys", value: String(summary.rebuys), icon: Repeat, tone: "text-white" },
     { label: "Busts", value: String(summary.busts), icon: Skull, tone: "text-white" },
   ];
 
   const eventColor = (type: string) =>
     type === "rebuy" || type === "buyin"
-      ? "text-[#39FF14]"
+      ? "text-[#7DFF62]"
       : type === "bust"
         ? "text-red-400"
         : type === "level" || type === "exchange"
@@ -439,7 +439,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               <span
                 aria-hidden
                 className={`h-1.5 w-1.5 rounded-full ${
-                  feed.realtime ? "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
+                  feed.realtime ? "bg-[#7DFF62]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]" : "bg-amber-300/70"
                 }`}
               />
               updated {ago(now - lastChange)}
@@ -481,18 +481,18 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
               <div aria-hidden className="clock-plate absolute inset-[9px] -z-10 rounded-xl" />
               <div className="w-full flex items-center justify-between mb-3">
                 {onBreak ? (
-                  <span className="text-xl font-black tracking-[0.3em] uppercase pl-[0.3em] text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]">
+                  <span className="text-xl font-black text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]">
                     Break
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs font-black tracking-[0.25em] uppercase text-white/60">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/5 px-2 py-1 text-xs font-black text-white/60">
                     Level <span className="text-white tabular-nums">{blindLevel}</span>
                   </span>
                 )}
                 <span
-                  className={`inline-flex items-center gap-1 text-xs font-black tracking-widest uppercase px-2 py-1 rounded-md border ${
+                  className={`inline-flex items-center gap-1 text-xs font-black px-2 py-1 rounded-md border ${
                     running
-                      ? "bg-[#39FF14]/10 border-[#39FF14]/30 text-[#39FF14]"
+                      ? "bg-[#7DFF62]/10 border-[#7DFF62]/30 text-[#7DFF62]"
                       : "bg-white/5 border-white/10 text-white/55"
                   }`}
                 >
@@ -523,7 +523,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                 </span>
               </div>
               {/* Blinds scorebug: small | big. */}
-              <div className="flex items-stretch rounded-xl border border-cyan-300/25 bg-[#050709]/66 shadow-[0_0_20px_rgba(34,211,238,0.12)] overflow-hidden">
+              <div className="flex items-stretch rounded-xl border border-cyan-300/25 bg-[#070909]/66 shadow-[0_0_20px_rgba(232,201,143,0.12)] overflow-hidden">
                 {[
                   { label: "Small", value: smallBlind },
                   { label: "Big", value: bigBlind },
@@ -532,14 +532,14 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                     key={b.label}
                     className={`flex flex-col items-center px-4 py-1.5 min-w-[5.5rem] ${i > 0 ? "border-l border-cyan-300/20" : ""}`}
                   >
-                    <span className="text-xs font-black uppercase tracking-widest text-cyan-300/75">{b.label}</span>
+                    <span className="text-xs font-black text-cyan-300/75">{b.label}</span>
                     <span className="text-lg md:text-xl font-black text-cyan-300 tracking-wider tabular-nums leading-tight">
                       {money(b.value)}
                     </span>
                   </div>
                 ))}
               </div>
-              <p className="text-xs font-bold tracking-widest text-white/75 uppercase mt-2 flex items-center gap-1">
+              <p className="text-xs font-bold text-white/75 mt-2 flex items-center gap-1">
                 <ArrowUp size={9} className="text-cyan-400/70" />
                 Next: {nextLevelText(snapshot.schedule, smallBlind, bigBlind, money)}
               </p>
@@ -563,8 +563,8 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             className="max-md:order-2 grid grid-cols-2 gap-px rounded-xl overflow-hidden border border-white/10 bg-white/10"
           >
             {stats.map((s) => (
-              <div key={s.label} className="bg-[#0E1117]/85 backdrop-blur-xl px-3 py-2.5 min-w-0">
-                <p className="flex items-center gap-1.5 text-xs font-black tracking-widest uppercase text-white/55">
+              <div key={s.label} className="bg-[#070909]/85 backdrop-blur-xl px-3 py-2.5 min-w-0">
+                <p className="flex items-center gap-1.5 text-xs font-black text-white/55">
                   <s.icon size={11} className="text-cyan-300/70" /> {s.label}
                 </p>
                 <p className={`text-lg md:text-xl font-black tabular-nums truncate ${s.tone}`}>{s.value}</p>
@@ -592,7 +592,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
             className="max-md:order-5 min-w-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden flex flex-col max-h-[320px]"
           >
             <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0">
-              <h2 className="flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase text-white/70">
+              <h2 className="flex items-center gap-2 text-base md:text-lg font-black text-white/70">
                 <Radio size={15} className="text-cyan-300/80" /> The wire
               </h2>
               <span className="text-xs font-mono text-white/60">{snapshot.events.length}</span>
@@ -612,12 +612,12 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                     }`}
                   >
                     {newest && (
-                      <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#39FF14] shadow-[0_0_8px_rgba(57,255,20,0.7)]" />
+                      <span aria-hidden className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.7)]" />
                     )}
                     <span className={`text-sm font-black ${color} shrink-0 w-4 text-center`}>{icon}</span>
                     <p className={`flex-1 min-w-0 text-sm ${newest ? "text-white font-bold" : "text-white/70"}`}>{ev.label}</p>
                     {newest && (
-                      <span className="shrink-0 self-center rounded bg-red-600/90 px-1.5 py-0.5 text-xs font-black uppercase tracking-wide text-white">
+                      <span className="shrink-0 self-center rounded bg-red-600/90 px-1.5 py-0.5 text-xs font-black text-white">
                         Just in
                       </span>
                     )}
@@ -637,13 +637,13 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
           className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden min-w-0 self-start w-full max-md:order-3"
         >
           <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base md:text-lg font-black tracking-widest uppercase text-white/70">
+            <h2 className="flex items-center gap-2 text-base md:text-lg font-black text-white/70">
               Line-up
               <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-xs font-mono font-bold tracking-normal text-white/60">
                 {summary.players.length}
               </span>
             </h2>
-            <span className="text-xs font-bold tracking-widest uppercase text-white/60">Buy-ins</span>
+            <span className="text-xs font-bold text-white/60">Buy-ins</span>
           </div>
           <ul className="divide-y divide-white/5">
             {summary.players.map((p) => (
@@ -656,7 +656,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
                   aria-hidden
                   className={`absolute left-0 top-2 bottom-2 w-[3px] rounded-full ${
                     p.status === "in"
-                      ? "bg-[#39FF14]/80 shadow-[0_0_8px_rgba(57,255,20,0.5)]"
+                      ? "bg-[#7DFF62]/80 shadow-[0_0_8px_rgba(57,255,20,0.5)]"
                       : p.status === "busted"
                         ? "bg-red-500/60"
                         : "bg-white/20"

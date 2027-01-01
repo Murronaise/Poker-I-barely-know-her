@@ -124,14 +124,14 @@ export default function GameReactions({
               title={who}
               className={`min-h-[44px] min-w-[44px] px-3.5 inline-flex items-center justify-center gap-1.5 rounded-full border text-lg transition-all active:scale-95 disabled:cursor-default ${
                 s.mine
-                  ? "bg-[#39FF14]/15 border-[#39FF14]/50 shadow-[0_0_14px_rgba(57,255,20,0.25)]"
+                  ? "bg-[#7DFF62]/15 border-[#7DFF62]/50 shadow-[0_0_14px_rgba(57,255,20,0.25)]"
                   : "bg-white/5 border-white/10 enabled:hover:bg-white/10 enabled:hover:border-white/20"
               }`}
             >
               <span aria-hidden="true">{s.emoji}</span>
               {s.count > 0 && (
                 <span
-                  className={`text-sm font-black tabular-nums ${s.mine ? "text-[#39FF14]" : "text-white/70"}`}
+                  className={`text-sm font-black tabular-nums ${s.mine ? "text-[#7DFF62]" : "text-white/70"}`}
                 >
                   {s.count}
                 </span>

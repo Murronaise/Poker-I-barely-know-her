@@ -6,15 +6,15 @@
 .head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; padding: 0 12px 0 17px; }
 .head h2 { font-size: 19px; font-weight: 900; letter-spacing: -0.01em; text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); }
 .done { display: flex; align-items: center; min-height: 44px; }
-.done span { display: block; padding: 9px 16px; border-radius: 10px; border: 1px solid rgb(57 255 20 / 0.5); background: linear-gradient(rgb(57 255 20 / 0.24), rgb(57 255 20 / 0.1)), rgb(6 14 9 / 0.9); color: #39ff14; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.done span { display: block; padding: 9px 16px; border-radius: 10px; border: 1px solid rgb(57 255 20 / 0.5); background: linear-gradient(rgb(57 255 20 / 0.24), rgb(57 255 20 / 0.1)), rgb(6 14 9 / 0.9); color: #7DFF62; font-size: 14px; font-weight: 600; line-height: 1.2; }
 
 .body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px max(22px, calc(env(safe-area-inset-bottom) + 10px)); }
 
 .plate { margin-bottom: 8px; padding: 13px 13px 14px; border-radius: 16px; background: rgb(5 7 9 / 0.7); box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06); }
 .step { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 600; line-height: 1.25; }
-.step i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #39ff14; color: #06250a; font-size: 14px; font-style: normal; font-weight: 900; line-height: 24px; text-align: center; }
+.step i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #7DFF62; color: #06250a; font-size: 14px; font-style: normal; font-weight: 900; line-height: 24px; text-align: center; }
 .address { margin: 10px 0 7px; font-size: clamp(18px, 6.3vw, 21px); font-weight: 900; line-height: 1.22; letter-spacing: -0.01em; overflow-wrap: anywhere; user-select: text; }
-.address b { color: #39ff14; font-weight: 900; }
+.address b { color: #7DFF62; font-weight: 900; }
 .small { font-size: 13.5px; line-height: 1.4; color: rgb(255 255 255 / 0.76); }
 
 .problem { margin: 10px 1px 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: #fecaca; }
@@ -24,7 +24,7 @@
 .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 13px 4px 14px; container-type: inline-size; }
 .slot, .filled { position: relative; display: block; width: 100%; aspect-ratio: 5 / 7; border-radius: 9px; }
 .slot { border: 2px dashed rgb(255 255 255 / 0.28); background: rgb(0 0 0 / 0.28); }
-.next { border: 2px solid #39ff14; box-shadow: 0 0 18px rgb(57 255 20 / 0.35), inset 0 0 14px rgb(57 255 20 / 0.12); }
+.next { border: 2px solid #7DFF62; box-shadow: 0 0 18px rgb(57 255 20 / 0.35), inset 0 0 14px rgb(57 255 20 / 0.12); }
 .filled { padding: 0; animation: land 0.2s ease-out; }
 .card { position: absolute; inset: 0; overflow: hidden; border-radius: 9px; padding-top: 2.6cqw; background: linear-gradient(160deg, #fff, #f1efe6 45%, #dedcd0); color: #111418; box-shadow: 0 2px 0 #b9b7ab, 0 8px 14px rgb(0 0 0 / 0.55); font-size: 13.8cqw; font-weight: 900; line-height: 1; text-align: center; }
 .card svg { position: absolute; left: 50%; bottom: 2.6cqw; width: 5.8cqw; height: 6.3cqw; margin-left: -2.9cqw; fill: #111418; }

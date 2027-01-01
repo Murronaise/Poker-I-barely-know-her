@@ -1,6 +1,6 @@
 import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
-import { CalendarDays, Moon, TrendingUp, UserX, Users } from "lucide-react";
+import { CalendarDays, Moon, TrendingUp, UserX, Users } from "@/components/icons";
 import { getSharedData } from "@/lib/shared-data";
 import { aliasMapFromPairs, canonicalisePlayerName } from "@/lib/player-aliases";
 import { formatGameDate, todayUk } from "@/lib/format";
@@ -71,10 +71,10 @@ export default async function View({ groupId, searchParams }: {
   const maxAvg = Math.max(1, ...trend.map((t) => t.avgPlayers ?? 0));
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(232,201,143,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(232,201,143,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
       <div className="relative max-w-5xl mx-auto">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" direct className="mb-6" />
@@ -117,7 +117,7 @@ export default async function View({ groupId, searchParams }: {
             icon={UserX}
             label={`Away ${weeks}+ wks`}
             value={away.length.toLocaleString()}
-            accent={away.length > 0 ? "text-amber-400" : "text-[#39FF14]"}
+            accent={away.length > 0 ? "text-amber-400" : "text-[#7DFF62]"}
             tone={away.length > 0 ? "border-amber-400/25 bg-amber-400/5" : "border-white/10 bg-white/5"}
           />
         </div>
@@ -143,7 +143,7 @@ export default async function View({ groupId, searchParams }: {
                   aria-current={w === weeks ? "true" : undefined}
                   className={`min-h-11 min-w-11 inline-flex items-center justify-center px-3 rounded-lg border text-sm font-bold tabular-nums transition-colors ${
                     w === weeks
-                      ? "bg-cyan-400/10 border-cyan-400/50 text-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.15)]"
+                      ? "bg-cyan-400/10 border-cyan-400/50 text-cyan-300 shadow-[0_0_14px_rgba(232,201,143,0.15)]"
                       : "bg-white/5 border-white/10 text-white/60 hover:text-white hover:border-white/25"
                   }`}
                 >
@@ -155,7 +155,7 @@ export default async function View({ groupId, searchParams }: {
           {away.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <p className="inline-flex items-center gap-2 text-xs font-bold text-cyan-300/80">
-                <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.9)]" aria-hidden="true" />
+                <span className="size-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(232,201,143,0.9)]" aria-hidden="true" />
                 Nobody&apos;s been away
               </p>
               <p className="text-sm text-white/60 mt-2">
@@ -219,7 +219,7 @@ export default async function View({ groupId, searchParams }: {
                     <div
                       className={`h-full rounded-md ${
                         isPeak
-                          ? "bg-gradient-to-r from-cyan-400/50 to-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.45)]"
+                          ? "bg-gradient-to-r from-cyan-400/50 to-cyan-300 shadow-[0_0_12px_rgba(232,201,143,0.45)]"
                           : "bg-gradient-to-r from-cyan-400/15 to-cyan-400/45"
                       }`}
                       style={{ width: `${(d.avgPlayers / mostPlayers) * 100}%` }}
@@ -264,7 +264,7 @@ export default async function View({ groupId, searchParams }: {
                       </span>
                       {t.avgPlayers !== null ? (
                         <div
-                          className="w-full max-w-8 rounded-t-md bg-gradient-to-t from-cyan-400/20 to-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.25)]"
+                          className="w-full max-w-8 rounded-t-md bg-gradient-to-t from-cyan-400/20 to-cyan-300 shadow-[0_0_10px_rgba(232,201,143,0.25)]"
                           style={{ height: `${Math.max(6, (t.avgPlayers / maxAvg) * 100)}px` }}
                         />
                       ) : (

@@ -17,7 +17,7 @@ import {
   Trophy,
   Swords,
   BarChart3,
-} from "lucide-react";
+} from "@/components/icons";
 import KeepSpace from "@/components/home/KeepSpace";
 import { SignedInUserProvider } from "@/components/home/SignedInUserContext";
 import PageTitle from "@/components/PageTitle";
@@ -244,7 +244,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
 
   return (
     <main
-      className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
+      className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-5 gap-4 shrink-0">
         <PageTitle
@@ -265,7 +265,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search players..."
-              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-base text-white focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14] transition-all"
+              className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-base text-white focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62] transition-all"
             />
           </div>
 
@@ -274,9 +274,9 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
           {isAdminUser && (
             <Link href="/players/new" className="w-full pt-3 md:w-auto md:pl-3 md:pt-0">
             <button className="w-full md:w-auto relative group overflow-hidden rounded-xl p-[1px]">
-              <span className="absolute inset-0 bg-gradient-to-r from-[#39FF14] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
-              <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#39FF14]/50 transition-colors whitespace-nowrap">
-                <span className="font-bold text-white group-hover:text-[#39FF14] transition-colors text-base">
+              <span className="absolute inset-0 bg-gradient-to-r from-[#7DFF62] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
+              <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#7DFF62]/50 transition-colors whitespace-nowrap">
+                <span className="font-bold text-white group-hover:text-[#7DFF62] transition-colors text-base">
                   Add a player
                 </span>
               </div>
@@ -294,7 +294,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
           <Link
             key={p.href}
             href={p.href}
-            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-white/85 transition-colors active:border-[#39FF14]/50 active:text-[#39FF14]"
+            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-white/85 transition-colors active:border-[#7DFF62]/50 active:text-[#7DFF62]"
           >
             <p.icon size={18} className={p.color} aria-hidden="true" />
             {p.label}
@@ -305,7 +305,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
       <div className="md:flex-1 md:min-h-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col md:overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-white/10 shrink-0 flex-wrap">
           <div className="flex items-center gap-3">
-            <Users className="text-[#39FF14]" size={18} />
+            <Users className="text-[#7DFF62]" size={18} />
             <h2 className="text-lg md:text-xl font-black tracking-tight">All players</h2>
             <span className="text-xs font-bold text-white/70 px-2 py-0.5 rounded-full bg-white/5 border border-white/10 min-w-[1.5rem] text-center">
               {isLoading ? "…" : visiblePlayers.length}
@@ -320,7 +320,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                 onClick={() => setSortKey(opt.key)}
                 className={`whitespace-nowrap max-md:min-h-10 text-sm font-bold px-1 min-[360px]:px-2 md:px-2.5 py-1 rounded-md transition-colors ${
                   sortKey === opt.key
-                    ? "bg-[#39FF14]/15 text-[#39FF14]"
+                    ? "bg-[#7DFF62]/15 text-[#7DFF62]"
                     : "text-white/70 hover:text-white"
                 }`}
               >
@@ -366,7 +366,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                   <div key={player.name}>
                   <Link
                     href={`/profile/${encodeURIComponent(player.name.toLowerCase().replace(/ /g, "-"))}`}
-                    className="block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+                    className="block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
                   >
                     <div
                       className={`relative group overflow-hidden h-full rounded-2xl backdrop-blur-xl border border-[rgba(var(--card-rgb),0.2)] hover:border-[rgba(var(--card-rgb),0.55)] shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_22px_rgba(var(--card-rgb),0.28),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 cursor-pointer p-3 sm:p-4 ${player.isLocal ? "max-sm:pr-11" : ""}`}
@@ -415,7 +415,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                           <p className="flex items-center gap-1.5 text-base font-black text-white/95 leading-tight">
                             <span className="truncate">{player.name}</span>
                             {verified && (
-                              <BadgeCheck size={14} className="text-[#39FF14] shrink-0" aria-label="Verified" />
+                              <BadgeCheck size={14} className="text-[#7DFF62] shrink-0" aria-label="Verified" />
                             )}
                           </p>
                           {/* The date wraps on to a hidden line if there isn't room for all of it. */}
@@ -430,7 +430,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">
-                          <span className={`font-black text-lg max-[374px]:text-base leading-none tabular-nums ${isPositive ? "text-[#39FF14]" : "text-red-400"}`}>
+                          <span className={`font-black text-lg max-[374px]:text-base leading-none tabular-nums ${isPositive ? "text-[#7DFF62]" : "text-red-400"}`}>
                             {formatProfit(player.profit)}
                           </span>
                           <Sparkline data={player.trend} positive={isPositive} width={56} height={18} />
@@ -456,7 +456,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                               {verified && (
                                 <BadgeCheck
                                   size={15}
-                                  className="text-[#39FF14] shrink-0"
+                                  className="text-[#7DFF62] shrink-0"
                                   aria-label="Has a login"
                                 />
                               )}
@@ -487,13 +487,13 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                             </p>
                             <div className="flex items-center gap-1.5 mt-1">
                               {isPositive ? (
-                                <TrendingUp size={14} className="text-[#39FF14] shrink-0" />
+                                <TrendingUp size={14} className="text-[#7DFF62] shrink-0" />
                               ) : (
                                 <TrendingDown size={14} className="text-red-400 shrink-0" />
                               )}
                               <span
                                 className={`font-black text-2xl leading-none tabular-nums truncate ${
-                                  isPositive ? "text-[#39FF14]" : "text-red-400"
+                                  isPositive ? "text-[#7DFF62]" : "text-red-400"
                                 }`}
                               >
                                 {formatProfit(player.profit)}
@@ -513,7 +513,7 @@ export default function PlayersClient({ games: rawGames, aliasPairs, avatarMap: 
                             </div>
                             <div className="mt-1.5 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.6)]"
+                                className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-cyan-300 shadow-[0_0_8px_rgba(232,201,143,0.6)]"
                                 style={{ width: `${player.winRate}%` }}
                               />
                             </div>
@@ -583,18 +583,18 @@ function WinRateRing({
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="#22d3ee"
+            stroke="#E8C98F"
             strokeWidth={stroke}
             strokeLinecap="round"
             strokeDasharray={`${filled} ${c}`}
-            style={{ filter: "drop-shadow(0 0 3px rgba(34,211,238,0.7))" }}
+            style={{ filter: "drop-shadow(0 0 3px rgba(232,201,143,0.7))" }}
           />
         )}
       </svg>
       {children}
       <span
         aria-hidden
-        className={`absolute left-1/2 -translate-x-1/2 -bottom-1.5 rounded-full border border-cyan-400/40 bg-[#0E1117]/95 font-black tabular-nums text-cyan-300 leading-none ${
+        className={`absolute left-1/2 -translate-x-1/2 -bottom-1.5 rounded-full border border-cyan-400/40 bg-[#070909]/95 font-black tabular-nums text-cyan-300 leading-none ${
           size >= 70 ? "text-xs px-1.5 py-[3px]" : "text-xs px-1 py-px"
         }`}
       >
@@ -610,7 +610,7 @@ function WinRateRing({
             boxShadow: `0 0 10px rgba(${medal.rgb},0.55)`,
           }}
         >
-          <Crown size={size >= 70 ? 12 : 10} className="text-[#0E1117]" strokeWidth={2.5} />
+          <Crown size={size >= 70 ? 12 : 10} className="text-[#070909]" strokeWidth={2.5} />
         </span>
       )}
     </div>

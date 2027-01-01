@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/lib/groups/nav";
-import { CalendarClock, History, Spade } from "lucide-react";
+import { CalendarClock, History, Spade } from "@/components/icons";
 import { verifyRsvpActionToken } from "@/lib/rsvp-action-token";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { groupOfAnswerLink } from "@/lib/groups/who";
@@ -136,8 +136,8 @@ export default async function RsvpTokenPage({
         serial={first.date}
         top={
           <>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/60">{groupName ? `${groupName} invites you to` : <>You&apos;re invited to</>}</p>
-            <h1 className="mt-1.5 text-3xl font-black uppercase tracking-tight leading-none bg-gradient-to-r from-[#39FF14] via-[#7CFF5B] to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(57,255,20,0.35)]">
+            <p className="text-xs font-bold text-white/60">{groupName ? `${groupName} invites you to` : <>You&apos;re invited to</>}</p>
+            <h1 className="mt-1.5 text-3xl font-black tracking-tight leading-none bg-gradient-to-r from-[#7DFF62] via-[#7CFF5B] to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_18px_rgba(57,255,20,0.35)]">
               Poker Night
             </h1>
 
@@ -151,12 +151,12 @@ export default async function RsvpTokenPage({
 
                 <dl className="mt-5 grid grid-cols-2 divide-x divide-white/10 rounded-2xl border border-white/10 bg-black/25">
                   <div className="px-3 py-3">
-                    <dt className="text-xs font-bold uppercase tracking-[0.16em] text-white/55">Doors</dt>
+                    <dt className="text-xs font-bold text-white/55">Doors</dt>
                     <dd className="mt-1 text-lg font-black tabular-nums text-white">{first.startTime ?? "TBC"}</dd>
                   </div>
                   <div className="px-3 py-3">
-                    <dt className="text-xs font-bold uppercase tracking-[0.16em] text-white/55">Seats taken</dt>
-                    <dd className="mt-1 text-lg font-black tabular-nums text-[#39FF14]">
+                    <dt className="text-xs font-bold text-white/55">Seats taken</dt>
+                    <dd className="mt-1 text-lg font-black tabular-nums text-[#7DFF62]">
                       {first.inCount !== null ? first.inCount : "–"}
                     </dd>
                   </div>
@@ -220,7 +220,7 @@ function notchMask(edge: "bottom" | "top"): React.CSSProperties {
 
 function TicketShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative flex-1 min-h-0 flex justify-center overflow-auto px-5 sm:px-6 py-10 bg-[radial-gradient(circle_at_50%_0%,_rgba(57,255,20,0.10)_0%,_rgba(14,17,23,1)_55%)]">
+    <main className="relative flex-1 min-h-0 flex justify-center overflow-auto px-5 sm:px-6 py-10 bg-[radial-gradient(circle_at_50%_0%,_rgba(57,255,20,0.10)_0%,_rgba(7,9,9,1)_55%)]">
       {/* Soft spotlight behind the ticket */}
       <div
         aria-hidden="true"
@@ -236,7 +236,7 @@ function TicketDate({ label }: { label: string }) {
   const [weekday, ...rest] = label.split(" ");
   return (
     <div className="mt-5">
-      <p className="text-xs font-black uppercase tracking-[0.3em] text-[#39FF14]/80">{weekday}</p>
+      <p className="text-xs font-black text-[#7DFF62]/80">{weekday}</p>
       <p className="mt-1 text-2xl font-black leading-tight text-white">{rest.join(" ")}</p>
     </div>
   );
@@ -262,19 +262,19 @@ function AdmissionTicket({
       {/* Ambient glow under the whole ticket */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute -inset-3 rounded-[2rem] blur-2xl ${live ? "bg-[#39FF14]/[0.07]" : "bg-white/[0.03]"}`}
+        className={`pointer-events-none absolute -inset-3 rounded-[2rem] blur-2xl ${live ? "bg-[#7DFF62]/[0.07]" : "bg-white/[0.03]"}`}
       />
 
       {/* Ticket body */}
       <section
         style={notchMask("bottom")}
         className={`relative overflow-hidden rounded-t-3xl border border-b-0 backdrop-blur-xl px-6 pt-4 pb-7 text-center ${
-          live ? "border-[#39FF14]/25 bg-white/[0.06]" : "border-white/10 bg-white/[0.04]"
+          live ? "border-[#7DFF62]/25 bg-white/[0.06]" : "border-white/10 bg-white/[0.04]"
         }`}
       >
         <div
           aria-hidden="true"
-          className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${live ? "via-[#39FF14]/80" : "via-white/25"}`}
+          className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${live ? "via-[#7DFF62]/80" : "via-white/25"}`}
         />
         {/* Faint guilloché-style diagonal pattern */}
         <div
@@ -282,10 +282,10 @@ function AdmissionTicket({
           className="pointer-events-none absolute inset-0 opacity-[0.05] bg-[repeating-linear-gradient(135deg,_#fff_0_1px,_transparent_1px_9px)]"
         />
 
-        <div className="relative flex items-center justify-between border-b border-dashed border-white/10 pb-3 mb-5 font-mono text-xs font-bold uppercase tracking-[0.2em]">
-          <span className={live ? "text-[#39FF14]" : "text-white/55"}>Admit one</span>
+        <div className="relative flex items-center justify-between border-b border-dashed border-white/10 pb-3 mb-5 font-mono text-xs font-bold">
+          <span className={live ? "text-[#7DFF62]" : "text-white/55"}>Admit one</span>
           <span className="flex items-center gap-1.5 text-white/50">
-            <Spade size={11} aria-hidden="true" className={live ? "text-[#39FF14]/70" : "text-white/50"} fill="currentColor" />
+            <Spade size={11} aria-hidden="true" className={live ? "text-[#7DFF62]/70" : "text-white/50"} fill="currentColor" />
             No. {serialNo}
           </span>
         </div>
@@ -296,11 +296,11 @@ function AdmissionTicket({
       {/* Perforation: semicircle outlines + dashed tear line */}
       <div aria-hidden="true" className="relative h-0">
         <span
-          className={`absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border [clip-path:inset(0_0_0_50%)] ${live ? "border-[#39FF14]/25" : "border-white/10"}`}
+          className={`absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border [clip-path:inset(0_0_0_50%)] ${live ? "border-[#7DFF62]/25" : "border-white/10"}`}
           style={{ width: NOTCH * 2, height: NOTCH * 2 }}
         />
         <span
-          className={`absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 rounded-full border [clip-path:inset(0_50%_0_0)] ${live ? "border-[#39FF14]/25" : "border-white/10"}`}
+          className={`absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 rounded-full border [clip-path:inset(0_50%_0_0)] ${live ? "border-[#7DFF62]/25" : "border-white/10"}`}
           style={{ width: NOTCH * 2, height: NOTCH * 2 }}
         />
         <span
@@ -313,7 +313,7 @@ function AdmissionTicket({
       <section
         style={notchMask("top")}
         className={`relative rounded-b-3xl border border-t-0 backdrop-blur-xl px-6 pt-6 pb-6 text-center ${
-          live ? "border-[#39FF14]/25 bg-white/[0.035]" : "border-white/10 bg-white/[0.025]"
+          live ? "border-[#7DFF62]/25 bg-white/[0.035]" : "border-white/10 bg-white/[0.025]"
         }`}
       >
         {stub}
@@ -340,7 +340,7 @@ function ExpiredCard({ calendar = "/games/poll" }: { calendar?: string }) {
             {/* "Void" stamp across the ticket */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-0 -top-1 rotate-12 rounded-md border-2 border-red-400/50 px-2 py-0.5 font-mono text-xs font-black uppercase tracking-[0.2em] text-red-400/60"
+              className="pointer-events-none absolute right-0 -top-1 rotate-12 rounded-md border-2 border-red-400/50 px-2 py-0.5 font-mono text-xs font-black text-red-400/60"
             >
               Void
             </span>
@@ -349,7 +349,7 @@ function ExpiredCard({ calendar = "/games/poll" }: { calendar?: string }) {
         stub={
           <Link
             href={calendar}
-            className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#39FF14] px-5 py-3 text-sm font-black uppercase tracking-widest text-black transition-shadow hover:shadow-[0_0_30px_rgba(57,255,20,0.35)]"
+            className="inline-flex w-full min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#7DFF62] px-5 py-3 text-sm font-black text-black transition-shadow hover:shadow-[0_0_30px_rgba(57,255,20,0.35)]"
           >
             <CalendarClock size={18} aria-hidden="true" />
             Open the calendar

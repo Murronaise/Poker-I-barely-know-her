@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Saira } from "next/font/google";
 import { Toaster } from "sonner";
 import NavBar from "@/components/NavBar";
 import PageMoves from "@/components/PageMoves";
@@ -23,14 +23,10 @@ import FreshOnReturn from "@/components/FreshOnReturn";
 import { SITE_URL } from "@/lib/og";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// latin-ext too, for names such as Łukasz.
+const saira = Saira({
+  variable: "--font-saira",
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
@@ -74,7 +70,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0E1117",
+  themeColor: "#070909",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -88,12 +84,12 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      className={`${saira.variable} antialiased`}
     >
-      <body className="min-h-dvh md:h-dvh md:overflow-hidden overflow-x-hidden flex flex-col bg-[#0E1117] text-[#FAFAFA] safe-px">
+      <body className="min-h-dvh md:h-dvh md:overflow-hidden overflow-x-hidden flex flex-col bg-[#070909] text-[#FBF2E0] safe-px">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:bg-[#39FF14] focus:text-black focus:font-black focus:px-3 focus:py-2 focus:rounded-md"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[200] focus:bg-[#7DFF62] focus:text-black focus:font-black focus:px-3 focus:py-2 focus:rounded-md"
         >
           Skip to main content
         </a>

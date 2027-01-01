@@ -11,7 +11,7 @@ import { symbolHere } from "@/lib/groups/settings";
 import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, RotateCcw, Undo2, X } from "lucide-react";
+import { Check, RotateCcw, Undo2, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoneyPence } from "@/lib/money";
 import { payOut, penceFromText, splitPots, winnersOf } from "@/lib/side-pots";
@@ -128,7 +128,7 @@ export default function SidePotsSheet({
               return (
                 <li
                   key={p.name}
-                  className={`flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#050709]/60 p-1.5 pl-2 transition-opacity ${folded ? "opacity-60" : ""}`}
+                  className={`flex items-center gap-2 rounded-xl border border-white/[0.07] bg-[#070909]/60 p-1.5 pl-2 transition-opacity ${folded ? "opacity-60" : ""}`}
                 >
                   <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={28} className="shrink-0 rounded-full" />
                   <span className="min-w-0 flex-1 truncate text-[15px] font-bold">{p.name}</span>
@@ -155,7 +155,7 @@ export default function SidePotsSheet({
                       className={`h-11 w-full rounded-xl border bg-black/50 pl-6 pr-2.5 text-right text-base font-black tabular-nums focus:outline-none focus:ring-1 ${
                         wrong
                           ? "border-red-500/70 text-red-400 focus:ring-red-500"
-                          : "border-white/10 focus:border-[#39FF14] focus:ring-[#39FF14]"
+                          : "border-white/10 focus:border-[#7DFF62] focus:ring-[#7DFF62]"
                       }`}
                     />
                   </div>
@@ -229,7 +229,7 @@ export default function SidePotsSheet({
               {paid.each.map((e) => (
                 <li key={e.name} className="flex items-baseline justify-between gap-3 py-0.5">
                   <span className="truncate text-[15px] font-bold">{e.name}</span>
-                  <span className="text-lg font-black tabular-nums text-[#39FF14]">{formatMoneyPence(e.pence)}</span>
+                  <span className="text-lg font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(e.pence)}</span>
                 </li>
               ))}
             </ul>

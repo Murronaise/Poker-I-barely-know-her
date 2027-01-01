@@ -6,7 +6,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -45,7 +45,7 @@ function changesFrom(now: Now, d: Draft): SettingsChange {
   return out;
 }
 
-const PICKED = "border-[#39FF14]/70 bg-[#39FF14]/15 text-[#39FF14] shadow-[0_0_16px_rgba(57,255,20,0.2)]";
+const PICKED = "border-[#7DFF62]/70 bg-[#7DFF62]/15 text-[#7DFF62] shadow-[0_0_16px_rgba(57,255,20,0.2)]";
 const NOT_PICKED = "border-white/15 bg-black/30 text-white/75 hover:border-white/40 hover:text-white";
 const BOX = "w-full min-h-12 rounded-xl border border-white/15 bg-black/35 px-3.5 text-base font-bold text-white transition-colors focus:border-cyan-400/70 focus:outline-none";
 
@@ -90,10 +90,10 @@ function People({ members, picked, pick, labelledBy }: { members: Member[]; pick
         const on = m.id === picked;
         return (
           <button key={m.id} type="button" aria-label={m.name} aria-pressed={on} onClick={() => pick(m.id)} className="w-[4.75rem] shrink-0 rounded-xl py-1 text-center">
-            <span className={`mx-auto block size-14 rounded-full border-2 transition-[border-color,box-shadow] ${on ? "border-[#39FF14] shadow-[0_0_18px_rgba(57,255,20,0.4)]" : "border-white/20"}`}>
+            <span className={`mx-auto block size-14 rounded-full border-2 transition-[border-color,box-shadow] ${on ? "border-[#7DFF62] shadow-[0_0_18px_rgba(57,255,20,0.4)]" : "border-white/20"}`}>
               <PlayerAvatar name={m.name} avatarUrl={m.avatarUrl} size={52} className="rounded-full" />
             </span>
-            <span className={`mt-1.5 block truncate text-sm font-bold ${on ? "text-[#39FF14]" : "text-white/70"}`}>{m.name}</span>
+            <span className={`mt-1.5 block truncate text-sm font-bold ${on ? "text-[#7DFF62]" : "text-white/70"}`}>{m.name}</span>
           </button>
         );
       })}
@@ -105,7 +105,7 @@ function People({ members, picked, pick, labelledBy }: { members: Member[]; pick
 function Words({ children }: { children: string }) {
   return (
     <AnimatePresence initial={false}>
-      <motion.span key={children} initial={{ color: "#39FF14" }} animate={{ color: "#f0fff4" }} transition={{ duration: 0.7 }}>{children}</motion.span>
+      <motion.span key={children} initial={{ color: "#7DFF62" }} animate={{ color: "#f0fff4" }} transition={{ duration: 0.7 }}>{children}</motion.span>
     </AnimatePresence>
   );
 }
@@ -187,7 +187,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
         </Question>
       </Part>
 
-      <Part title="Money" dot="text-[#39FF14]">
+      <Part title="Money" dot="text-[#7DFF62]">
         <Question title="Who holds the money?" why="Losers pay them and they pay the winners. Nights so far stay with whoever held it then.">
           {(id) => <People labelledBy={id} members={members} picked={d.banker} pick={(banker) => set({ banker })} />}
         </Question>
@@ -227,7 +227,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
                 <label key={key} className="min-w-0 text-sm font-bold text-white/70">
                   {label}
                   <span className="relative mt-1 block">
-                    <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-base font-black text-[#39FF14]">{symbol}</span>
+                    <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-base font-black text-[#7DFF62]">{symbol}</span>
                     <input inputMode="decimal" value={d[key]} maxLength={7} onChange={(e) => set({ [key]: e.target.value })} className={`${BOX} pl-7 pr-1 tabular-nums`} />
                   </span>
                 </label>
@@ -302,7 +302,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
             animate={{ y: 0 }}
             exit={{ y: "120%" }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-[45] border-t border-[#39FF14]/25 bg-[#0b0e14]/90 px-4 py-3 backdrop-blur-xl md:bottom-0"
+            className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-[45] border-t border-[#7DFF62]/25 bg-[#0b0e14]/90 px-4 py-3 backdrop-blur-xl md:bottom-0"
           >
             <div className="mx-auto max-w-xl">
               {wrong && <p role="alert" className="mb-2 text-[15px] font-bold leading-snug text-amber-300">{wrong}</p>}
@@ -310,7 +310,7 @@ export default function GroupSettingsForm({ now, members, lockIn, canOpen }: { n
                 <button type="button" disabled={saving} onClick={() => setD(draftOf(kept))} className="min-h-12 rounded-xl border border-white/15 bg-white/5 text-base font-bold text-white/85 transition-colors hover:border-white/40 disabled:opacity-50">
                   Undo
                 </button>
-                <button type="button" disabled={saving || !!wrong} onClick={() => void save()} className="min-h-12 rounded-xl bg-[#39FF14] text-base font-black text-[#04140a] shadow-[0_0_24px_rgba(57,255,20,0.35)] transition-[box-shadow,opacity] hover:shadow-[0_0_30px_rgba(57,255,20,0.55)] disabled:opacity-40 disabled:shadow-none">
+                <button type="button" disabled={saving || !!wrong} onClick={() => void save()} className="min-h-12 rounded-xl bg-[#7DFF62] text-base font-black text-[#04140a] shadow-[0_0_24px_rgba(57,255,20,0.35)] transition-[box-shadow,opacity] hover:shadow-[0_0_30px_rgba(57,255,20,0.55)] disabled:opacity-40 disabled:shadow-none">
                   {saving ? "Saving…" : "Save changes"}
                 </button>
               </div>

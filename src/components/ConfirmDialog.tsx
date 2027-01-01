@@ -10,7 +10,7 @@
 import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "@/lib/groups/nav";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, HelpCircle } from "lucide-react";
+import { AlertTriangle, HelpCircle } from "@/components/icons";
 import { hasNoRealEmail } from "@/lib/no-email";
 
 export type ConfirmOptions = {
@@ -42,13 +42,13 @@ const TONES = {
     border: "border-red-500/30",
     icon: "border-red-400/30 bg-red-400/10 text-red-400",
     button:
-      "border-red-500/50 bg-red-500/20 text-red-300 hover:bg-red-500/30 hover:shadow-[0_0_20px_rgba(239,68,68,0.35)]",
+      "border-red-500/50 bg-red-500/20 text-red-300 hover:bg-red-500/30 hover:shadow-[0_0_20px_rgba(255,111,97,0.35)]",
   },
   normal: {
-    border: "border-[#39FF14]/30",
-    icon: "border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]",
+    border: "border-[#7DFF62]/30",
+    icon: "border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]",
     button:
-      "border-[#39FF14]/50 bg-[#39FF14]/15 text-[#39FF14] hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.35)]",
+      "border-[#7DFF62]/50 bg-[#7DFF62]/15 text-[#7DFF62] hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.35)]",
   },
 } as const;
 
@@ -105,7 +105,7 @@ function ConfirmDialog({ options, onAnswer }: { options: ConfirmOptions; onAnswe
         exit={{ scale: 0.97, y: 6 }}
         transition={{ type: "spring", damping: 24, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-sm rounded-3xl border bg-[#0E1117] p-6 shadow-[0_0_50px_rgba(0,0,0,0.6)] ${look.border}`}
+        className={`w-full max-w-sm rounded-3xl border bg-[#070909] p-6 shadow-[0_0_50px_rgba(0,0,0,0.6)] ${look.border}`}
       >
         <div className={`mb-4 inline-flex rounded-xl border p-2.5 ${look.icon}`}>
           <Icon size={22} aria-hidden="true" />

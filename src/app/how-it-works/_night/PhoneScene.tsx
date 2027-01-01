@@ -168,7 +168,7 @@ export default function PhoneScene() {
             aria-selected={i === open}
             tabIndex={i === open ? 0 : -1}
             onClick={() => setOpen(i)}
-            className={`min-h-11 rounded-xl text-[15px] font-bold leading-tight transition-colors ${i === open ? "bg-[#39FF14]/15 text-[#39FF14]" : "text-(--dim)"}`}
+            className={`min-h-11 rounded-xl text-[15px] font-bold leading-tight transition-colors ${i === open ? "bg-[#7DFF62]/15 text-[#7DFF62]" : "text-(--dim)"}`}
           >
             {name}
           </button>

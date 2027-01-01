@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronRight, MessageCircle } from "lucide-react";
+import { Check, ChevronRight, MessageCircle } from "@/components/icons";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import EmptyNote from "@/components/EmptyNote";
@@ -104,7 +104,7 @@ export default function OwedBoard({
         <Title className={`font-black leading-none tracking-tight ${first ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl"}`}>Who owes {to ?? "you"}</Title>
         {open.length > 0 && (
           <p className="mt-2 text-lg text-white/75" aria-live="polite">
-            <span className="font-black tabular-nums text-[#39FF14]">{formatMoneyPence(total)}</span> to come from{" "}
+            <span className="font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(total)}</span> to come from{" "}
             {open.length === 1 ? open[0].name : `${open.length} players`}
           </p>
         )}
@@ -142,7 +142,7 @@ export default function OwedBoard({
                       type="button"
                       disabled={saving !== null}
                       onClick={() => void paid(d)}
-                      className="inline-flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#39FF14]/50 bg-[#39FF14]/15 px-2 text-sm font-black text-[#39FF14] min-[360px]:text-[15px] transition-all hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] active:translate-y-px disabled:opacity-50"
+                      className="inline-flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#7DFF62]/50 bg-[#7DFF62]/15 px-2 text-sm font-black text-[#7DFF62] min-[360px]:text-[15px] transition-all hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] active:translate-y-px disabled:opacity-50"
                     >
                       <Check size={18} strokeWidth={3} aria-hidden="true" />
                       {busy ? (saving.of > 1 ? `Saving ${saving.done + 1} of ${saving.of}` : "Saving…") : "They've paid"}
@@ -167,10 +167,10 @@ export default function OwedBoard({
                       <li key={`${n.gameId}:${n.playedAs}`}>
                         <Link
                           href={`/games/history/${encodeURIComponent(n.gameId)}?tab=payments`}
-                          className="flex min-h-11 items-center justify-between gap-3 text-[15px] hover:text-[#39FF14]"
+                          className="flex min-h-11 items-center justify-between gap-3 text-[15px] hover:text-[#7DFF62]"
                         >
                           <span>{n.date}</span>
-                          <span className={`font-bold tabular-nums ${n.pence > 0 ? "text-[#39FF14]" : "text-white/85"}`}>
+                          <span className={`font-bold tabular-nums ${n.pence > 0 ? "text-[#7DFF62]" : "text-white/85"}`}>
                             {n.pence > 0 ? `${to ? `${to} owes` : "You owe"} them ${formatMoneyPence(n.pence)}` : formatMoneyPence(-n.pence)}
                           </span>
                         </Link>

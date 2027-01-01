@@ -98,8 +98,8 @@ export default function PlayerAvatar({
     >
       <span className="relative block h-full w-full overflow-hidden rounded-[inherit]">
         <svg viewBox="0 0 100 100" role="img" aria-label={name} className="block h-full w-full">
-          <circle cx="50" cy="50" r="50" fill={isSelected ? "#39FF14" : "#0E1117"} />
-          <text x="50" y="50" dy="0.35em" textAnchor="middle" fontSize="42" fontWeight="800" fill={isSelected ? "#000" : "#39FF14"}>
+          <circle cx="50" cy="50" r="50" fill={isSelected ? "#7DFF62" : "#070909"} />
+          <text x="50" y="50" dy="0.35em" textAnchor="middle" fontSize="42" fontWeight="800" fill={isSelected ? "#000" : "#7DFF62"}>
             {avatarLetters(name)}
           </text>
         </svg>

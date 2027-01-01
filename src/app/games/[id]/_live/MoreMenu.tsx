@@ -12,7 +12,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Armchair, ArrowUp, Bomb, BookOpen, Coins, Crown, HandCoins, Layers, MonitorPlay, MoreHorizontal, Palette, Pizza, QrCode, Spade, Timer, Undo2, UserPlus,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 
 export type TableTool =
   | "helper" | "who-wins" | "side-pots" | "shot-clock" | "bomb-pots"
@@ -21,7 +21,7 @@ export type TableTool =
   | "fix" | "pretend-rebuy";
 
 type Item = { tool: TableTool; label: string; icon: LucideIcon; tone: string };
-const GREY = "text-white/65", GREEN = "text-[#39FF14]", GOLD = "text-amber-300", CYAN = "text-cyan-300", ORANGE = "text-orange-300";
+const GREY = "text-white/65", GREEN = "text-[#7DFF62]", GOLD = "text-amber-300", CYAN = "text-cyan-300", ORANGE = "text-orange-300";
 
 const GROUPS: { title: string; items: Item[] }[] = [
   {
@@ -119,7 +119,7 @@ export default function MoreMenu({
   // felt face as the timer card and roster, with each tool's icon sat in a
   // sunk chip-tray well.
   const item =
-    "min-w-0 text-left px-1.5 min-h-11 rounded-xl text-[13px] font-bold leading-tight text-white/85 hover:bg-[#39FF14]/[0.06] hover:text-white active:bg-[#39FF14]/10 flex items-center gap-2 transition-colors";
+    "min-w-0 text-left px-1.5 min-h-11 rounded-xl text-[13px] font-bold leading-tight text-white/85 hover:bg-[#7DFF62]/[0.06] hover:text-white active:bg-[#7DFF62]/10 flex items-center gap-2 transition-colors";
   const wellBase =
     "inline-flex items-center justify-center w-7 h-7 shrink-0 rounded-full border shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]";
   const well = `${wellBase} border-white/[0.08] bg-black/50`;

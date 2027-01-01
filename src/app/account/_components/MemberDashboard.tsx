@@ -7,7 +7,7 @@
 
 import Link from "@/lib/groups/nav";
 import { hostHere } from "@/lib/groups/settings";
-import { UserX, BadgeCheck, Camera, ChevronRight } from "lucide-react";
+import { UserX, BadgeCheck, Camera, ChevronRight } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import WelcomeCard from "@/components/WelcomeCard";
 import AccountBalance from "@/components/AccountBalance";
@@ -82,7 +82,7 @@ export default function MemberDashboard({
         <div className="relative mb-6">
         <Link
           href={profileHref}
-          className="group relative block overflow-hidden rounded-2xl border border-[#39FF14]/30 hover:border-[#39FF14]/60 bg-[linear-gradient(135deg,rgba(57,255,20,0.10)_0%,rgba(255,255,255,0.04)_45%,rgba(34,211,238,0.08)_100%)] backdrop-blur-xl shadow-[0_0_30px_rgba(57,255,20,0.08)] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-[border-color,box-shadow] animate-fade-up"
+          className="group relative block overflow-hidden rounded-2xl border border-[#7DFF62]/30 hover:border-[#7DFF62]/60 bg-[linear-gradient(135deg,rgba(57,255,20,0.10)_0%,rgba(255,255,255,0.04)_45%,rgba(232,201,143,0.08)_100%)] backdrop-blur-xl shadow-[0_0_30px_rgba(57,255,20,0.08)] hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-[border-color,box-shadow] animate-fade-up"
         >
           <FoilEdge />
           {/* Faint suit watermark — decoration only. */}
@@ -91,23 +91,23 @@ export default function MemberDashboard({
           </span>
           <div className="flex items-stretch">
             <div className="flex-1 min-w-0 flex items-center gap-4 p-4 md:p-5">
-              <div className="relative shrink-0 rounded-full p-[2px] bg-[conic-gradient(from_200deg,#39FF14,#22d3ee,#39FF14_60%,rgba(57,255,20,0.2),#39FF14)] shadow-[0_0_18px_rgba(57,255,20,0.35)]">
+              <div className="relative shrink-0 rounded-full p-[2px] bg-[conic-gradient(from_200deg,#7DFF62,#E8C98F,#7DFF62_60%,rgba(57,255,20,0.2),#7DFF62)] shadow-[0_0_18px_rgba(57,255,20,0.35)]">
                 <PlayerAvatar
                   name={displayName}
                   avatarUrl={avatarUrl}
                   size={60}
-                  className="rounded-full border-2 border-[#0E1117] shrink-0"
+                  className="rounded-full border-2 border-[#070909] shrink-0"
                 />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex items-center gap-1 text-xs font-black text-black bg-[#39FF14] rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.5)]">
+                  <span className="inline-flex items-center gap-1 text-xs font-black text-black bg-[#7DFF62] rounded-full px-2 py-0.5 shadow-[0_0_10px_rgba(57,255,20,0.5)]">
                     <BadgeCheck size={11} aria-hidden="true" />
                     Verified
                   </span>
                   <span aria-hidden="true" className="text-xs tracking-[0.3em] text-white/25">♠♥♦♣</span>
                 </div>
-                <p className="text-xl md:text-2xl font-black tracking-tight leading-tight group-hover:text-[#39FF14] transition-colors truncate">
+                <p className="text-xl md:text-2xl font-black tracking-tight leading-tight group-hover:text-[#7DFF62] transition-colors truncate">
                   {displayName}
                 </p>
                 {gamesLoaded ? (
@@ -123,11 +123,11 @@ export default function MemberDashboard({
             </div>
             {/* Stub: perforated edge + session count, like a ticket tear-off. */}
             <div className="relative shrink-0 w-20 sm:w-24 flex flex-col items-center justify-center gap-1 border-l border-dashed border-white/15 bg-black/20 px-2">
-              <span aria-hidden="true" className="absolute -top-2 -left-2 w-4 h-4 rounded-full bg-[#0E1117] border border-[#39FF14]/30" />
-              <span aria-hidden="true" className="absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-[#0E1117] border border-[#39FF14]/30" />
+              <span aria-hidden="true" className="absolute -top-2 -left-2 w-4 h-4 rounded-full bg-[#070909] border border-[#7DFF62]/30" />
+              <span aria-hidden="true" className="absolute -bottom-2 -left-2 w-4 h-4 rounded-full bg-[#070909] border border-[#7DFF62]/30" />
               {gamesLoaded && sessionCount > 0 ? (
                 <>
-                  <span className="text-2xl md:text-3xl font-black leading-none text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)] tabular-nums">
+                  <span className="text-2xl md:text-3xl font-black leading-none text-[#7DFF62] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)] tabular-nums">
                     {sessionCount}
                   </span>
                   <span className="text-sm font-black text-white/70">
@@ -135,11 +135,11 @@ export default function MemberDashboard({
                   </span>
                 </>
               ) : gamesLoaded ? (
-                <span className="text-sm font-black text-[#39FF14] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)]">New</span>
+                <span className="text-sm font-black text-[#7DFF62] drop-shadow-[0_0_8px_rgba(57,255,20,0.5)]">New</span>
               ) : (
                 <span className="text-sm font-black text-white/70 text-center">Profile</span>
               )}
-              <span className="inline-flex items-center text-sm font-black text-white/70 group-hover:text-[#39FF14] transition-colors mt-1">
+              <span className="inline-flex items-center text-sm font-black text-white/70 group-hover:text-[#7DFF62] transition-colors mt-1">
                 View
                 <ChevronRight size={12} aria-hidden="true" />
               </span>
@@ -152,7 +152,7 @@ export default function MemberDashboard({
           aria-label={avatarUrl ? "Change your photo" : "Add a photo"}
           className="absolute left-[46px] md:left-[50px] top-1/2 flex h-11 w-11 items-center justify-center rounded-full"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#0E1117] bg-[#39FF14] text-black">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#070909] bg-[#7DFF62] text-black">
             <Camera size={14} strokeWidth={2.5} aria-hidden="true" />
           </span>
         </Link>

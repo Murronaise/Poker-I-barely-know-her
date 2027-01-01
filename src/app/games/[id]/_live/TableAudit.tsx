@@ -1,4 +1,4 @@
-import { Coins } from "lucide-react";
+import { Coins } from "@/components/icons";
 import { formatSessionTime, type PlayerState } from "./types";
 import { formatMoney } from "@/lib/money";
 
@@ -37,7 +37,7 @@ export default function TableAudit({
         className="absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
       />
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/60 px-2.5 py-0.5 text-white/85 font-bold text-sm shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#070909]/60 px-2.5 py-0.5 text-white/85 font-bold text-sm shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
           <Coins size={11} className="text-cyan-400/80" />
           The money
         </h3>
@@ -58,7 +58,7 @@ export default function TableAudit({
       <div className="grid grid-cols-2 gap-2">
         <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none`}>
           <span className="text-xs font-bold text-white/65 mb-1">Buy-ins</span>
-          <span className="text-sm font-black tabular-nums text-[#39FF14] truncate">{formatMoney(totalBuyIns)}</span>
+          <span className="text-sm font-black tabular-nums text-[#7DFF62] truncate">{formatMoney(totalBuyIns)}</span>
         </div>
         <div className={`${well} px-2.5 py-1.5 flex flex-col leading-none`}>
           <span className="text-xs font-bold text-white/65 mb-1">Cashed out</span>
@@ -74,7 +74,7 @@ export default function TableAudit({
           />
           On the table
         </span>
-        <span className="font-black text-lg text-cyan-400 tabular-nums drop-shadow-[0_0_10px_rgba(34,211,238,0.45)]">
+        <span className="font-black text-lg text-cyan-400 tabular-nums drop-shadow-[0_0_10px_rgba(232,201,143,0.45)]">
           {formatMoney(totalBuyIns - totalCashOuts)}
         </span>
       </div>
@@ -83,7 +83,7 @@ export default function TableAudit({
         <div className="flex justify-between items-center text-sm font-bold text-white/85">
           <span>Still in</span>
           <span className="tabular-nums">
-            <span className="text-[#39FF14]/90">{stillIn.length}</span> / {players.length}
+            <span className="text-[#7DFF62]/90">{stillIn.length}</span> / {players.length}
           </span>
         </div>
         <div
@@ -91,7 +91,7 @@ export default function TableAudit({
           className="h-1.5 rounded-full bg-black/50 shadow-[inset_0_1px_2px_rgba(0,0,0,0.7)] overflow-hidden"
         >
           <div
-            className="h-full rounded-full bg-[#39FF14]/70 shadow-[0_0_8px_rgba(57,255,20,0.5)] transition-[width] duration-500"
+            className="h-full rounded-full bg-[#7DFF62]/70 shadow-[0_0_8px_rgba(57,255,20,0.5)] transition-[width] duration-500"
             style={{ width: `${stillInPct}%` }}
           />
         </div>

@@ -11,7 +11,7 @@ import Image from "next/image";
 import Link from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { Ellipsis } from "lucide-react";
+import { Ellipsis } from "@/components/icons";
 import { toast } from "sonner";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -376,7 +376,7 @@ export default function TournamentBoard({
             <>
               {saveState === "failed" && <p className="mb-2 text-center font-bold text-red-300">That didn&apos;t save. Your night is safe on this phone, and it&apos;ll save itself when you&apos;re back online.</p>}
               {saveState === "already-saved" && (
-                <p className="mb-2 text-center font-bold text-[#f7dc9a]">
+                <p className="mb-2 text-center font-bold text-[#E8C98F]">
                   This night&apos;s already saved.{" "}
                   <Link href={`/games/history/${encodeURIComponent(gameId)}`} className="underline">
                     See it
@@ -420,7 +420,7 @@ export default function TournamentBoard({
           </div>
         </div>
         <div className="relative pb-[5.4rem] [text-shadow:0_2px_12px_#000]">
-          <span className="inline-block rounded-full border border-[#e2b95c]/60 bg-black/70 px-3.5 py-1 text-sm font-extrabold text-[#f7dc9a]">{onBreak ? "Break" : `Level ${level}`}</span>
+          <span className="inline-block rounded-full border border-[#B98A45]/60 bg-black/70 px-3.5 py-1 text-sm font-extrabold text-[#E8C98F]">{onBreak ? "Break" : `Level ${level}`}</span>
           <p className="mt-1 text-[5.4rem] font-black leading-none tracking-tighter tabular-nums">{clock.formatTime(timeLeft)}</p>
           <p className="mt-1.5 text-3xl font-black tabular-nums">
             {onBreak ? "Back soon" : `${chipWords(smallBlind)} / ${chipWords(bigBlind)}`}
@@ -428,7 +428,7 @@ export default function TournamentBoard({
           <p className="mt-0.5 text-[15px] font-semibold text-white/90 tabular-nums">
             {nextUp ? `Next: ${chipWords(nextUp.sb)} / ${chipWords(nextUp.bb)}` : "Last level, it repeats"}
           </p>
-          {ante > 0 && <p className="mt-0.5 text-[15px] font-bold text-[#f7dc9a] tabular-nums">Big blind adds a {chipWords(ante)} ante</p>}
+          {ante > 0 && <p className="mt-0.5 text-[15px] font-bold text-[#E8C98F] tabular-nums">Big blind adds a {chipWords(ante)} ante</p>}
         </div>
       </div>
 
@@ -437,10 +437,10 @@ export default function TournamentBoard({
         <dl className="grid grid-cols-3 gap-2 text-center tabular-nums">
           {[
             [`${left.length} of ${names.length}`, "still in", ""],
-            [cupMoney(pool), "prizes", "text-[#f0cd7a]"],
+            [cupMoney(pool), "prizes", "text-[#E8C98F]"],
             [chipWords(averageStack(cup, names)), "average chips", ""],
           ].map(([big, small, tone]) => (
-            <div key={small} className="flex flex-col-reverse rounded-2xl border border-white/15 bg-[#11151c]/95 px-1 py-2">
+            <div key={small} className="flex flex-col-reverse rounded-2xl border border-white/15 bg-[#15171A]/95 px-1 py-2">
               <dt className="text-[13px] text-white/70">{small}</dt>
               <dd className={`text-xl font-black leading-tight ${tone}`}>{big}</dd>
             </div>
@@ -461,7 +461,7 @@ export default function TournamentBoard({
               const again = entriesOf(cup, s.name) - 1;
               const note = [kos > 0 ? `${kos} knock-out${kos === 1 ? "" : "s"}` : "", again > 0 ? `${kos > 0 ? "b" : "B"}ought back in${again > 1 ? ` ${again} times` : ""}` : "", hasToppedUp(cup, s.name) ? `${kos + again > 0 ? "t" : "T"}opped up` : ""].filter(Boolean).join(", ");
               return (
-                <li key={s.name} className="flex min-h-[3.6rem] items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0b0d11]/85 py-1.5 pl-2.5 pr-2">
+                <li key={s.name} className="flex min-h-[3.6rem] items-center gap-2.5 rounded-2xl border border-white/10 bg-[#070909]/85 py-1.5 pl-2.5 pr-2">
                   <PlayerAvatar name={s.name} avatarUrl={s.avatar_url} size={38} />
                   <span className="min-w-0 flex-1">
                     <b className="block truncate text-base font-bold leading-tight">{s.name}</b>
@@ -478,18 +478,18 @@ export default function TournamentBoard({
         <p className="mb-4 mt-3 flex flex-wrap gap-x-5 gap-y-1 px-1 text-[15px] font-semibold tabular-nums text-white/90">
           {prizes.map((p, i) => (
             <span key={i}>
-              <span className="text-[#f0cd7a]">{ordinal(i + 1)}</span> {cupMoney(p)}
+              <span className="text-[#E8C98F]">{ordinal(i + 1)}</span> {cupMoney(p)}
             </span>
           ))}
         </p>
       </div>
 
-      <div className="sticky bottom-0 z-20 mt-auto border-t border-white/10 bg-[#0e1117]/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5">
+      <div className="sticky bottom-0 z-20 mt-auto border-t border-white/10 bg-[#070909]/95 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5">
         <div className="mx-auto grid max-w-2xl grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={clock.toggleTimer}
-            className="min-h-[3.3rem] rounded-2xl border-[1.5px] border-[#39FF14] bg-[#39FF14]/15 text-base font-black text-[#39FF14]"
+            className="min-h-[3.3rem] rounded-2xl border-[1.5px] border-[#7DFF62] bg-[#7DFF62]/15 text-base font-black text-[#7DFF62]"
           >
             {isRunning ? "Pause" : timeLeft === maxTime && level === 1 ? "Start the clock" : "Carry on"}
           </button>

@@ -12,16 +12,16 @@
 import type { ReactNode } from "react";
 import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, KeyRound, LockOpen, Mail, ShieldX, Loader2 } from "lucide-react";
+import { ChevronLeft, KeyRound, LockOpen, Mail, ShieldX, Loader2 } from "@/components/icons";
 import Picture from "@/components/Picture";
 
 export type DoorTone = "green" | "amber" | "red";
 export type DoorEmblem = "keyhole" | "key" | "mail" | "open" | "void" | "checking";
 
 const TONE_HEX: Record<DoorTone, string> = {
-  green: "#39FF14",
+  green: "#7DFF62",
   amber: "#FBBF24",
-  red: "#F87171",
+  red: "#FF6F61",
 };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -70,7 +70,7 @@ export function DoorMedallion({ emblem, tone = "green" }: { emblem: DoorEmblem; 
         viewBox="0 0 80 80"
         className={`absolute inset-0 h-full w-full ${emblem === "checking" ? "animate-[spin_8s_linear_infinite] motion-reduce:animate-none" : ""}`}
       >
-        <circle cx="40" cy="40" r="37" fill="#0E1117" stroke={color} strokeOpacity="0.55" strokeWidth="2" />
+        <circle cx="40" cy="40" r="37" fill="#070909" stroke={color} strokeOpacity="0.55" strokeWidth="2" />
         {Array.from({ length: 8 }, (_, i) => (
           <rect
             key={i}
@@ -127,7 +127,7 @@ export function ClubDoor({
   const color = TONE_HEX[tone];
 
   return (
-    <main className="relative flex-1 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(14,17,23,1)_62%)] text-[#FAFAFA] px-4 pt-16 pb-8">
+    <main className="relative flex-1 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(7,9,9,1)_62%)] text-[#FBF2E0] px-4 pt-16 pb-8">
       {/* Light spilling from under the door */}
       <div
         aria-hidden="true"
@@ -136,7 +136,7 @@ export function ClubDoor({
 
       <Link
         href={backHref}
-        className="absolute top-5 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/60 hover:text-[#39FF14] hover:border-[#39FF14]/40 font-semibold backdrop-blur-xl transition-colors"
+        className="absolute top-5 left-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white/60 hover:text-[#7DFF62] hover:border-[#7DFF62]/40 font-semibold backdrop-blur-xl transition-colors"
       >
         <ChevronLeft size={16} />
         <span>{backLabel}</span>
@@ -158,12 +158,12 @@ export function ClubDoor({
           ) : (
             <DoorMedallion emblem={emblem} tone={tone} />
           )}
-          <div className="over-picture relative mt-4 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-white/55">
+          <div className="over-picture relative mt-4 flex items-center justify-center gap-2 text-xs font-black text-white/55">
             <span className="h-px w-6 bg-gradient-to-r from-transparent to-white/25" />
             <span style={{ color: `${color}CC` }}>{plaque}</span>
             <span className="h-px w-6 bg-gradient-to-l from-transparent to-white/25" />
           </div>
-          <h1 className="over-picture relative mt-2 text-3xl md:text-4xl font-black tracking-tight uppercase leading-none">
+          <h1 className="over-picture relative mt-2 text-3xl md:text-4xl font-black tracking-tight leading-none">
             {title}
           </h1>
           <p className="over-picture relative mt-2 text-white/70 text-base">{subtitle}</p>
@@ -191,7 +191,7 @@ export function ClubDoor({
             className="relative mb-5 flex items-center justify-center gap-2 overflow-hidden rounded-full border border-white/10 bg-black/60 py-1.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.8)]"
           >
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
-            <span className="text-xs font-black uppercase tracking-[0.16em] text-white/60">{slot}</span>
+            <span className="text-xs font-black text-white/60">{slot}</span>
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
           </div>
 
@@ -216,7 +216,7 @@ export function ClubDoor({
 /** Loading screen shown while a page checks whether the visitor is signed in. */
 export function DoorLoading() {
   return (
-    <main className="flex-1 flex flex-col items-center justify-center gap-4 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(14,17,23,1)_62%)] text-[#FAFAFA]">
+    <main className="flex-1 flex flex-col items-center justify-center gap-4 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(7,9,9,1)_62%)] text-[#FBF2E0]">
       <DoorMedallion emblem="checking" />
       <div className="text-white/55 text-sm font-bold">Loading…</div>
     </main>
@@ -227,10 +227,10 @@ export const doorLabelClass =
   "block text-sm font-bold text-white/70 mb-2";
 
 export const doorInputClass =
-  "w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-base text-white placeholder-white/25 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] focus:outline-none focus:border-[#39FF14]/70 focus:ring-2 focus:ring-[#39FF14]/25 transition-colors";
+  "w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-base text-white placeholder-white/25 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] focus:outline-none focus:border-[#7DFF62]/70 focus:ring-2 focus:ring-[#7DFF62]/25 transition-colors";
 
 export const doorPrimaryClass =
-  "group w-full inline-flex items-center justify-center gap-2 bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/60 text-[#39FF14] font-black text-base min-h-12 py-3 rounded-xl transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none";
+  "group w-full inline-flex items-center justify-center gap-2 bg-[#7DFF62]/15 hover:bg-[#7DFF62]/25 border border-[#7DFF62]/60 text-[#7DFF62] font-black text-base min-h-12 py-3 rounded-xl transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none";
 
 export const doorRevealButtonClass =
   "absolute right-0 top-0 h-full w-12 flex items-center justify-center text-white/55 hover:text-white/70 transition-colors";
@@ -242,7 +242,7 @@ export function DoorFooterLink({ prompt, href, cta }: { prompt: string; href: st
       <span>{prompt}</span>
       <Link
         href={href}
-        className="inline-flex items-center gap-1 rounded-full border border-[#39FF14]/30 bg-[#39FF14]/5 px-3 py-1 font-bold text-[#39FF14] hover:bg-[#39FF14]/15 hover:border-[#39FF14]/60 transition-colors"
+        className="inline-flex items-center gap-1 rounded-full border border-[#7DFF62]/30 bg-[#7DFF62]/5 px-3 py-1 font-bold text-[#7DFF62] hover:bg-[#7DFF62]/15 hover:border-[#7DFF62]/60 transition-colors"
       >
         {cta}
       </Link>

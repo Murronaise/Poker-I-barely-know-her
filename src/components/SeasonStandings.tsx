@@ -10,14 +10,14 @@
 
 import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
-import { Trophy, Crown } from "lucide-react";
+import { Trophy, Crown } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayerTagline from "@/components/PlayerTagline";
 import RankMedal from "@/components/RankMedal";
 import { formatMoney } from "@/lib/money";
 import { MIN_NIGHTS_FOR_CHAMPION, type SeasonResult } from "@/lib/seasons";
 
-const GOLD = "#FACC15";
+const GOLD = "#E8C98F";
 
 export default function SeasonStandings({
   result,
@@ -46,13 +46,13 @@ export default function SeasonStandings({
         style={{ background: `linear-gradient(to right, transparent, ${GOLD}cc 35%, rgba(255,255,255,0.5) 50%, ${GOLD}cc 65%, transparent)` }}
       />
 
-      <header className="flex items-stretch border-b border-white/10 bg-[linear-gradient(120deg,rgba(250,204,21,0.08),rgba(0,0,0,0.25)_55%)]">
+      <header className="flex items-stretch border-b border-white/10 bg-[linear-gradient(120deg,rgba(232,201,143,0.08),rgba(0,0,0,0.25)_55%)]">
         <div className="flex items-center gap-3 px-4 py-3 min-w-0 flex-1">
           <div
             className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
             style={{
-              background: "radial-gradient(circle at 35% 30%, rgba(253,230,138,0.35), rgba(250,204,21,0.12) 60%)",
-              boxShadow: "inset 0 0 0 1px rgba(250,204,21,0.5), 0 0 16px rgba(250,204,21,0.25)",
+              background: "radial-gradient(circle at 35% 30%, rgba(253,230,138,0.35), rgba(232,201,143,0.12) 60%)",
+              boxShadow: "inset 0 0 0 1px rgba(232,201,143,0.5), 0 0 16px rgba(232,201,143,0.25)",
             }}
           >
             <Trophy size={18} className="text-yellow-300" />
@@ -74,15 +74,15 @@ export default function SeasonStandings({
           aria-hidden="true"
           className="relative shrink-0 w-[72px] md:w-24 flex flex-col items-center justify-center border-l border-dashed border-white/20 bg-black/30"
         >
-          <span className="absolute -left-[7px] -top-[7px] w-3.5 h-3.5 rounded-full bg-[#0E1117] border border-white/10" />
-          <span className="absolute -left-[7px] -bottom-[7px] w-3.5 h-3.5 rounded-full bg-[#0E1117] border border-white/10" />
-          <span className="text-xl md:text-2xl font-black leading-none text-yellow-300 drop-shadow-[0_0_8px_rgba(250,204,21,0.45)]">
+          <span className="absolute -left-[7px] -top-[7px] w-3.5 h-3.5 rounded-full bg-[#070909] border border-white/10" />
+          <span className="absolute -left-[7px] -bottom-[7px] w-3.5 h-3.5 rounded-full bg-[#070909] border border-white/10" />
+          <span className="text-xl md:text-2xl font-black leading-none text-yellow-300 drop-shadow-[0_0_8px_rgba(232,201,143,0.45)]">
             {season.quarter ? `Q${season.quarter}` : season.year}
           </span>
           <span className="mt-1 text-xs font-black text-white/60">
             {season.quarter ? season.year : "Season"}
           </span>
-          <span className={`mt-1 text-xs font-black ${finished ? "text-white/55" : "text-[#39FF14]"}`}>
+          <span className={`mt-1 text-xs font-black ${finished ? "text-white/55" : "text-[#7DFF62]"}`}>
             {finished ? "Final" : "Live"}
           </span>
         </div>
@@ -111,11 +111,11 @@ export default function SeasonStandings({
             {standings.map((row, i) => {
               const isChampion = champion?.player === row.player;
               const href = `/profile/${encodeURIComponent(row.player.toLowerCase().replace(/ /g, "-"))}`;
-              const netColor = row.net >= 0 ? "text-[#39FF14]" : "text-red-400";
+              const netColor = row.net >= 0 ? "text-[#7DFF62]" : "text-red-400";
               const rankMark = isChampion ? (
                 <span
                   className="inline-flex w-7 h-7 rounded-full items-center justify-center"
-                  style={{ background: "rgba(250,204,21,0.12)", boxShadow: "inset 0 0 0 1px rgba(250,204,21,0.55), 0 0 12px rgba(250,204,21,0.35)" }}
+                  style={{ background: "rgba(232,201,143,0.12)", boxShadow: "inset 0 0 0 1px rgba(232,201,143,0.55), 0 0 12px rgba(232,201,143,0.35)" }}
                 >
                   <Crown size={15} className="text-yellow-400 fill-yellow-400" />
                 </span>
@@ -134,14 +134,14 @@ export default function SeasonStandings({
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute left-0 inset-y-0 w-[3px]"
-                      style={{ background: `linear-gradient(to bottom, transparent, ${GOLD}, transparent)`, boxShadow: "0 0 10px rgba(250,204,21,0.6)" }}
+                      style={{ background: `linear-gradient(to bottom, transparent, ${GOLD}, transparent)`, boxShadow: "0 0 10px rgba(232,201,143,0.6)" }}
                     />
                   )}
                   <Link
                     href={href}
                     aria-label={`Rank ${row.rank}: ${row.player}, net ${formatMoney(row.net, { signed: true })}, ${row.nights} ${row.nights === 1 ? "night" : "nights"}${isChampion ? `, ${badge}` : ""}`}
-                    className={`group block focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#39FF14]/60 hover:bg-white/[0.06] transition-colors ${
-                      isChampion ? "bg-[linear-gradient(90deg,rgba(250,204,21,0.09),rgba(250,204,21,0.015)_60%,transparent)]" : ""
+                    className={`group block focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7DFF62]/60 hover:bg-white/[0.06] transition-colors ${
+                      isChampion ? "bg-[linear-gradient(90deg,rgba(232,201,143,0.09),rgba(232,201,143,0.015)_60%,transparent)]" : ""
                     }`}
                   >
                     {/* Mobile */}
@@ -154,7 +154,7 @@ export default function SeasonStandings({
                         className={`rounded-full border shrink-0 ${isChampion ? "border-yellow-400/70" : "border-white/10"}`}
                       />
                       <div className="flex-1 min-w-0">
-                        <p className="font-bold text-sm truncate group-hover:text-[#39FF14] transition-colors">
+                        <p className="font-bold text-sm truncate group-hover:text-[#7DFF62] transition-colors">
                           {row.player}
                         </p>
                         <PlayerTagline text={taglineMap[row.player]} />
@@ -179,10 +179,10 @@ export default function SeasonStandings({
                           name={row.player}
                           avatarUrl={avatarMap[row.player]}
                           size={40}
-                          className={`rounded-full border group-hover:border-[#39FF14]/50 transition-colors shrink-0 ${isChampion ? "border-yellow-400/70" : "border-white/10"}`}
+                          className={`rounded-full border group-hover:border-[#7DFF62]/50 transition-colors shrink-0 ${isChampion ? "border-yellow-400/70" : "border-white/10"}`}
                         />
                         <div className="min-w-0">
-                          <span className="block font-bold truncate group-hover:text-[#39FF14] transition-colors">
+                          <span className="block font-bold truncate group-hover:text-[#7DFF62] transition-colors">
                             {row.player}
                           </span>
                           <PlayerTagline text={taglineMap[row.player]} />
@@ -225,13 +225,13 @@ function TitlePlate({
   return (
     <div
       aria-hidden="true"
-      className="relative flex items-center gap-3 md:gap-4 px-4 py-3 md:py-4 border-b border-white/10 bg-[radial-gradient(ellipse_at_15%_50%,rgba(250,204,21,0.16),transparent_60%)]"
+      className="relative flex items-center gap-3 md:gap-4 px-4 py-3 md:py-4 border-b border-white/10 bg-[radial-gradient(ellipse_at_15%_50%,rgba(232,201,143,0.16),transparent_60%)]"
     >
       <div
         className="rounded-full p-[2px] shrink-0"
-        style={{ background: "conic-gradient(from 210deg, #FDE68A, #FACC15, #FDE68A, #FACC15, #FDE68A)", boxShadow: "0 0 18px rgba(250,204,21,0.45)" }}
+        style={{ background: "conic-gradient(from 210deg, #E8C98F, #E8C98F, #E8C98F, #E8C98F, #E8C98F)", boxShadow: "0 0 18px rgba(232,201,143,0.45)" }}
       >
-        <PlayerAvatar name={champion.player} avatarUrl={avatarUrl} size={48} className="rounded-full border-2 border-[#0E1117]" festiveHat="gold" />
+        <PlayerAvatar name={champion.player} avatarUrl={avatarUrl} size={48} className="rounded-full border-2 border-[#070909]" festiveHat="gold" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-black text-yellow-300/80">
@@ -242,7 +242,7 @@ function TitlePlate({
           {champion.nights} night{champion.nights === 1 ? "" : "s"} · {champion.wins} win{champion.wins === 1 ? "" : "s"}
         </p>
       </div>
-      <span className={`shrink-0 text-lg md:text-2xl font-black tabular-nums ${champion.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+      <span className={`shrink-0 text-lg md:text-2xl font-black tabular-nums ${champion.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
         {formatMoney(champion.net, { signed: true })}
       </span>
     </div>
@@ -251,12 +251,12 @@ function TitlePlate({
 
 function Badge({ label, finished }: { label: string; finished: boolean }) {
   return finished ? (
-    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-yellow-300/70 bg-[linear-gradient(135deg,rgba(253,230,138,0.3),rgba(250,204,21,0.12))] px-2 py-0.5 text-xs font-black text-yellow-300 shadow-[0_0_12px_rgba(250,204,21,0.35)]">
+    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-yellow-300/70 bg-[linear-gradient(135deg,rgba(253,230,138,0.3),rgba(232,201,143,0.12))] px-2 py-0.5 text-xs font-black text-yellow-300 shadow-[0_0_12px_rgba(232,201,143,0.35)]">
       <Trophy size={10} aria-hidden="true" />
       {label}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-[#39FF14]/50 bg-[#39FF14]/10 px-2 py-0.5 text-xs font-black text-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.25)]">
+    <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-[#7DFF62]/50 bg-[#7DFF62]/10 px-2 py-0.5 text-xs font-black text-[#7DFF62] shadow-[0_0_12px_rgba(57,255,20,0.25)]">
       <Trophy size={10} aria-hidden="true" />
       {label}
     </span>

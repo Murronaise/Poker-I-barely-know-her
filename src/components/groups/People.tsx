@@ -3,7 +3,7 @@
 // Everyone in the group, who's asking to be let in, and the link that lets them.
 
 import { useState } from "react";
-import { ChevronRight, Copy, KeyRound, MessageCircle, UserPlus } from "lucide-react";
+import { ChevronRight, Copy, KeyRound, MessageCircle, UserPlus } from "@/components/icons";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -88,7 +88,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
       {asking.filter((a) => !gone.includes(a.id)).map((a) => (
         <section key={a.id} aria-label={`Is this ${a.name}?`} className={`${WARN} mt-3.5`}>
           <div className="flex items-center gap-3">
-            <Face name={a.name} className="!border-[#facc15]" />
+            <Face name={a.name} className="!border-[#E8C98F]" />
             <p className="min-w-0 flex-1 leading-tight">
               <span className="block text-base font-extrabold">Is this {a.name}?</span>
               <span className="text-[15px] text-white/70 [overflow-wrap:anywhere]">{a.email}, {a.when}</span>
@@ -97,7 +97,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
           <p className="my-3 text-[15px] leading-snug text-white/75">They&apos;ll get {a.name}&apos;s {a.nights} {a.nights === 1 ? "night" : "nights"}, and what&apos;s owed.</p>
           <div className="grid grid-cols-[1fr_1.6fr] gap-2.5">
             <button type="button" disabled={!!busy} onClick={() => void answer(a, false)} className={SMALL}>No</button>
-            <button type="button" disabled={!!busy} onClick={() => void answer(a, true)} className={`${SMALL} !border-transparent !bg-[#39FF14] !text-[#04140a]`}>{busy === a.id ? "One moment…" : `Yes, that's ${a.name}`}</button>
+            <button type="button" disabled={!!busy} onClick={() => void answer(a, true)} className={`${SMALL} !border-transparent !bg-[#7DFF62] !text-[#04140a]`}>{busy === a.id ? "One moment…" : `Yes, that's ${a.name}`}</button>
           </div>
         </section>
       ))}
@@ -137,7 +137,7 @@ export default function People({ group, site, join, people, asking, me, iHost, o
           );
         })}
         <li>
-          <Link href="/players/new" className="flex min-h-[58px] items-center gap-3 text-base font-extrabold transition-colors hover:text-[#39FF14]">
+          <Link href="/players/new" className="flex min-h-[58px] items-center gap-3 text-base font-extrabold transition-colors hover:text-[#7DFF62]">
             <span className="grid size-11 place-items-center rounded-full border-2 border-dashed border-white/30"><UserPlus size={18} aria-hidden="true" /></span>Add a name
           </Link>
         </li>

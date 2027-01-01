@@ -13,7 +13,7 @@
 import Link, { useRouter } from "@/lib/groups/nav";
 import { useTransition, type CSSProperties } from "react";
 import { motion } from "framer-motion";
-import { Swords, ArrowLeftRight, Users, Trophy, ChevronDown, Crown, LineChart } from "lucide-react";
+import { Swords, ArrowLeftRight, Users, Trophy, ChevronDown, Crown, LineChart } from "@/components/icons";
 import StatTile from "@/components/StatTile";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import RivalryChart from "@/components/LazyRivalryChart";
@@ -31,7 +31,7 @@ const tileLabel = "text-sm font-bold text-white/70";
 /** Staggered CSS entrance (`rise-in` in globals.css), so the page shows before its code arrives. */
 const after = (i: number) => ({ "--rise-delay": `${i * 50}ms` }) as CSSProperties;
 
-const netClass = (n: number) => (n > 0.005 ? "text-[#39FF14]" : n < -0.005 ? "text-red-400" : "text-white/70");
+const netClass = (n: number) => (n > 0.005 ? "text-[#7DFF62]" : n < -0.005 ? "text-red-400" : "text-white/70");
 
 /** Hex colour + alpha (0–1) → rgba(), so corner tints follow rival-colors.ts. */
 function tint(hex: string, alpha: number): string {
@@ -142,7 +142,7 @@ function Fighter({
       <span className="relative">
         {leads && (
           <span
-            className="absolute -top-1 -right-1 z-10 inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0E1117] border border-yellow-400/60 shadow-[0_0_12px_rgba(250,204,21,0.45)]"
+            className="absolute -top-1 -right-1 z-10 inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#070909] border border-yellow-400/60 shadow-[0_0_12px_rgba(232,201,143,0.45)]"
             title="Ahead on net"
           >
             <Crown size={13} className="text-yellow-400" aria-hidden="true" />
@@ -156,12 +156,12 @@ function Fighter({
             boxShadow: `0 0 22px ${tint(color, leads ? 0.55 : 0.3)}`,
           }}
         >
-          <span className="block rounded-full bg-[#0E1117] p-0.5">
+          <span className="block rounded-full bg-[#070909] p-0.5">
             <PlayerAvatar name={name} avatarUrl={avatarUrl} size={72} className="rounded-full" />
           </span>
         </span>
       </span>
-      <span className="text-base md:text-2xl font-black tracking-tight truncate max-w-full group-hover:text-[#39FF14] transition-colors">
+      <span className="text-base md:text-2xl font-black tracking-tight truncate max-w-full group-hover:text-[#7DFF62] transition-colors">
         {name}
       </span>
       <span
@@ -237,7 +237,7 @@ export default function RivalsView({
             onClick={() => a && b && go(b, a)}
             disabled={!a || !b}
             aria-label="Swap players"
-            className="shrink-0 w-12 h-12 inline-flex items-center justify-center rounded-full border border-white/20 bg-[#0E1117] text-white/70 hover:text-white hover:border-white/50 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-[color,border-color,box-shadow] disabled:opacity-40"
+            className="shrink-0 w-12 h-12 inline-flex items-center justify-center rounded-full border border-white/20 bg-[#070909] text-white/70 hover:text-white hover:border-white/50 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-[color,border-color,box-shadow] disabled:opacity-40"
             style={{ backgroundImage: `linear-gradient(135deg, ${tint(RIVAL_A_COLOR, 0.18)}, transparent 50%, ${tint(RIVAL_B_COLOR, 0.18)})` }}
           >
             <ArrowLeftRight size={18} />
@@ -307,7 +307,7 @@ export default function RivalsView({
                     boxShadow: `-6px 0 18px ${tint(RIVAL_A_COLOR, 0.3)}, 6px 0 18px ${tint(RIVAL_B_COLOR, 0.3)}`,
                   }}
                 >
-                  <div className="w-full h-full rounded-full bg-[#0E1117] flex flex-col items-center justify-center">
+                  <div className="w-full h-full rounded-full bg-[#070909] flex flex-col items-center justify-center">
                     <span className="text-xs md:text-sm font-black italic tracking-widest text-white/60 leading-none">VS</span>
                     <span className="text-xl md:text-3xl font-black tabular-nums leading-none mt-1 whitespace-nowrap">
                       <span style={{ color: RIVAL_A_COLOR }}>{h2h.aAhead}</span>
@@ -484,8 +484,8 @@ export default function RivalsView({
                   aria-current={active ? "page" : undefined}
                   className={`min-h-11 inline-flex items-stretch overflow-hidden text-sm font-bold rounded-lg border transition-[border-color,box-shadow,color] ${
                     active
-                      ? "bg-[#39FF14]/10 border-[#39FF14]/60 text-white shadow-[0_0_16px_rgba(57,255,20,0.25)]"
-                      : "bg-black/30 border-white/10 text-white/75 hover:border-[#39FF14]/40 hover:text-white hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                      ? "bg-[#7DFF62]/10 border-[#7DFF62]/60 text-white shadow-[0_0_16px_rgba(57,255,20,0.25)]"
+                      : "bg-black/30 border-white/10 text-white/75 hover:border-[#7DFF62]/40 hover:text-white hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
                   }`}
                 >
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5">
@@ -498,7 +498,7 @@ export default function RivalsView({
                   {/* Ticket stub: shared-game count behind a perforated edge. */}
                   <span
                     className={`inline-flex items-center px-2.5 tabular-nums border-l border-dashed ${
-                      active ? "border-[#39FF14]/40 text-[#39FF14]" : "border-white/15 text-white/60"
+                      active ? "border-[#7DFF62]/40 text-[#7DFF62]" : "border-white/15 text-white/60"
                     }`}
                   >
                     {p.sharedGames}

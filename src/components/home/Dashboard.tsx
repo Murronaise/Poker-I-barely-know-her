@@ -147,7 +147,7 @@ function DashboardContent({ initialGames, pointsDates, recentPointsNights, alias
   const totalPlayerCount = seedPlayerNamesLower.size + registeredExtra.size + localExtraCount;
 
   return (
-    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA]">
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.08)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0]">
       <h1 className="sr-only">Poker Tracker</h1>
       {/* 1. Happening now / next — live game, next date, or open poll. Also
           replaces the old LiveWatchBanner and PollBanner (same data). */}

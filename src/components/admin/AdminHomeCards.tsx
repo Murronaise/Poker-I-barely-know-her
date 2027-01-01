@@ -14,7 +14,7 @@ import {
   Plus,
   Timer,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ledgersByBanker, loadAllSettlements, moneyTotals } from "@/lib/ledger";
 import { hostHere } from "@/lib/groups/settings";
@@ -66,7 +66,7 @@ function CardShell({
         {href && (
           <Link
             href={href}
-            className="inline-flex items-center gap-0.5 min-h-11 px-1 text-sm font-bold text-white/60 hover:text-[#39FF14] transition-colors"
+            className="inline-flex items-center gap-0.5 min-h-11 px-1 text-sm font-bold text-white/60 hover:text-[#7DFF62] transition-colors"
           >
             {linkLabel}
             <ChevronRight size={14} aria-hidden="true" />
@@ -127,10 +127,10 @@ export async function MoneyCard({ sb }: { sb: SupabaseClient }) {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <p className="flex items-center gap-1 text-xs font-bold text-white/55">
-              <ArrowDownLeft size={12} className="text-[#39FF14]" aria-hidden="true" />
+              <ArrowDownLeft size={12} className="text-[#7DFF62]" aria-hidden="true" />
               {hosts ? "They owe you" : "To come in"}
             </p>
-            <p className="text-xl font-black text-[#39FF14] tabular-nums">
+            <p className="text-xl font-black text-[#7DFF62] tabular-nums">
               {formatMoneyPence(inPence)}
             </p>
             <p className="text-xs text-white/55">
@@ -175,7 +175,7 @@ export async function AlertsSection({ groupId }: { groupId: string }) {
         <CardError
           title="Alerts"
           icon={Bell}
-          tone="text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25"
+          tone="text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/25"
         />
       </div>
     );
@@ -262,7 +262,7 @@ export async function CronStatusSection({ sb }: { sb: SupabaseClient }) {
                   <span className="text-white/60">Never run yet.</span>
                 ) : row.ok ? (
                   <span className="text-white/70">
-                    Last run: <span className="text-[#39FF14] font-bold">OK</span>,{" "}
+                    Last run: <span className="text-[#7DFF62] font-bold">OK</span>,{" "}
                     {clockTime(row.last_run_at)}
                   </span>
                 ) : (
@@ -327,7 +327,7 @@ export async function PollCard({ groupId }: { groupId: string }) {
         <p className="text-sm text-white/60">Next up on the calendar</p>
       </div>
       <p className="text-sm text-white/70">
-        <span className="font-black text-[#39FF14] tabular-nums">{tile.yes}</span> yes
+        <span className="font-black text-[#7DFF62] tabular-nums">{tile.yes}</span> yes
         <span className="text-white/55"> · need {tile.min}</span>
       </p>
     </CardShell>
@@ -401,16 +401,16 @@ async function loadTonight(sb: SupabaseClient): Promise<TonightSummary | null | 
 
 export async function GameCard({ sb }: { sb: SupabaseClient }) {
   const title = "Game";
-  const tone = "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25";
+  const tone = "text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/25";
   const live = await fetchActiveLiveGame(sb).catch(() => undefined);
   if (live === undefined) return <CardError title={title} icon={Play} tone={tone} />;
   const btn =
-    "inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 font-black text-sm bg-[#39FF14] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow";
+    "inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 font-black text-sm bg-[#7DFF62] text-black hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow";
   if (live) {
     return (
       <CardShell title={title} icon={Play} tone={tone}>
         <p className="text-lg font-black text-white flex items-center gap-2">
-          <span className="size-2 rounded-full bg-[#39FF14] animate-pulse" aria-hidden="true" />
+          <span className="size-2 rounded-full bg-[#7DFF62] animate-pulse" aria-hidden="true" />
           Game in progress
         </p>
         <Link href={`/games/${live.id}`} className={btn}>
@@ -431,15 +431,15 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
       <CardShell title={title} icon={CalendarDays} tone={tone}>
         <div>
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="size-2 rounded-full bg-[#39FF14] animate-pulse" aria-hidden="true" />
-            <p className="text-xs font-black text-[#39FF14]">Tonight</p>
+            <span className="size-2 rounded-full bg-[#7DFF62] animate-pulse" aria-hidden="true" />
+            <p className="text-xs font-black text-[#7DFF62]">Tonight</p>
           </div>
           <p className="text-lg font-black text-white">{formatIsoDateShort(tonight.date)}</p>
           {tonight.time && <p className="text-sm text-white/60">{tonight.time}</p>}
         </div>
         <div className="flex items-center gap-4">
           <div>
-            <p className="text-2xl font-black text-[#39FF14] tabular-nums">{tonight.inCount}</p>
+            <p className="text-2xl font-black text-[#7DFF62] tabular-nums">{tonight.inCount}</p>
             <p className="text-xs font-bold text-white/55">In</p>
           </div>
           <div>
@@ -456,11 +456,11 @@ export async function GameCard({ sb }: { sb: SupabaseClient }) {
                 key={name}
                 name={name}
                 size={32}
-                className="rounded-full border-2 border-[#0E1117]"
+                className="rounded-full border-2 border-[#070909]"
               />
             ))}
             {overflow > 0 && (
-              <div className="size-8 rounded-full bg-white/5 border-2 border-[#0E1117] flex items-center justify-center text-xs font-bold text-white/55 shrink-0">
+              <div className="size-8 rounded-full bg-white/5 border-2 border-[#070909] flex items-center justify-center text-xs font-bold text-white/55 shrink-0">
                 +{overflow}
               </div>
             )}

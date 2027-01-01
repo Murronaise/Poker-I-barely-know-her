@@ -5,7 +5,7 @@
 // going through the host, so it says how to tick the night off afterwards.
 
 import { useState } from "react";
-import { ChevronDown, Shuffle, Share2 } from "lucide-react";
+import { ChevronDown, Shuffle, Share2 } from "@/components/icons";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { fewestPayments, unpaidBalances } from "@/lib/direct-payments";
@@ -58,7 +58,7 @@ export default function PayEachOther({ host, night, owing, owed, avatarMap }: { 
                 <span className="min-w-0 flex-1 text-[15px] leading-snug text-white/65 [overflow-wrap:anywhere]">
                   <b className="text-white">{p.from}</b> pays <b className="text-white">{p.to}</b>
                 </span>
-                <span className="shrink-0 text-base font-black tabular-nums text-[#39FF14]">{formatMoneyPence(p.pence)}</span>
+                <span className="shrink-0 text-base font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(p.pence)}</span>
               </li>
             ))}
           </ul>

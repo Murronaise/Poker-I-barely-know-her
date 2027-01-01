@@ -1,10 +1,10 @@
-/** The app's neon colours as "r,g,b", so each use picks its own strength: `rgba(${NEON.cyan}, 0.3)`. */
+/** The app's colours as "r,g,b", so each use picks its own strength: `rgba(${NEON.cyan}, 0.3)`. */
 export const NEON = {
-  green: "57,255,20",
-  cyan: "34,211,238",
-  yellow: "250,204,21",
-  orange: "251,146,60",
-  red: "248,113,113",
+  green: "125,255,98",
+  cyan: "232,201,143",
+  yellow: "232,201,143",
+  orange: "255,159,46",
+  red: "255,111,97",
   purple: "192,132,252",
   blue: "96,165,250",
 } as const;

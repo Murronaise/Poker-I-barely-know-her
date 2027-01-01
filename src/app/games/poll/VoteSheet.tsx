@@ -11,7 +11,7 @@
 // formatDateLong in src/components/PollLoginPrompt.tsx).
 
 import { siteAddress } from "@/lib/groups/ask-site";
-import { Armchair, Check, ChevronRight, HelpCircle, Lock, MessageCirclePlus, Send, Star, UserMinus, X } from "lucide-react";
+import { Armchair, Check, ChevronRight, HelpCircle, Lock, MessageCirclePlus, Send, Star, UserMinus, X } from "@/components/icons";
 import { createPortal } from "react-dom";
 import AddedForYou from "@/components/AddedForYou";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -27,7 +27,7 @@ type UserMap = Record<string, { player_name: string; avatar_url: string | null }
 // --- Foil edge: the thin lit strip along a card's top, same family as the
 // ticket cards on Home/Games. Static (no animation), so nothing to contain. ---
 const FOIL_TONES = {
-  green: "via-[#39FF14]/70",
+  green: "via-[#7DFF62]/70",
   cyan: "via-cyan-300/60",
   amber: "via-amber-300/70",
   red: "via-red-400/70",
@@ -136,14 +136,14 @@ export function VoteSheet({
   const box = short && short.dropOuts !== undefined ? shortBox(short.dropOuts, says, (id) => users[id]?.player_name, new Date()) : null;
 
   const groups: { key: RsvpResponse; label: string; icon: typeof Check; color: string }[] = [
-    { key: "maybe", label: "Maybe", icon: HelpCircle, color: "text-yellow-400" },
+    { key: "maybe", label: "Maybe", icon: HelpCircle, color: "text-amber-400" },
     { key: "no", label: "Can't make it", icon: X, color: "text-red-400" },
   ];
 
   const voteButtons: { value: RsvpResponse; label: string; icon: typeof Check; on: string; idle: string }[] = [
-    { value: "yes", label: "Yes", icon: Check, on: "bg-[#39FF14] border-[#39FF14] text-black shadow-[0_0_18px_rgba(57,255,20,0.45)]", idle: "hover:border-[#39FF14]/50 hover:text-[#39FF14]" },
-    { value: "maybe", label: "Maybe", icon: HelpCircle, on: "bg-yellow-400/20 border-yellow-400/70 text-yellow-300 shadow-[0_0_14px_rgba(234,179,8,0.25)]", idle: "hover:border-yellow-400/50 hover:text-yellow-300" },
-    { value: "no", label: "No", icon: X, on: "bg-red-500/20 border-red-500/70 text-red-400 shadow-[0_0_14px_rgba(239,68,68,0.25)]", idle: "hover:border-red-500/50 hover:text-red-400" },
+    { value: "yes", label: "Yes", icon: Check, on: "bg-[#7DFF62] border-[#7DFF62] text-black shadow-[0_0_18px_rgba(57,255,20,0.45)]", idle: "hover:border-[#7DFF62]/50 hover:text-[#7DFF62]" },
+    { value: "maybe", label: "Maybe", icon: HelpCircle, on: "bg-amber-400/20 border-amber-400/70 text-amber-300 shadow-[0_0_14px_rgba(234,179,8,0.25)]", idle: "hover:border-amber-400/50 hover:text-amber-300" },
+    { value: "no", label: "No", icon: X, on: "bg-red-500/20 border-red-500/70 text-red-400 shadow-[0_0_14px_rgba(255,111,97,0.25)]", idle: "hover:border-red-500/50 hover:text-red-400" },
   ];
 
   const yesN = tally?.yes ?? 0;
@@ -167,9 +167,9 @@ export function VoteSheet({
       onClick={onClose}
     >
       <div
-        className={`relative w-full sm:max-w-sm bg-[#0E1117]/95 backdrop-blur-xl border rounded-t-3xl sm:rounded-3xl p-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 max-h-[90dvh] overflow-y-auto ${
+        className={`relative w-full sm:max-w-sm bg-[#070909]/95 backdrop-blur-xl border rounded-t-3xl sm:rounded-3xl p-5 pt-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5 max-h-[90dvh] overflow-y-auto ${
           isConfirmed
-            ? "border-[#39FF14]/35 shadow-[0_-10px_60px_rgba(0,0,0,0.6),0_0_40px_rgba(57,255,20,0.12)]"
+            ? "border-[#7DFF62]/35 shadow-[0_-10px_60px_rgba(0,0,0,0.6),0_0_40px_rgba(57,255,20,0.12)]"
             : "border-white/10 shadow-[0_-10px_60px_rgba(0,0,0,0.6)]"
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -185,14 +185,14 @@ export function VoteSheet({
           <div
             className={`relative shrink-0 w-16 rounded-xl flex flex-col items-center justify-center py-2 border ${
               isConfirmed
-                ? "bg-[#39FF14]/10 border-[#39FF14]/40"
+                ? "bg-[#7DFF62]/10 border-[#7DFF62]/40"
                 : option.is_bank_holiday
                   ? "bg-amber-400/10 border-amber-400/30"
                   : "bg-white/[0.04] border-white/10"
             }`}
             aria-hidden="true"
           >
-            <span className={`text-xs font-black tracking-wider ${isConfirmed ? "text-[#39FF14]" : "text-cyan-300/80"}`}>{stubMonth}</span>
+            <span className={`text-xs font-black tracking-wider ${isConfirmed ? "text-[#7DFF62]" : "text-cyan-300/80"}`}>{stubMonth}</span>
             <span className="text-[26px] leading-none font-black tabular-nums text-white my-0.5">{date.getDate()}</span>
             <span className="text-xs font-bold tracking-wide text-white/55">{stubWeekday}</span>
           </div>
@@ -208,7 +208,7 @@ export function VoteSheet({
               )}
             </p>
             {isConfirmed && (
-              <span className="self-start inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-xs font-black text-black bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.5)]">
+              <span className="self-start inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full text-xs font-black text-black bg-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.5)]">
                 <Lock size={10} aria-hidden="true" />
                 Confirmed
               </span>
@@ -271,7 +271,7 @@ export function VoteSheet({
           <ul className="mt-4 grid grid-cols-4 gap-x-1.5 gap-y-4 min-[400px]:grid-cols-5">
             {votersOf("yes").map((u) => (
               <li key={u.uid} className="flex min-w-0 flex-col items-center gap-1 text-center">
-                <PlayerAvatar name={u.player_name} avatarUrl={u.avatar_url ?? undefined} size={46} className="rounded-full ring-2 ring-[#39FF14]/70" />
+                <PlayerAvatar name={u.player_name} avatarUrl={u.avatar_url ?? undefined} size={46} className="rounded-full ring-2 ring-[#7DFF62]/70" />
                 <span className="w-full truncate text-sm font-bold leading-tight">{u.uid === myUserId ? "You" : u.player_name}</span>
                 {u.note && <span className="text-xs font-semibold leading-tight text-white/65">{u.note}</span>}
               </li>
@@ -321,7 +321,7 @@ export function VoteSheet({
           <button
             type="button"
             onClick={onConfirmDate}
-            className="mt-4 w-full min-h-12 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-[#39FF14] text-black font-black text-base shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-shadow"
+            className="mt-4 w-full min-h-12 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-[#7DFF62] text-black font-black text-base shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-shadow"
           >
             <Lock size={14} aria-hidden="true" />
             Lock this night in

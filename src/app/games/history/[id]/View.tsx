@@ -6,7 +6,7 @@ import {
   CircleDollarSign,
   Users,
   AlertTriangle,
-} from "lucide-react";
+} from "@/components/icons";
 import HistoryActions from "@/components/HistoryActions";
 import ShareResultsButton from "@/components/ShareResultsButton";
 import AdminGameNotes from "@/components/AdminGameNotes";
@@ -286,7 +286,7 @@ export default async function HistoricalGamePage({
   ];
 
   return (
-    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto overflow-x-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto overflow-x-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-y-2 mb-4 shrink-0">
         <BackLink fallbackHref="/games" fallbackLabel="Games" />
@@ -320,13 +320,13 @@ export default async function HistoricalGamePage({
 
       {/* Who won, first. A ticket stub carries the date (same stub as the Past
           Sessions list), and a strip along the bottom has the night's figures. */}
-      <div className="rise-in relative mb-4 shrink-0 rounded-2xl p-[1.5px] bg-[linear-gradient(135deg,#39FF14,rgba(34,211,238,0.35)_40%,rgba(255,255,255,0.08)_65%,rgba(34,211,238,0.45))] shadow-[0_0_36px_rgba(57,255,20,0.08)]">
+      <div className="rise-in relative mb-4 shrink-0 rounded-2xl p-[1.5px] bg-[linear-gradient(135deg,#7DFF62,rgba(232,201,143,0.35)_40%,rgba(255,255,255,0.08)_65%,rgba(232,201,143,0.45))] shadow-[0_0_36px_rgba(57,255,20,0.08)]">
         <div className="relative overflow-hidden rounded-[14.5px] bg-[linear-gradient(160deg,#15211b,#10141b_60%)]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.025)_0_1px,transparent_1px_7px)]" />
           <div className="relative flex items-stretch">
             <TicketDateStub date={game.date} foot="year" className="w-[64px] md:w-[76px]" />
             <div aria-hidden="true" className="relative w-px shrink-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.2)_0_3px,transparent_3px_7px)]">
-              <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#0E1117] border-b border-white/10" />
+              <span className="absolute -top-[6px] -left-[5px] h-[10px] w-[11px] rounded-b-full bg-[#070909] border-b border-white/10" />
             </div>
             <div className="flex-1 min-w-0 px-3.5 py-3 md:px-5 md:py-4">
               <p className="text-sm leading-snug text-white/70">
@@ -337,7 +337,7 @@ export default async function HistoricalGamePage({
                 {winners.length === 0 ? "Everyone broke even" : wonWords(winners.map((w) => w.name))}
               </h1>
               {winners.length > 0 && (
-                <p className="mt-1 text-2xl md:text-3xl font-black leading-none tabular-nums text-[#39FF14] drop-shadow-[0_0_12px_rgba(57,255,20,0.35)]">
+                <p className="mt-1 text-2xl md:text-3xl font-black leading-none tabular-nums text-[#7DFF62] drop-shadow-[0_0_12px_rgba(57,255,20,0.35)]">
                   {formatMoney(winners[0].net, { signed: true })}
                   {winners.length > 1 && <span className="text-base text-white/70"> each</span>}
                 </p>
@@ -358,7 +358,7 @@ export default async function HistoricalGamePage({
                     <f.icon className={`${f.color} shrink-0`} size={11} aria-hidden="true" />
                     {f.label}
                   </dt>
-                  <dd className={`mt-0.5 font-mono text-sm md:text-lg font-black tabular-nums truncate ${f.label === "Pot" ? "text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.35)]" : "text-white"}`}>
+                  <dd className={`mt-0.5 font-mono text-sm md:text-lg font-black tabular-nums truncate ${f.label === "Pot" ? "text-cyan-400 drop-shadow-[0_0_8px_rgba(232,201,143,0.35)]" : "text-white"}`}>
                     {f.value}
                   </dd>
                 </div>

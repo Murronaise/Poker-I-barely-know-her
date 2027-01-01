@@ -22,7 +22,7 @@ export default async function View({ groupId }: { groupId: string }) {
   const { settings } = group;
 
   return (
-    <main className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] px-4 py-5 text-[#FAFAFA] md:min-h-0 md:overflow-auto md:px-6 xl:px-12">
+    <main className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_rgba(7,9,9,1)_60%)] px-4 py-5 text-[#FBF2E0] md:min-h-0 md:overflow-auto md:px-6 xl:px-12">
       <div className="mx-auto max-w-xl">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
         <h1 className="text-3xl font-black leading-none tracking-tight md:text-4xl">Group settings</h1>

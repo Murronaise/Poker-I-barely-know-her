@@ -1,4 +1,4 @@
-import { RefreshCw, Skull, TrendingUp, type LucideIcon } from "lucide-react";
+import { RefreshCw, Skull, TrendingUp, type LucideIcon } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoneyPence } from "@/lib/money";
 import { hasStory, type StoryOfTheNight } from "@/lib/story-of-night";
@@ -46,7 +46,7 @@ export default function StoryOfTheNightCard({
     lines.push({
       player,
       icon: TrendingUp,
-      tint: "text-[#39FF14]",
+      tint: "text-[#7DFF62]",
       headline: `${player} made the biggest comeback`,
       detail: `From ${formatMoneyPence(-lowPence, { short: true })} down to finishing ${formatMoneyPence(finalPence, { signed: true })}`,
     });
@@ -60,7 +60,7 @@ export default function StoryOfTheNightCard({
           <li key={l.headline} className="flex items-center gap-3">
             <span className="relative shrink-0">
               <PlayerAvatar name={l.player} avatarUrl={avatarMap[l.player]} size={44} className="rounded-full border border-white/10" />
-              <span className="absolute -bottom-1 -right-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-[#0E1117]">
+              <span className="absolute -bottom-1 -right-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-[#070909]">
                 <l.icon size={13} className={l.tint} aria-hidden="true" />
               </span>
             </span>

@@ -29,7 +29,7 @@ export default function SettleScene() {
     const start = setTimeout(
       () => {
         [0, 100, 200].forEach((delay) =>
-          flyChip(owes ? person : host.current, owes ? host.current : person, owes ? "#ef4444" : "#16a34a", delay),
+          flyChip(owes ? person : host.current, owes ? host.current : person, owes ? "#FF6F61" : "#16a34a", delay),
         );
       },
       paid === 0 ? 0 : 800,

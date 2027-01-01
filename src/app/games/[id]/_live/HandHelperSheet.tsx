@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeftRight, Eye, EyeOff, Minus, Plus, Undo2, X } from "lucide-react";
+import { ArrowLeftRight, Eye, EyeOff, Minus, Plus, Undo2, X } from "@/components/icons";
 import {
   bestHand,
   boardThreats,
@@ -125,7 +125,7 @@ function WinChance({
 }) {
   const reduceMotion = !!useReducedMotion();
   const step =
-    "inline-flex h-11 w-11 items-center justify-center text-[#39FF14] transition-colors hover:bg-white/5 active:bg-white/10 disabled:text-white/25";
+    "inline-flex h-11 w-11 items-center justify-center text-[#7DFF62] transition-colors hover:bg-white/5 active:bg-white/10 disabled:text-white/25";
   return (
     <div className="mt-3">
       <div className="flex items-center gap-2.5">
@@ -172,7 +172,7 @@ function WinChance({
         className="mt-2 h-2.5 overflow-hidden rounded-full border border-white/[0.06] bg-black/55 shadow-[inset_0_2px_4px_rgba(0,0,0,0.7)]"
       >
         <motion.div
-          className="h-full rounded-full bg-[linear-gradient(90deg,#22d3ee,#39FF14)] shadow-[0_0_10px_rgba(57,255,20,0.45)]"
+          className="h-full rounded-full bg-[linear-gradient(90deg,#E8C98F,#7DFF62)] shadow-[0_0_10px_rgba(57,255,20,0.45)]"
           initial={{ width: 0 }}
           animate={{ width: `${(win ?? 0) * 100}%` }}
           transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 26, stiffness: 160 }}
@@ -238,7 +238,7 @@ function BestCards({ made, spare, own }: { made: Card[]; spare: Card[]; own: Set
         size="mini"
         still
         label={isMine(card) ? `${cardName(card)}, yours` : cardName(card)}
-        className={isMine(card) && !faceDown ? "ring-[2.5px] ring-[#39FF14]" : ""}
+        className={isMine(card) && !faceDown ? "ring-[2.5px] ring-[#7DFF62]" : ""}
       />
       <motion.span
         aria-hidden
@@ -266,7 +266,7 @@ function BestCards({ made, spare, own }: { made: Card[]; spare: Card[]; own: Set
       <span className="ml-1.5 text-[13px] leading-tight text-white/65">
         {[...made, ...(turned ? spare : [])].some(isMine) ? (
           <>
-            <b className="block font-black text-[#39FF14]">Green</b>
+            <b className="block font-black text-[#7DFF62]">Green</b>
             is yours
           </>
         ) : (
@@ -358,7 +358,7 @@ function AnswerPanel({
         </p>
       )}
       {hand?.unbeatable && (
-        <p className="mt-2.5 text-[15px] font-bold text-[#39FF14]">
+        <p className="mt-2.5 text-[15px] font-bold text-[#7DFF62]">
           {river ? "Nobody can beat this." : "Nobody can beat this right now."}
         </p>
       )}
@@ -530,7 +530,7 @@ export default function HandHelperSheet({
             className={`${PILL} shrink-0 ${PILL_OFF}`}
           >
             {draft.variant === "omaha" ? "Omaha" : "Hold'em"}
-            <ArrowLeftRight size={13} aria-hidden className="text-[#39FF14]/80 max-[359px]:hidden" />
+            <ArrowLeftRight size={13} aria-hidden className="text-[#7DFF62]/80 max-[359px]:hidden" />
           </button>
           <button
             type="button"
@@ -594,7 +594,7 @@ export default function HandHelperSheet({
               onContextMenu={(e) => e.preventDefault()}
               className={`absolute inset-2.5 flex flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-white/20 bg-black/40 text-white/70 select-none [touch-action:none] [-webkit-touch-callout:none] ${peeking ? "opacity-0" : ""}`}
             >
-              <EyeOff size={24} aria-hidden className="text-[#39FF14]/80" />
+              <EyeOff size={24} aria-hidden className="text-[#7DFF62]/80" />
               <b className="text-base font-black text-white">Covered</b>
               <span className="text-sm">Press and hold to peek</span>
             </button>

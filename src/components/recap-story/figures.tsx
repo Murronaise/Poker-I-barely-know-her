@@ -8,7 +8,7 @@ import styles from "./story.module.css";
 const MAX_CHIPS = 6;
 const MAX_PIPS = 12;
 const signed = (n: number) => formatCurrency(n, true);
-const tone = (n: number) => (n > 0 ? "#39FF14" : n < 0 ? "#FF6467" : "#C4CAD5");
+const tone = (n: number) => (n > 0 ? "#7DFF62" : n < 0 ? "#FF6F61" : "#C9C4B8");
 
 function Bar({ share, color }: { share: number; color?: string }) {
   return (
@@ -26,7 +26,7 @@ function Rebuys({ count }: { count: number }) {
         <svg key={i} viewBox="0 0 50 50" aria-hidden="true">
           <circle cx="25" cy="25" r="25" fill="var(--c)" />
           <circle cx="25" cy="25" r="21" fill="none" stroke="#fff" strokeWidth="7" strokeDasharray="11 11" />
-          <circle cx="25" cy="25" r="13" fill="#0E1117" />
+          <circle cx="25" cy="25" r="13" fill="#070909" />
         </svg>
       ))}
       {count > shown && <b>+{count - shown}</b>}
@@ -55,7 +55,7 @@ function Climb({ low, final }: { low: number; final: number }) {
       <path d={`M8 ${y(low)}L319 ${y(final)}`} stroke="var(--c)" strokeWidth="5" strokeLinecap="round" />
       <circle cx="8" cy={y(low)} r="7" fill={tone(low)} />
       <circle cx="319" cy={y(final)} r="7" fill={tone(final)} />
-      <text x="4" y={zero < 24 ? zero + 18 : zero - 7} fill="#C4CAD5" fontSize="13">
+      <text x="4" y={zero < 24 ? zero + 18 : zero - 7} fill="#C9C4B8" fontSize="13">
         Break even
       </text>
     </svg>
@@ -69,7 +69,7 @@ function Lead({ net, runnerUp }: { net: number; runnerUp: { player: string; net:
     <div className={styles.flow}>
       <p>{gap < 0.005 ? `Level with ${runnerUp.player}` : `${formatCurrency(gap)} ahead of ${runnerUp.player}`}</p>
       <Bar share={1} />
-      <Bar share={runnerUp.net / net} color="#C4CAD5" />
+      <Bar share={runnerUp.net / net} color="#C9C4B8" />
     </div>
   );
 }

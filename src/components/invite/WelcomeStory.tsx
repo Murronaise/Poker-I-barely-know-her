@@ -36,7 +36,7 @@ function Page({ art, children }: { art: ReactNode; children: ReactNode }) {
 
 /** A chip for one night: the date on it, the result underneath. */
 function NightChip({ night, i }: { night: PlayedNight; i: number }) {
-  const color = isWin(night.net) ? "#39ff14" : isLoss(night.net) ? "#ff5d68" : "#c4cad5";
+  const color = isWin(night.net) ? "#7DFF62" : isLoss(night.net) ? "#ff5d68" : "#C9C4B8";
   return (
     <li className={tone(night.net)} style={css({ "--i": i })}>
       <svg viewBox="0 0 76 76" aria-hidden="true">
@@ -129,7 +129,7 @@ function RivalPage({ name, rival, photos }: { name: string; rival: NonNullable<S
     </div>
   );
   return (
-    <Page art={<div className={styles.duel}>{side(name, ahead, "#39ff14", "-60px")}<span>VS</span>{side(opponent, behind, "#22d3ee", "60px")}</div>}>
+    <Page art={<div className={styles.duel}>{side(name, ahead, "#7DFF62", "-60px")}<span>VS</span>{side(opponent, behind, "#E8C98F", "60px")}</div>}>
       <h2>{opponent}&apos;s your closest rival</h2>
       <p>
         {capital(spelled(sharedGames, "night"))} together,{" "}
@@ -152,7 +152,7 @@ function FirstTimePage({ house }: { house: HouseFacts }) {
       art={
         <div className={styles.hand} aria-hidden="true">
           {FOUR.map(([rank, suit], i) => (
-            <span key={rank} style={css({ "--n": i - 1.5, "--i": i, color: suit === "h" || suit === "d" ? "#c81e33" : "#10141b" })}>
+            <span key={rank} style={css({ "--n": i - 1.5, "--i": i, color: suit === "h" || suit === "d" ? "#c81e33" : "#15171A" })}>
               {rank}<i>{suitSymbol(suit)}</i>
             </span>
           ))}

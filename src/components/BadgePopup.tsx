@@ -6,7 +6,7 @@
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import Picture from "@/components/Picture";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import type { Achievement } from "@/lib/achievements";
@@ -83,7 +83,7 @@ export default function BadgePopup({
         transition={{ type: "spring", damping: 22, stiffness: 300 }}
         onClick={(e) => e.stopPropagation()}
         style={{ "--c": NEON[badge.colour] } as CSSProperties}
-        className="relative max-h-full w-full max-w-[350px] overflow-y-auto overscroll-contain rounded-[28px] border border-[rgba(var(--c),0.55)] bg-[#10151d] bg-[radial-gradient(ellipse_90%_60%_at_50%_30%,rgba(var(--c),0.24),transparent_70%)] px-6 pt-7 pb-6 text-center shadow-[0_0_60px_rgba(var(--c),0.28)] outline-none"
+        className="relative max-h-full w-full max-w-[350px] overflow-y-auto overscroll-contain rounded-[28px] border border-[rgba(var(--c),0.55)] bg-[#15171A] bg-[radial-gradient(ellipse_90%_60%_at_50%_30%,rgba(var(--c),0.24),transparent_70%)] px-6 pt-7 pb-6 text-center shadow-[0_0_60px_rgba(var(--c),0.28)] outline-none"
       >
         <motion.div
           initial={reduceMotion ? false : { scale: 0.6, rotate: -8 }}
@@ -116,7 +116,7 @@ export default function BadgePopup({
                     avatarUrl={avatarMap[name]}
                     size={28}
                     festiveHat="none"
-                    className="rounded-full border-2 border-[#10151d]"
+                    className="rounded-full border-2 border-[#15171A]"
                   />
                 ))}
               </span>

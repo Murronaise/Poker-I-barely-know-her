@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { preload } from "react-dom";
 import { useReducedMotion } from "framer-motion";
-import { Pause, Play, X } from "lucide-react";
+import { Pause, Play, X } from "@/components/icons";
 import { useIsMounted } from "@/lib/use-hydration";
 import StoryStage from "./StoryStage";
 import styles from "./story.module.css";

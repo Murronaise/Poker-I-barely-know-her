@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { formatStartTime } from "@/lib/format";
 import Link, { useAddress } from "@/lib/groups/nav";
 import { motion } from "framer-motion";
-import { Calendar, CalendarPlus, ChevronRight, Eye, Plus } from "lucide-react";
+import { Calendar, CalendarPlus, ChevronRight, Eye, Plus } from "@/components/icons";
 import { useLiveGameLink } from "@/lib/use-live-game-link";
 import { useIsAdmin } from "@/lib/use-is-admin";
 import { Skeleton } from "@/components/Skeleton";
@@ -20,23 +20,23 @@ import { PresentRibbon, SnowCap } from "@/components/festive/Festive";
 // Literal class strings so Tailwind picks them up. The wash fades out across
 // the card: this is the one card on Home that's lit all the way across.
 const SHELL: Record<ConsoleTone, string> = {
-  red: "border-red-500/50 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(239,68,68,0.24),rgba(239,68,68,0.06)_60%)] shadow-[0_0_34px_rgba(239,68,68,0.2)]",
-  green: "border-[#39FF14]/50 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(57,255,20,0.2),rgba(57,255,20,0.04)_60%)] shadow-[0_0_34px_rgba(57,255,20,0.16)]",
-  cyan: "border-cyan-400/45 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(34,211,238,0.18),rgba(34,211,238,0.04)_60%)] shadow-[0_0_34px_rgba(34,211,238,0.13)]",
+  red: "border-red-500/50 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(255,111,97,0.24),rgba(255,111,97,0.06)_60%)] shadow-[0_0_34px_rgba(255,111,97,0.2)]",
+  green: "border-[#7DFF62]/50 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(57,255,20,0.2),rgba(57,255,20,0.04)_60%)] shadow-[0_0_34px_rgba(57,255,20,0.16)]",
+  cyan: "border-cyan-400/45 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(232,201,143,0.18),rgba(232,201,143,0.04)_60%)] shadow-[0_0_34px_rgba(232,201,143,0.13)]",
   grey: "border-white/12 bg-white/5",
 };
 const STUB: Record<ConsoleTone, string> = {
   red: "border-red-500/40 bg-red-500/10",
-  green: "border-[#39FF14]/40 bg-[#39FF14]/10",
+  green: "border-[#7DFF62]/40 bg-[#7DFF62]/10",
   cyan: "border-cyan-400/40 bg-cyan-400/10",
   grey: "border-white/10 bg-white/5",
 };
 
 /** One solid button per card. Green means "do this"; red is only ever a live game. */
 const CTA = {
-  go: "bg-[#39FF14] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] group-hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]",
-  live: "bg-red-600 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)] group-hover:shadow-[0_0_26px_rgba(239,68,68,0.65)]",
-  quiet: "border border-white/25 bg-[#141921]/90 text-white/90 group-hover:border-white/40",
+  go: "bg-[#7DFF62] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] group-hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]",
+  live: "bg-red-600 text-white shadow-[0_0_16px_rgba(255,111,97,0.4)] group-hover:shadow-[0_0_26px_rgba(255,111,97,0.65)]",
+  quiet: "border border-white/25 bg-[#15171A]/90 text-white/90 group-hover:border-white/40",
 };
 
 /**
@@ -77,11 +77,11 @@ function HeroCard({
       <SnowCap />
       <Link
         href={href}
-        className="over-picture group relative block rounded-2xl p-4 pl-5 md:p-5 md:pl-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+        className="over-picture group relative block rounded-2xl p-4 pl-5 md:p-5 md:pl-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
       >
         <span className="flex items-center justify-between gap-3">
           <ConsoleTag tone={tone}>{tag}</ConsoleTag>
-          {when && <span className="rounded-lg bg-[#0E1117]/75 px-2 py-0.5 -mr-2 font-mono text-xs font-bold tracking-wide text-white/85">{when}</span>}
+          {when && <span className="rounded-lg bg-[#070909]/75 px-2 py-0.5 -mr-2 font-mono text-xs font-bold tracking-wide text-white/85">{when}</span>}
         </span>
         <span className="mt-3 flex flex-col gap-4 md:flex-row md:items-center">
           <span className="flex min-w-0 flex-1 items-center gap-3.5">
@@ -119,7 +119,7 @@ const CalendarLink = () => (
     href={useAddress("/api/calendar.ics")}
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex min-h-11 items-center gap-2 rounded-md text-xs font-bold text-white/70 transition-colors hover:text-[#39FF14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+    className="inline-flex min-h-11 items-center gap-2 rounded-md text-xs font-bold text-white/70 transition-colors hover:text-[#7DFF62] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
   >
     <CalendarPlus size={14} aria-hidden="true" />
     Add game nights to my calendar
@@ -154,7 +154,7 @@ function ConfirmedHero({ next }: { next: Extract<NextGame, { kind: "confirmed" }
         <>
           <span className="sr-only">{nightPart(next.dateIso, { weekday: "long", day: "numeric", month: "long" })}</span>
           <span aria-hidden="true">{nightPart(next.dateIso, { weekday: "long" })}</span>
-          {time && <span className="tabular-nums text-[#39FF14]"> {time}</span>}
+          {time && <span className="tabular-nums text-[#7DFF62]"> {time}</span>}
         </>
       }
       detail={next.yes > 0 ? whosIn(next.voters, next.yes) : "Nobody's said yes yet"}
@@ -279,9 +279,9 @@ export default function HomeHero({
               <motion.span
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex max-md:w-full max-md:min-h-11 items-center justify-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl text-sm font-bold text-white hover:text-[#39FF14] transition-all"
+                className="inline-flex max-md:w-full max-md:min-h-11 items-center justify-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-[#7DFF62]/50 hover:shadow-[0_0_14px_rgba(57,255,20,0.2)] rounded-xl text-sm font-bold text-white hover:text-[#7DFF62] transition-all"
               >
-                <Plus className="text-[#39FF14]" size={16} aria-hidden="true" />
+                <Plus className="text-[#7DFF62]" size={16} aria-hidden="true" />
                 Start a new game
               </motion.span>
             </Link>

@@ -7,7 +7,7 @@
 // availablePlayers, playerStats, avatarMap and the handlers themselves;
 // this file only owns how the strip looks.
 
-import { Users, CheckCheck, X, CalendarCheck } from "lucide-react";
+import { Users, CheckCheck, X, CalendarCheck } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
 import SetupStep from "./SetupStep";
@@ -52,7 +52,7 @@ export default function PlayerPickerStep({
           <button
             type="button"
             onClick={onSelectAll}
-            className="inline-flex items-center gap-1.5 text-sm font-bold min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-bold min-h-9 px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] transition-colors"
           >
             <CheckCheck size={12} /> Select all
           </button>
@@ -67,7 +67,7 @@ export default function PlayerPickerStep({
       }
     >
       {rsvpNote && (
-        <p className="flex items-center gap-1.5 px-4 pt-3 text-xs font-bold text-[#39FF14]/80">
+        <p className="flex items-center gap-1.5 px-4 pt-3 text-xs font-bold text-[#7DFF62]/80">
           <CalendarCheck size={12} className="shrink-0" /> {rsvpNote}
         </p>
       )}
@@ -87,16 +87,16 @@ export default function PlayerPickerStep({
                 onClick={() => onToggle(player)}
                 aria-pressed={isSelected}
                 aria-label={`${player}${playerStats[player] ? `, ${playerStats[player].winRate}% win rate` : ""}`}
-                className={`relative shrink-0 w-[108px] pt-4 pb-2.5 px-2 rounded-xl border cursor-pointer transition-all flex flex-col items-center gap-1.5 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 active:scale-[0.97] ${
+                className={`relative shrink-0 w-[108px] pt-4 pb-2.5 px-2 rounded-xl border cursor-pointer transition-all flex flex-col items-center gap-1.5 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 active:scale-[0.97] ${
                   isSelected
-                    ? "bg-[#39FF14]/10 border-[#39FF14] shadow-[0_0_15px_rgba(57,255,20,0.25)]"
+                    ? "bg-[#7DFF62]/10 border-[#7DFF62] shadow-[0_0_15px_rgba(57,255,20,0.25)]"
                     : "bg-black/25 border-white/10 border-dashed hover:border-white/30 hover:bg-white/5"
                 }`}
               >
                 <span
                   aria-hidden
                   className={`absolute top-1.5 left-1.5 font-mono text-xs font-black tabular-nums tracking-wide px-1 rounded ${
-                    isSelected ? "bg-[#39FF14] text-black" : "text-white/25"
+                    isSelected ? "bg-[#7DFF62] text-black" : "text-white/25"
                   }`}
                 >
                   {isSelected ? `S${seat}` : "—"}
@@ -109,17 +109,17 @@ export default function PlayerPickerStep({
                   className="rounded-full border border-white/10"
                 />
                 <span
-                  className={`font-bold text-xs max-w-full truncate ${isSelected ? "text-[#39FF14]" : "text-white/70"}`}
+                  className={`font-bold text-xs max-w-full truncate ${isSelected ? "text-[#7DFF62]" : "text-white/70"}`}
                 >
                   {player}
                 </span>
                 {playerStats[player] && (
                   <div className="flex items-center gap-1.5">
-                    <span className={`text-xs font-bold tabular-nums ${isSelected ? "text-[#39FF14]/70" : "text-white/60"}`}>
+                    <span className={`text-xs font-bold tabular-nums ${isSelected ? "text-[#7DFF62]/70" : "text-white/60"}`}>
                       {playerStats[player].winRate}%
                     </span>
                     {playerStats[player].lastResult !== null && (
-                      <span className={`text-xs font-bold tabular-nums ${playerStats[player].lastResult! >= 0 ? "text-[#39FF14]/60" : "text-red-400/60"}`}>
+                      <span className={`text-xs font-bold tabular-nums ${playerStats[player].lastResult! >= 0 ? "text-[#7DFF62]/60" : "text-red-400/60"}`}>
                         {formatMoney(playerStats[player].lastResult!, { signed: true })}
                       </span>
                     )}
@@ -133,7 +133,7 @@ export default function PlayerPickerStep({
         {/* Right-edge gradient — visible only when there's overflow. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute top-0 right-0 h-full w-10 bg-gradient-to-l from-[#0E1117] to-transparent"
+          className="pointer-events-none absolute top-0 right-0 h-full w-10 bg-gradient-to-l from-[#070909] to-transparent"
         />
       </div>
     </SetupStep>

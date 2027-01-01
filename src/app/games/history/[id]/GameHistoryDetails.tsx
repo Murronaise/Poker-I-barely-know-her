@@ -14,7 +14,7 @@ import {
   LogIn,
   Scale,
   MessageCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 import { guestSettleLine } from "@/lib/guests";
 import NightPhotos from "@/components/NightPhotos";
@@ -64,7 +64,7 @@ const getProviderStyle = (provider: PaymentProvider): string => {
       return "bg-blue-600/15 border-blue-500/40 text-blue-400 hover:bg-blue-600/25 hover:border-blue-400 hover:text-blue-300 shadow-[0_0_12px_rgba(59,130,246,0.12)]";
     case "monzo":
       // Hot coral / orange Monzo theme
-      return "bg-[#ff4f5a]/10 border-[#ff4f5a]/30 text-[#ff4f5a] hover:bg-[#ff4f5a]/20 hover:border-[#ff4f5a] hover:text-[#ff7880] shadow-[0_0_12px_rgba(255,79,90,0.08)]";
+      return "bg-[#FF6F61]/10 border-[#FF6F61]/30 text-[#FF6F61] hover:bg-[#FF6F61]/20 hover:border-[#FF6F61] hover:text-[#ff7880] shadow-[0_0_12px_rgba(255,79,90,0.08)]";
     default:
       return "bg-white/5 border-white/10 text-white/60 hover:bg-white/10";
   }
@@ -345,7 +345,7 @@ export default function GameHistoryDetails({
           onClick={() => setActiveTab("standings")}
           className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-black rounded-xl transition-all duration-200 ${
             activeTab === "standings"
-              ? "bg-[#39FF14]/15 border border-[#39FF14]/40 text-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.15)]"
+              ? "bg-[#7DFF62]/15 border border-[#7DFF62]/40 text-[#7DFF62] shadow-[0_0_12px_rgba(57,255,20,0.15)]"
               : "border border-transparent text-white/55 hover:text-white"
           }`}
         >
@@ -356,7 +356,7 @@ export default function GameHistoryDetails({
           onClick={() => setActiveTab("payments")}
           className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-black rounded-xl transition-all duration-200 ${
             activeTab === "payments"
-              ? "bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.18)]"
+              ? "bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(232,201,143,0.18)]"
               : "border border-transparent text-white/55 hover:text-white"
           }`}
         >
@@ -413,9 +413,9 @@ export default function GameHistoryDetails({
                 </p>
                 <p className="font-mono text-sm md:text-base font-black text-pink-400/85 tabular-nums truncate">{formatCurrency(totalFood)}</p>
               </div>
-              <div className="px-2 py-2.5 text-center min-w-0 bg-[#39FF14]/[0.06]">
+              <div className="px-2 py-2.5 text-center min-w-0 bg-[#7DFF62]/[0.06]">
                 <p className="text-xs font-black text-cyan-400/70 mb-0.5">Total pot</p>
-                <p className="font-mono text-sm md:text-base font-black text-cyan-400 tabular-nums truncate drop-shadow-[0_0_8px_rgba(34,211,238,0.4)]">{formatCurrency(game.totalPot)}</p>
+                <p className="font-mono text-sm md:text-base font-black text-cyan-400 tabular-nums truncate drop-shadow-[0_0_8px_rgba(232,201,143,0.4)]">{formatCurrency(game.totalPot)}</p>
               </div>
             </div>
 
@@ -466,7 +466,7 @@ export default function GameHistoryDetails({
                     <button
                       type="button"
                       onClick={copyWhatsAppReminder}
-                      className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-xs transition-all disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg bg-white/5 hover:bg-[#7DFF62]/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] font-bold text-xs transition-all disabled:opacity-50"
                       title="Copy a chase message for the unpaid players, ready to paste into WhatsApp"
                     >
                       <MessageCircle size={13} />
@@ -479,11 +479,11 @@ export default function GameHistoryDetails({
             </div>
 
             {!signedIn && settlements.length > 0 && (
-              <div className="relative overflow-hidden rounded-2xl border border-[#39FF14]/35 bg-[#39FF14]/[0.06] backdrop-blur-xl p-4 md:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 shadow-[0_0_24px_rgba(57,255,20,0.12)] animate-fade-up">
+              <div className="relative overflow-hidden rounded-2xl border border-[#7DFF62]/35 bg-[#7DFF62]/[0.06] backdrop-blur-xl p-4 md:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 shadow-[0_0_24px_rgba(57,255,20,0.12)] animate-fade-up">
                 <div className="pointer-events-none absolute -top-16 -left-10 w-48 h-48 rounded-full bg-[radial-gradient(circle,_rgba(57,255,20,0.22)_0%,_transparent_70%)]" aria-hidden="true" />
                 <div className="relative flex items-center gap-3 min-w-0 flex-1">
-                  <div className="p-2.5 rounded-xl bg-black/30 border border-[#39FF14]/30 shrink-0">
-                    <LogIn className="text-[#39FF14]" size={18} aria-hidden="true" />
+                  <div className="p-2.5 rounded-xl bg-black/30 border border-[#7DFF62]/30 shrink-0">
+                    <LogIn className="text-[#7DFF62]" size={18} aria-hidden="true" />
                   </div>
                   <p className="text-sm md:text-base font-black text-white leading-snug">
                     Log in to jump straight to your own row
@@ -491,7 +491,7 @@ export default function GameHistoryDetails({
                 </div>
                 <Link
                   href={gamePaymentsLoginHref(game.id)}
-                  className="relative inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-11 rounded-xl bg-[#39FF14] text-[#0E1117] text-sm font-black shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_28px_rgba(57,255,20,0.6)] transition-shadow shrink-0"
+                  className="relative inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-11 rounded-xl bg-[#7DFF62] text-[#070909] text-sm font-black shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_28px_rgba(57,255,20,0.6)] transition-shadow shrink-0"
                 >
                   <LogIn size={15} aria-hidden="true" />
                   Log in
@@ -539,7 +539,7 @@ export default function GameHistoryDetails({
                             ref={mine ? myRowRef : undefined}
                             className={`relative px-3.5 py-3.5 flex flex-col gap-3 transition-all duration-200 scroll-mt-24 ${
                               mine
-                                ? "bg-[#39FF14]/[0.06] shadow-[inset_3px_0_0_#39FF14,0_0_20px_rgba(57,255,20,0.15)]"
+                                ? "bg-[#7DFF62]/[0.06] shadow-[inset_3px_0_0_#7DFF62,0_0_20px_rgba(57,255,20,0.15)]"
                                 : ""
                             }`}
                           >
@@ -594,7 +594,7 @@ export default function GameHistoryDetails({
                                   </>
                                 ) : null}
                                 {meta && !staleness.stale && (
-                                  <p className="font-mono text-xs text-[#39FF14]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
+                                  <p className="font-mono text-xs text-[#7DFF62]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
                                     Paid {relativeTime(meta.settledAt)}
                                     {meta.settledByName ? ` · ${meta.settledByName}` : ""}
                                   </p>
@@ -691,7 +691,7 @@ export default function GameHistoryDetails({
                                   </p>
                                 </div>
                               </div>
-                              <p className={`font-mono text-lg font-black tabular-nums shrink-0 ${meta && !staleness.stale ? "text-white/70" : "text-[#39FF14]"}`}>
+                              <p className={`font-mono text-lg font-black tabular-nums shrink-0 ${meta && !staleness.stale ? "text-white/70" : "text-[#7DFF62]"}`}>
                                 {formatCurrency(p.pence / 100)}
                               </p>
                             </div>
@@ -725,7 +725,7 @@ export default function GameHistoryDetails({
                                   </>
                                 ) : null}
                                 {meta && !staleness.stale && (
-                                  <p className="font-mono text-xs text-[#39FF14]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
+                                  <p className="font-mono text-xs text-[#7DFF62]/80 tracking-wider truncate" title={new Date(meta.settledAt).toLocaleString()}>
                                     Paid {relativeTime(meta.settledAt)}
                                     {meta.settledByName ? ` · ${meta.settledByName}` : ""}
                                   </p>
@@ -808,7 +808,7 @@ function ReceiptHead({
   count: number;
   paid: number;
 }) {
-  const color = tone === "red" ? "text-red-400" : "text-[#39FF14]";
+  const color = tone === "red" ? "text-red-400" : "text-[#7DFF62]";
   return (
     <div className="px-3.5 pt-3 pb-2.5 border-b-2 border-double border-white/15">
       <p className="text-xs text-white/50 text-center">
@@ -843,7 +843,7 @@ function PaidStamp() {
       aria-hidden="true"
       className="pointer-events-none absolute hidden min-[360px]:block right-[30%] top-[1.15rem] sm:right-[26%] select-none"
     >
-      <span className="paid-stamp block px-1.5 py-px font-mono text-sm font-black tracking-[0.25em] text-[#39FF14]/40">
+      <span className="paid-stamp block px-1.5 py-px font-mono text-sm font-black tracking-[0.25em] text-[#7DFF62]/40">
         PAID
       </span>
     </span>

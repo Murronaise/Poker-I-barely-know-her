@@ -81,17 +81,17 @@ export function TicketDateStub({
   return (
     <div
       className={`relative flex shrink-0 flex-col items-center justify-center py-2 ${
-        latest ? "bg-[#39FF14]/[0.07]" : "bg-white/[0.025]"
+        latest ? "bg-[#7DFF62]/[0.07]" : "bg-white/[0.025]"
       } ${className}`}
     >
       {stub ? (
         <>
-          <span className={`text-xs font-black tracking-wider ${latest ? "text-[#39FF14]" : "text-white/60"}`}>
+          <span className={`text-xs font-black tracking-wider ${latest ? "text-[#7DFF62]" : "text-white/60"}`}>
             {stub.month}
           </span>
           <span className="text-[22px] leading-none font-black tabular-nums text-white my-0.5">{stub.day}</span>
           {latest ? (
-            <span className="mt-0.5 rounded-full bg-[#39FF14] px-2 py-px text-xs leading-tight font-black tracking-wide text-black shadow-[0_0_8px_rgba(57,255,20,0.6)]">
+            <span className="mt-0.5 rounded-full bg-[#7DFF62] px-2 py-px text-xs leading-tight font-black tracking-wide text-black shadow-[0_0_8px_rgba(57,255,20,0.6)]">
               NEW
             </span>
           ) : (
@@ -125,7 +125,7 @@ export function PotStack({ id, chips }: { id: string; chips: number }) {
       height={STACK_SVG_H}
       viewBox={`0 0 ${CHIP_W + 6} ${STACK_SVG_H}`}
       aria-hidden="true"
-      className="overflow-visible drop-shadow-[0_0_6px_rgba(34,211,238,0.25)]"
+      className="overflow-visible drop-shadow-[0_0_6px_rgba(232,201,143,0.25)]"
     >
       <ChipPile x={3} y={STACK_SVG_H - 1} width={CHIP_W} thickness={CHIP_H} count={chips} colour="cyan" start={id.charCodeAt(0) || 0} />
     </svg>
@@ -150,7 +150,7 @@ export function PotGauge({
     <div className={`flex shrink-0 flex-col items-center justify-end gap-1 ${className}`}>
       <PotStack id={id} chips={chips} />
       <div className="flex flex-col items-center">
-        <span className="text-xs font-black tabular-nums text-cyan-300 drop-shadow-[0_0_6px_rgba(34,211,238,0.45)]">
+        <span className="text-xs font-black tabular-nums text-cyan-300 drop-shadow-[0_0_6px_rgba(232,201,143,0.45)]">
           {potLabel}
         </span>
         <span className="text-xs font-bold tracking-wider text-white/50">POT</span>

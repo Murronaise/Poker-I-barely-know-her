@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2 } from "lucide-react";
+import { Share2 } from "@/components/icons";
 import { useSharePicture } from "@/components/use-share-picture";
 import { rivalsHref } from "@/lib/rivalries";
 
@@ -24,7 +24,7 @@ export default function ShareRivalryButton({ a, b, version, className }: { a: st
       disabled={busy}
       className={
         className ??
-        "inline-flex items-center gap-1.5 px-3 min-h-11 rounded-lg bg-white/5 hover:bg-[#39FF14]/10 border border-white/10 hover:border-[#39FF14]/40 text-white/70 hover:text-[#39FF14] font-bold text-sm transition-all disabled:opacity-50 shrink-0"
+        "inline-flex items-center gap-1.5 px-3 min-h-11 rounded-lg bg-white/5 hover:bg-[#7DFF62]/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] font-bold text-sm transition-all disabled:opacity-50 shrink-0"
       }
     >
       <Share2 size={13} />

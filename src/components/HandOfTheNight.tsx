@@ -5,7 +5,7 @@
 // cards are dealt out when it scrolls into view.
 
 import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { Star } from "lucide-react";
+import { Star } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayingCard from "@/components/PlayingCard";
 import { nightHandCards, nightHandValue, type NightHand } from "@/lib/hand-of-the-night";
@@ -49,7 +49,7 @@ export default function HandOfTheNight({ hand, avatarUrl }: { hand: NightHand; a
               size="lg"
               still
               label={`${rankWord(card.rank)} of ${{ s: "spades", h: "hearts", d: "diamonds", c: "clubs" }[card.suit]}${own ? `, ${hand.player}'s own` : ""}`}
-              className={own ? "ring-[3px] ring-[#39FF14]" : ""}
+              className={own ? "ring-[3px] ring-[#7DFF62]" : ""}
             />
           </motion.li>
         ))}
@@ -66,7 +66,7 @@ export default function HandOfTheNight({ hand, avatarUrl }: { hand: NightHand; a
         {hand.beat && <>Beat {hand.beat}. </>}
         {hand.own.length > 0 && (
           <>
-            <b className="font-black text-[#39FF14]">Green</b> {hand.own.length === 1 ? "was" : "were"} {hand.player}&apos;s own.
+            <b className="font-black text-[#7DFF62]">Green</b> {hand.own.length === 1 ? "was" : "were"} {hand.player}&apos;s own.
           </>
         )}
       </p>

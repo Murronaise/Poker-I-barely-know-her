@@ -21,8 +21,8 @@ export default function PageTitle({
     <div className="page-top">
       <Picture name={picture} eager />
       <div className="over-picture relative max-w-[53%] md:max-w-none">
-        <p className="mb-1 whitespace-nowrap text-xs font-black uppercase tracking-[0.16em] text-cyan-300/90">{eyebrow}</p>
-        <h1 className="whitespace-nowrap text-[1.7rem] font-black uppercase leading-none tracking-tight text-white md:text-4xl">{title}</h1>
+        <p className="mb-1 whitespace-nowrap text-xs font-black text-cyan-300/90">{eyebrow}</p>
+        <h1 className="whitespace-nowrap text-[1.7rem] font-black leading-none tracking-tight text-white md:text-4xl">{title}</h1>
         <p className="mt-1.5 text-sm text-white/70 text-pretty md:text-base">{subtitle}</p>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
-import { Trophy, Swords, Coins, Medal } from "lucide-react";
+import { Trophy, Swords, Coins, Medal } from "@/components/icons";
 import LifetimeProfitChart from "@/components/LazyLifetimeProfitChart";
 import { getSharedData } from "@/lib/shared-data";
 import {
@@ -22,7 +22,7 @@ import Boards from "./Boards";
 
 /** The two buttons beside Back. */
 const BESIDE =
-  "shrink-0 min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-white/80 hover:text-white hover:border-[#39FF14]/40 transition-colors";
+  "shrink-0 min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-white/80 hover:text-white hover:border-[#7DFF62]/40 transition-colors";
 
 export default async function LeaderboardsPage({
   searchParams,
@@ -61,11 +61,11 @@ export default async function LeaderboardsPage({
   );
 
   return (
-    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto overflow-x-clip bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-y-auto overflow-x-clip bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       <div className="mb-2 md:mb-4 shrink-0 flex items-center gap-2">
         <BackLink fallbackHref="/" fallbackLabel="Home" short className="mr-auto min-w-0" />
         <Link href="/rivals" className={BESIDE}>
-          <Swords size={14} aria-hidden="true" className="max-[374px]:hidden text-[#39FF14]" />
+          <Swords size={14} aria-hidden="true" className="max-[374px]:hidden text-[#7DFF62]" />
           Rivals
         </Link>
         {hasAwardsYear && (
@@ -94,15 +94,15 @@ export default async function LeaderboardsPage({
             <div className="relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-3 md:p-5 mb-4 shrink-0 flex flex-col shadow-[0_10px_40px_rgba(0,0,0,0.35)]">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-0 inset-x-6 h-px bg-[linear-gradient(to_right,transparent,rgba(250,204,21,0.7)_30%,rgba(255,255,255,0.4)_50%,rgba(57,255,20,0.7)_70%,transparent)]"
+                className="pointer-events-none absolute top-0 inset-x-6 h-px bg-[linear-gradient(to_right,transparent,rgba(232,201,143,0.7)_30%,rgba(255,255,255,0.4)_50%,rgba(57,255,20,0.7)_70%,transparent)]"
               />
               <div className="flex items-center justify-between mb-3 gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <span
                     aria-hidden="true"
-                    className="inline-flex w-9 h-9 rounded-lg items-center justify-center shrink-0 border border-[#39FF14]/30 bg-[linear-gradient(135deg,rgba(57,255,20,0.18),rgba(250,204,21,0.10))]"
+                    className="inline-flex w-9 h-9 rounded-lg items-center justify-center shrink-0 border border-[#7DFF62]/30 bg-[linear-gradient(135deg,rgba(57,255,20,0.18),rgba(232,201,143,0.10))]"
                   >
-                    <Coins size={16} className="text-[#39FF14]" />
+                    <Coins size={16} className="text-[#7DFF62]" />
                   </span>
                   <div className="min-w-0">
                     <h2 className="text-lg md:text-xl font-black tracking-tight">

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Link, { usePathname } from "@/lib/groups/nav";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calendar, Check, X, ArrowRight } from "lucide-react";
+import { Calendar, Check, X, ArrowRight } from "@/components/icons";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
@@ -192,7 +192,7 @@ export default function PollLoginPrompt() {
             exit={{ y: 20, opacity: 0 }}
             transition={{ type: "spring", damping: 24, stiffness: 280 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0E1117] border border-[#39FF14]/30 rounded-2xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto shadow-[0_0_60px_rgba(57,255,20,0.15)]"
+            className="bg-[#070909] border border-[#7DFF62]/30 rounded-2xl w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto shadow-[0_0_60px_rgba(57,255,20,0.15)]"
           >
             <button
               onClick={dismiss}
@@ -203,11 +203,11 @@ export default function PollLoginPrompt() {
             </button>
 
             <div className="flex items-center gap-3 mb-4 pr-10">
-              <div className="p-2 bg-[#39FF14]/10 rounded-lg border border-[#39FF14]/20">
-                <Calendar className="text-[#39FF14]" size={20} />
+              <div className="p-2 bg-[#7DFF62]/10 rounded-lg border border-[#7DFF62]/20">
+                <Calendar className="text-[#7DFF62]" size={20} />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-black text-[#39FF14]">
+                <p className="text-xs font-black text-[#7DFF62]">
                   Coming up
                 </p>
                 <h2 className="text-xl font-black tracking-tight truncate">
@@ -242,7 +242,7 @@ export default function PollLoginPrompt() {
                     </div>
                     <div className="mt-2">
                       <QuickVote label={myVote === "yes" ? "Cancel RSVP" : "RSVP Yes"} icon={myVote === "yes" ? <X size={13} /> : <Check size={13} />} active={myVote === "yes"}
-                        color={myVote === "yes" ? "text-red-400 border-red-400/40" : "text-[#39FF14] border-[#39FF14]/40"} activeBg={myVote === "yes" ? "bg-red-400/20" : "bg-[#39FF14]/20"}
+                        color={myVote === "yes" ? "text-red-400 border-red-400/40" : "text-[#7DFF62] border-[#7DFF62]/40"} activeBg={myVote === "yes" ? "bg-red-400/20" : "bg-[#7DFF62]/20"}
                         onClick={() => setVote(opt.id, "yes")} disabled={busy} />
                     </div>
                   </div>
@@ -260,7 +260,7 @@ export default function PollLoginPrompt() {
               <Link
                 href={`/games/poll`}
                 onClick={() => setOpen(false)}
-                className="flex-1 min-h-11 whitespace-nowrap inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-sm transition-colors"
+                className="flex-1 min-h-11 whitespace-nowrap inline-flex items-center justify-center gap-1 px-3 py-2.5 rounded-lg bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-sm transition-colors"
               >
                 All dates
                 <ArrowRight size={12} />

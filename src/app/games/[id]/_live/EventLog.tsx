@@ -1,12 +1,12 @@
 import { symbolHere } from "@/lib/groups/settings";
-import { ScrollText } from "lucide-react";
+import { ScrollText } from "@/components/icons";
 import type { GameEvent } from "./types";
 import { eventState } from "./corrections";
 import { clockTime } from "@/lib/format";
 
 const COLOR: Partial<Record<GameEvent["type"], string>> = {
-  rebuy: "text-[#39FF14]",
-  buyin: "text-[#39FF14]",
+  rebuy: "text-[#7DFF62]",
+  buyin: "text-[#7DFF62]",
   join: "text-cyan-300",
   bust: "text-red-400",
   level: "text-cyan-400",
@@ -18,8 +18,8 @@ const COLOR: Partial<Record<GameEvent["type"], string>> = {
 // The coloured seat stripe down each row's left edge, same palette as the
 // icon (full class strings so Tailwind can see them).
 const STRIPE: Partial<Record<GameEvent["type"], string>> = {
-  rebuy: "before:bg-[#39FF14]/70",
-  buyin: "before:bg-[#39FF14]/70",
+  rebuy: "before:bg-[#7DFF62]/70",
+  buyin: "before:bg-[#7DFF62]/70",
   join: "before:bg-cyan-300/60",
   bust: "before:bg-red-400/70",
   level: "before:bg-cyan-400/70",
@@ -63,7 +63,7 @@ export default function EventLog({
         className="absolute inset-1.5 rounded-[1.05rem] border border-dashed border-white/[0.07] pointer-events-none -z-10"
       />
       <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2 shrink-0">
-        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#050709]/60 px-2.5 py-0.5 text-white/85 font-bold text-sm shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+        <h3 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#070909]/60 px-2.5 py-0.5 text-white/85 font-bold text-sm shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
           <ScrollText size={11} className="text-cyan-400/80" />
           Events
         </h3>

@@ -1,5 +1,5 @@
 import Link from "@/lib/groups/nav";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import Picture from "@/components/Picture";
 import type { PointsRecord } from "@/lib/points-night";
 

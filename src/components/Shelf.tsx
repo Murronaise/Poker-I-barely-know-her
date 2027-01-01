@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Lock } from "lucide-react";
+import { Lock } from "@/components/icons";
 import Picture from "@/components/Picture";
 import { NEON, type Neon } from "@/lib/neon";
 import type { PictureName } from "@/lib/pictures";

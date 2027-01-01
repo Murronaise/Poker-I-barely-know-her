@@ -2,7 +2,7 @@
 // lets an admin make another player an admin (or take it away again).
 
 import { drawForGroup } from "@/lib/groups/settings-db";
-import { UserCog } from "lucide-react";
+import { UserCog } from "@/components/icons";
 import { loginsNeverUsed } from "@/lib/groups/service";
 import { getSharedData } from "@/lib/shared-data";
 import BackLink from "@/components/BackLink";
@@ -28,10 +28,10 @@ export default async function View({ groupId }: { groupId: string }) {
   })).filter((r) => r.isAdmin || !unused.has(r.userId));
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[linear-gradient(rgba(232,201,143,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(232,201,143,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
       <div className="relative max-w-2xl mx-auto">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />

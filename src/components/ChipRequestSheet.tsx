@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "@/components/icons";
 import { toast } from "sonner";
 import ToolSheet, { DO_IT } from "@/app/games/[id]/_live/ToolSheet";
 import { PILL, PILL_OFF, PILL_ON } from "@/app/games/[id]/_live/cardSheet";
@@ -213,7 +213,7 @@ export default function ChipRequestSheet({
                 </span>
                 <span
                   className={`shrink-0 text-2xl font-black leading-none tabular-nums ${
-                    pence > 0 && (mode === "final" || balanced) ? "text-[#39FF14]" : "text-white/55"
+                    pence > 0 && (mode === "final" || balanced) ? "text-[#7DFF62]" : "text-white/55"
                   }`}
                 >
                   {formatMoneyPence(pence)}
@@ -246,10 +246,10 @@ export default function ChipRequestSheet({
                 ? "Now the host counts them too"
                 : "The host's checking the swap"}
           </p>
-          <div className="rounded-2xl border border-white/[0.07] bg-[#050709]/60 p-3.5 text-[15px] leading-snug text-white/75 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
+          <div className="rounded-2xl border border-white/[0.07] bg-[#070909]/60 p-3.5 text-[15px] leading-snug text-white/75 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
             {request.kind === "final_count" && "counts" in request.claimed ? (
               <>
-                <b className="block text-3xl font-black leading-none tabular-nums text-[#39FF14]">
+                <b className="block text-3xl font-black leading-none tabular-nums text-[#7DFF62]">
                   {formatMoneyPence(request.claimedTotalPence)}
                 </b>
                 <span className="mt-2 block">{describeChipBreakdown(chipSet, request.claimed.counts)}</span>
@@ -262,7 +262,7 @@ export default function ChipRequestSheet({
             ) : "amount" in request.claimed ? (
               <>
                 You asked for a{" "}
-                <b className="text-[#39FF14]">{formatMoneyPence(request.claimedTotalPence, { short: true })}</b> rebuy. Hand the
+                <b className="text-[#7DFF62]">{formatMoneyPence(request.claimedTotalPence, { short: true })}</b> rebuy. Hand the
                 money over and they&apos;ll add it.
               </>
             ) : null}
@@ -283,7 +283,7 @@ export default function ChipRequestSheet({
           <p
             className={`flex items-start gap-2.5 rounded-2xl border p-3.5 text-base font-bold leading-snug ${
               request.status === "confirmed"
-                ? "border-[#39FF14]/40 bg-[#0b2411]/90 text-[#39FF14]"
+                ? "border-[#7DFF62]/40 bg-[#0b2411]/90 text-[#7DFF62]"
                 : "border-red-500/40 bg-[#26090d]/90 text-red-300"
             }`}
           >

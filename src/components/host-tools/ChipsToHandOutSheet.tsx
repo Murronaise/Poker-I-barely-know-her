@@ -9,7 +9,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, ChevronDown, X } from "lucide-react";
+import { AlertTriangle, ChevronDown, X } from "@/components/icons";
 import { DOCK, PILL, PILL_OFF, PILL_ON, SHEET } from "@/app/games/[id]/_live/cardSheet";
 import type { ChipDenom } from "@/lib/chip-count";
 import { chipsToHandOut, loadChipsOwned, rememberChipsOwned, type ChipMap } from "@/lib/chips-to-hand-out";
@@ -113,7 +113,7 @@ export default function ChipsToHandOutSheet({
             </div>
           )}
 
-          <ul className="flex flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-[#050709]/60 px-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
+          <ul className="flex flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-[#070909]/60 px-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
             {chips.map(({ denom, count }) => (
               <li key={denom.id} className="flex items-center gap-3 py-2">
                 <ChipSwatch color={denom.color} size={30} />
@@ -121,7 +121,7 @@ export default function ChipsToHandOutSheet({
                   <span className="block truncate text-[15px] font-bold">{denom.label}</span>
                   <span className="block text-[13px] tabular-nums text-white/65">{formatMoneyPence(denom.pence)} each</span>
                 </span>
-                <span className="text-2xl font-black tabular-nums text-[#39FF14]">
+                <span className="text-2xl font-black tabular-nums text-[#7DFF62]">
                   <span className="text-base text-white/60">×</span> {count}
                 </span>
               </li>

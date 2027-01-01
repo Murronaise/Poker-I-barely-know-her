@@ -154,7 +154,7 @@ export default function ChipMismatchSheet({
                     <span className="sr-only">, now </span>
                   </>
                 )}
-                <span className={`text-[15px] font-black ${after > 0 ? "text-[#39FF14]" : after < 0 ? "text-red-400" : "text-white/75"}`}>
+                <span className={`text-[15px] font-black ${after > 0 ? "text-[#7DFF62]" : after < 0 ? "text-red-400" : "text-white/75"}`}>
                   {formatMoney(after / 100, { signed: true })}
                 </span>
               </span>

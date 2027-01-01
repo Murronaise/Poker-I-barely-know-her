@@ -4,7 +4,7 @@ import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { Bug, CheckCircle2, Lightbulb, MessageCircle, Send, X, type LucideIcon } from "lucide-react";
+import { Bug, CheckCircle2, Lightbulb, MessageCircle, Send, X, type LucideIcon } from "@/components/icons";
 import { toast } from "sonner";
 import {
   CATEGORY_LABELS,
@@ -107,7 +107,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full md:max-w-lg bg-[#0E1117] border border-white/10 rounded-t-3xl md:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-10px_50px_rgba(0,0,0,0.6)] relative max-h-[90vh] overflow-y-auto"
+        className="w-full md:max-w-lg bg-[#070909] border border-white/10 rounded-t-3xl md:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-10px_50px_rgba(0,0,0,0.6)] relative max-h-[90vh] overflow-y-auto"
       >
         <button
           type="button"
@@ -120,7 +120,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
 
         {sent ? (
           <div className="py-8 flex flex-col items-center text-center gap-3">
-            <CheckCircle2 size={44} className="text-[#39FF14]" aria-hidden="true" />
+            <CheckCircle2 size={44} className="text-[#7DFF62]" aria-hidden="true" />
             <h2 id="feedback-title" className="text-2xl font-black tracking-tight">
               Sent, thanks!
             </h2>
@@ -150,7 +150,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
               rows={5}
               maxLength={FEEDBACK_MAX_LENGTH}
               placeholder="What's on your mind?"
-              className="mt-4 w-full resize-none rounded-xl bg-white/5 border border-white/10 focus:border-[#39FF14]/50 focus:outline-none px-3.5 py-3 text-base text-white placeholder:text-white/50"
+              className="mt-4 w-full resize-none rounded-xl bg-white/5 border border-white/10 focus:border-[#7DFF62]/50 focus:outline-none px-3.5 py-3 text-base text-white placeholder:text-white/50"
             />
             <p className="mt-1 text-right text-xs text-white/50" aria-hidden="true">
               {message.length} / {FEEDBACK_MAX_LENGTH}
@@ -172,7 +172,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
                       onClick={() => setCategory(on ? null : c)}
                       className={`min-h-11 inline-flex items-center gap-2 px-4 rounded-xl border text-sm font-black transition-colors ${
                         on
-                          ? "border-[#39FF14]/50 bg-[#39FF14]/10 text-[#39FF14]"
+                          ? "border-[#7DFF62]/50 bg-[#7DFF62]/10 text-[#7DFF62]"
                           : "border-white/10 bg-white/5 text-white/70 hover:text-white hover:bg-white/10"
                       }`}
                     >
@@ -188,7 +188,7 @@ export default function FeedbackSheet({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={send}
               disabled={!canSend}
-              className="mt-5 w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-[#39FF14] text-black font-black text-base disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow"
+              className="mt-5 w-full min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-[#7DFF62] text-black font-black text-base disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-shadow"
             >
               <Send size={16} aria-hidden="true" />
               {sending ? "Sending…" : "Send"}

@@ -4,7 +4,7 @@
 // database read must NOT be shown as "nothing owed / nobody paid" (money
 // screens). Same card styling as the rest of the app.
 
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "@/components/icons";
 
 type Props = {
   /** What couldn't be loaded, e.g. "your balance". */
@@ -26,7 +26,7 @@ export default function LoadErrorNotice({ what, onRetry, className = "" }: Props
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-black border bg-[#39FF14]/10 border-[#39FF14]/40 text-[#39FF14] hover:bg-[#39FF14]/20 transition-colors shrink-0"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-black border bg-[#7DFF62]/10 border-[#7DFF62]/40 text-[#7DFF62] hover:bg-[#7DFF62]/20 transition-colors shrink-0"
       >
         <RefreshCw size={12} aria-hidden="true" />
         Tap to retry

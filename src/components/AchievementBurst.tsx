@@ -11,7 +11,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { LoneChip, type LoneChipColour } from "@/components/ChipStackShape";
 
 const CHIP_COLOURS: LoneChipColour[] = ["neon", "gold", "red", "blue", "purple", "grey"];
-const CONFETTI_COLOURS = ["#39FF14", "#facc15", "#fb923c", "#22d3ee", "#c084fc", "#f472b6"];
+const CONFETTI_COLOURS = ["#7DFF62", "#E8C98F", "#fb923c", "#E8C98F", "#c084fc", "#f472b6"];
 const CHIP_COUNT = 14;
 const CONFETTI_COUNT = 36;
 export const BURST_MS = 3200;

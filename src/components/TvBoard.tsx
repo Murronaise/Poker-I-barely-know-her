@@ -3,7 +3,7 @@
 import { symbolHere } from "@/lib/groups/settings";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Maximize2, Minimize2, Pause, Radio, Skull, Sun, Users, Wallet } from "lucide-react";
+import { Maximize2, Minimize2, Pause, Radio, Skull, Sun, Users, Wallet } from "@/components/icons";
 import Picture from "@/components/Picture";
 import SoundControl from "@/components/SoundControl";
 import { playSound, preloadSounds, type SoundCue } from "@/lib/sound-pack";
@@ -98,7 +98,7 @@ const SCANLINES =
 
 function Stage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="table-room relative h-full w-full flex flex-col text-[#FAFAFA]">
+    <div className="table-room relative h-full w-full flex flex-col text-[#FBF2E0]">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_rgba(34,211,238,0.07)_0%,_transparent_55%)]"
@@ -112,7 +112,7 @@ function Stage({ children }: { children: React.ReactNode }) {
 function OnAirBug({ live }: { live: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-[0.5em] shrink-0 rounded-[0.35em] border px-[0.6em] py-[0.25em] font-black uppercase tracking-[0.25em] leading-none text-[max(10px,min(1.7vw,2.8vh))] ${
+      className={`inline-flex items-center gap-[0.5em] shrink-0 rounded-[0.35em] border px-[0.6em] py-[0.25em] font-black leading-none text-[max(10px,min(1.7vw,2.8vh))] ${
         live
           ? "border-red-500/70 bg-red-600/90 text-white shadow-[0_0_24px_rgba(239,68,68,0.45)]"
           : "border-white/15 bg-white/5 text-white/60"
@@ -130,7 +130,7 @@ function OnAirBug({ live }: { live: boolean }) {
 }
 
 /** Test-card colour bars for the "stand by" screens, in the app palette. */
-const BARS = ["bg-white/70", "bg-[#39FF14]/80", "bg-cyan-300/80", "bg-amber-300/80", "bg-fuchsia-400/70", "bg-red-500/80", "bg-white/20"];
+const BARS = ["bg-white/70", "bg-[#7DFF62]/80", "bg-cyan-300/80", "bg-amber-300/80", "bg-fuchsia-400/70", "bg-red-500/80", "bg-white/20"];
 
 function Message({ title, body }: { title: string; body: string }) {
   return (
@@ -146,11 +146,11 @@ function Message({ title, body }: { title: string; body: string }) {
           <div className="relative flex flex-col items-center gap-[2vh] px-[5vw] py-[6vh]">
             <div className="flex items-center gap-[1vw]">
               <OnAirBug live={false} />
-              <span className="font-black uppercase tracking-[0.3em] text-white/50 text-[min(1.7vw,2.8vh)]">
+              <span className="font-black text-white/50 text-[min(1.7vw,2.8vh)]">
                 Please stand by
               </span>
             </div>
-            <h1 className="text-[min(6vw,9vh)] font-black tracking-widest uppercase leading-tight">{title}</h1>
+            <h1 className="text-[min(6vw,9vh)] font-black leading-tight">{title}</h1>
             <p className="text-[min(2.6vw,4vh)] text-white/65 max-w-[26ch] sm:max-w-[40ch] leading-snug">{body}</p>
           </div>
         </div>
@@ -172,7 +172,7 @@ function Winner({ result }: { result: NightResult }) {
           <h1 className="text-balance text-[min(9vw,13vh)] font-black leading-[1.05] tracking-tight landscape:text-[min(6.5vw,13vh)]">
             {wonWords(result.winners)}
           </h1>
-          <p className="mt-[2vh] text-[min(12vw,15vh)] font-black leading-none tabular-nums text-[#39FF14] drop-shadow-[0_0_30px_rgba(57,255,20,0.4)] landscape:text-[min(8vw,15vh)]">
+          <p className="mt-[2vh] text-[min(12vw,15vh)] font-black leading-none tabular-nums text-[#7DFF62] drop-shadow-[0_0_30px_rgba(57,255,20,0.4)] landscape:text-[min(8vw,15vh)]">
             {result.won}
           </p>
           <p className="mt-[3vh] text-[min(4vw,3.6vh)] text-white/65">Everyone&apos;s results are in the app.</p>
@@ -230,8 +230,8 @@ function Crawl({ items }: { items: { key: string; text: string; tone: string }[]
   const row = (dup: boolean) =>
     items.map((it) => (
       <span key={`${dup ? "b" : "a"}-${it.key}`} className="inline-flex items-center gap-[1.2vw] pr-[1.2vw]">
-        <span className={`font-black uppercase tracking-widest ${it.tone}`}>{it.text}</span>
-        <span className="text-[#39FF14]/60">◆</span>
+        <span className={`font-black ${it.tone}`}>{it.text}</span>
+        <span className="text-[#7DFF62]/60">◆</span>
       </span>
     ));
   return (
@@ -239,7 +239,7 @@ function Crawl({ items }: { items: { key: string; text: string; tone: string }[]
       aria-hidden
       className="shrink-0 flex items-stretch border-t border-white/10 bg-black/40 backdrop-blur-xl text-[max(11px,min(1.9vw,3vh))] h-[max(30px,min(4vw,6.5vh))]"
     >
-      <span className="shrink-0 flex items-center gap-[0.5em] px-[1.6vw] bg-[#39FF14] text-[#0E1117] font-black uppercase tracking-[0.25em]">
+      <span className="shrink-0 flex items-center gap-[0.5em] px-[1.6vw] bg-[#7DFF62] text-[#070909] font-black">
         <Radio className="h-[1em] w-[1em]" /> Live wire
       </span>
       <div className="relative flex-1 min-w-0 overflow-hidden flex items-center [mask-image:linear-gradient(90deg,transparent,black_4%,black_96%,transparent)]">
@@ -354,7 +354,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
 
   const eventColor = (type: string) =>
     type === "rebuy" || type === "buyin" || type === "join"
-      ? "text-[#39FF14]"
+      ? "text-[#7DFF62]"
       : type === "bust"
         ? "text-red-400"
         : type === "level"
@@ -380,18 +380,18 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
       <header className="flex items-center justify-between gap-4 px-[3vw] pt-[2vh] pb-[1.2vh] shrink-0">
         <div className="flex items-center gap-[1.2vw] min-w-0">
           <OnAirBug live />
-          <h1 className="text-[max(14px,min(2.6vw,4.2vh))] font-black tracking-widest uppercase truncate">
+          <h1 className="text-[max(14px,min(2.6vw,4.2vh))] font-black truncate">
             Live{venue ? ` · ${venue}` : ""}
           </h1>
           {summary.startedAtMs && (
-            <span className="hidden sm:inline-flex items-center rounded-[0.35em] border border-white/10 bg-white/5 px-[0.6em] py-[0.2em] text-[min(1.6vw,2.6vh)] font-bold tracking-widest uppercase text-white/60 tabular-nums">
+            <span className="hidden sm:inline-flex items-center rounded-[0.35em] border border-white/10 bg-white/5 px-[0.6em] py-[0.2em] text-[min(1.6vw,2.6vh)] font-bold text-white/60 tabular-nums">
               Started {clockTime(summary.startedAtMs)}
             </span>
           )}
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {stale && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-300/10 px-2.5 py-1 text-xs font-bold tracking-wide uppercase text-amber-300/90 mr-1">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-300/10 px-2.5 py-1 text-xs font-bold text-amber-300/90 mr-1">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-300" />
               No update for {Math.round((now - feed.row.updatedAtMs) / 60_000)} min
             </span>
@@ -424,7 +424,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
           <div aria-hidden className={SCANLINES} />
           <div className={`relative z-10 h-full flex flex-col items-center justify-center text-center px-[2vw] ${paused ? "gap-[0.9vh]" : "gap-[1.4vh]"}`}>
             <div aria-hidden className="clock-plate absolute inset-[max(6px,0.9vh)] -z-10 rounded-[max(12px,1.7vh)]" />
-            <p className="inline-flex items-center gap-[0.6em] rounded-[0.4em] border border-white/10 bg-white/5 px-[0.9em] py-[0.25em] text-[min(2.6vw,4.4vh)] font-black tracking-[0.3em] uppercase text-white/65">
+            <p className="inline-flex items-center gap-[0.6em] rounded-[0.4em] border border-white/10 bg-white/5 px-[0.9em] py-[0.25em] text-[min(2.6vw,4.4vh)] font-black text-white/65">
               {onBreak ? (
                 <span className="text-amber-300">Break</span>
               ) : (
@@ -442,12 +442,12 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
               />
             </div>
             {paused && (
-              <div className="inline-flex items-center gap-[1vw] px-[2.5vw] py-[0.8vh] rounded-full border-2 border-amber-300/60 bg-amber-300/10 text-amber-300 font-black tracking-[0.3em] uppercase text-[min(3.2vw,5.5vh)]">
+              <div className="inline-flex items-center gap-[1vw] px-[2.5vw] py-[0.8vh] rounded-full border-2 border-amber-300/60 bg-amber-300/10 text-amber-300 font-black text-[min(3.2vw,5.5vh)]">
                 <Pause className="h-[1em] w-[1em]" /> Paused
               </div>
             )}
             {expired && !paused && (
-              <div className="font-black tracking-[0.3em] uppercase text-red-400 text-[min(3.2vw,5.5vh)]">
+              <div className="font-black text-red-400 text-[min(3.2vw,5.5vh)]">
                 Level over
               </div>
             )}
@@ -461,7 +461,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                   key={b.label}
                   className={`flex flex-col items-center px-[2.4vw] py-[0.8vh] ${i > 0 ? "border-l border-cyan-300/20" : ""}`}
                 >
-                  <span className="font-black uppercase tracking-[0.3em] text-cyan-300/75 text-[min(1.5vw,2.4vh)]">
+                  <span className="font-black text-cyan-300/75 text-[min(1.5vw,2.4vh)]">
                     {b.label}
                   </span>
                   <span className="font-black text-cyan-300 tracking-wider tabular-nums leading-none text-[min(8vw,11vh)] landscape:text-[min(6.6vw,11vh)]">
@@ -470,7 +470,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                 </div>
               ))}
             </div>
-            <p className="font-bold tracking-widest uppercase text-white/60 tabular-nums text-[min(2.6vw,4.4vh)]">
+            <p className="font-bold text-white/60 tabular-nums text-[min(2.6vw,4.4vh)]">
               Next <span className="text-white/70">{nextText}</span>
             </p>
           </div>
@@ -500,7 +500,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                 transition={{ duration: 0.4, delay: 0.1 + i * 0.08, ease: "easeOut" }}
                 className={`relative px-[1.6vw] py-[1.6vh] min-w-0 ${i > 0 ? "border-l border-white/10 [container-type:inline-size]" : ""}`}
               >
-                <p className="flex items-center gap-2 font-black tracking-widest uppercase text-white/55 text-[min(1.7vw,2.8vh)]">
+                <p className="flex items-center gap-2 font-black text-white/55 text-[min(1.7vw,2.8vh)]">
                   <s.icon className="h-[1.1em] w-[1.1em] text-cyan-300/70" /> {s.label}
                 </p>
                 <p
@@ -522,7 +522,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
             aria-label="Latest events"
             className="flex-1 min-h-0 rounded-[2vh] border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden flex flex-col"
           >
-            <h2 className="flex items-center justify-between gap-2 px-[1.6vw] py-[1.2vh] border-b border-white/10 font-black tracking-widest uppercase text-white/60 text-[min(1.9vw,3vh)] shrink-0">
+            <h2 className="flex items-center justify-between gap-2 px-[1.6vw] py-[1.2vh] border-b border-white/10 font-black text-white/60 text-[min(1.9vw,3vh)] shrink-0">
               <span className="flex items-center gap-[0.5em]">
                 <Radio className="h-[1em] w-[1em] text-cyan-300/80" /> Latest
               </span>
@@ -550,7 +550,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                     }`}
                   >
                     {newest && (
-                      <span aria-hidden className="absolute left-0 top-[20%] bottom-[20%] w-[0.35vh] min-w-[3px] rounded-full bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.7)]" />
+                      <span aria-hidden className="absolute left-0 top-[20%] bottom-[20%] w-[0.35vh] min-w-[3px] rounded-full bg-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.7)]" />
                     )}
                     {ev.type === "bust" ? (
                       <Skull className={`h-[min(2.4vw,4vh)] w-[min(2.4vw,4vh)] shrink-0 ${color}`} />
@@ -562,7 +562,7 @@ export function TvBoard({ feed, gameId }: { feed: TvFeed; gameId: string }) {
                     <p className={`flex-1 min-w-0 line-clamp-2 leading-tight font-bold text-[min(2vw,3.4vh)] ${newest ? "text-white" : "text-white/70"}`}>
                       {ev.type === "level" ? ev.label : trimPennies(ev.label)}
                     </p>
-                    <span className={`font-mono shrink-0 text-[min(1.6vw,2.6vh)] ${newest ? "text-[#39FF14]/80" : "text-white/60"}`}>
+                    <span className={`font-mono shrink-0 text-[min(1.6vw,2.6vh)] ${newest ? "text-[#7DFF62]/80" : "text-white/60"}`}>
                       {clockTime(ts)}
                     </span>
                   </motion.li>

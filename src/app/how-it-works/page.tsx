@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "@/lib/groups/nav";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import BackLink from "@/components/BackLink";
 import BragScene from "./_night/BragScene";
 import { Contents, Thread } from "./_night/Contents";
@@ -74,7 +74,7 @@ function Go({ href, children }: { href: string; children: ReactNode }) {
 
 export default function HowItWorksPage() {
   return (
-    <main className="flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] px-4 py-5 md:min-h-0 md:overflow-auto">
+    <main className="flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] px-4 py-5 md:min-h-0 md:overflow-auto">
       <div className={`${s.page} mx-auto max-w-[480px]`}>
         <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-5" />
         <h1>How it works</h1>
@@ -107,7 +107,7 @@ export default function HowItWorksPage() {
               <Go href="/games/poll">Vote on the next game</Go>
             </Part>
 
-            <Part id="table" when="Friday, 7:30pm" chip="#ef4444" title="At the table">
+            <Part id="table" when="Friday, 7:30pm" chip="#FF6F61" title="At the table">
               <p>
                 The host runs the game from their phone. Buy-ins, rebuys and busts are a tap each, so nobody has to do
                 sums at the end.
@@ -128,7 +128,7 @@ export default function HowItWorksPage() {
               <Go href="/games">See past games</Go>
             </Part>
 
-            <Part id="phone" when="Friday, 9pm" chip="#22d3ee" title="Your phone at the table">
+            <Part id="phone" when="Friday, 9pm" chip="#E8C98F" title="Your phone at the table">
               <p>
                 Open the live game on your own phone. Look around as much as you like: only the host can change the
                 game.
@@ -188,7 +188,7 @@ export default function HowItWorksPage() {
               <Go href="/account#balance">Check your balance</Go>
             </Part>
 
-            <Part id="brag" when="Saturday" chip="#facc15" title="Brag about it">
+            <Part id="brag" when="Saturday" chip="#E8C98F" title="Brag about it">
               <p>
                 Every game feeds the leaderboards, your profile, your badges and the yearly awards night. Nobody types
                 anything in twice.

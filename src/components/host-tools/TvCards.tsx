@@ -3,7 +3,7 @@
 // "Tap the five cards": five slots and a pad. It connects on the fifth tap.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Delete } from "lucide-react";
+import { Delete } from "@/components/icons";
 import { useReducedMotion } from "framer-motion";
 import { TV_RANKS, drawnRank } from "@/lib/tv-code";
 import type { HostConnected } from "@/lib/tv-types";
@@ -173,7 +173,7 @@ export default function TvCards({
       </div>
 
       <div className={`${styles.plate} ${styles.scan}`}>
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#39ff14" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7DFF62" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
           <rect x="8" y="8" width="8" height="8" rx="1" />
         </svg>

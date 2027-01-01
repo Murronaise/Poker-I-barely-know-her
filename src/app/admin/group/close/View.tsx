@@ -36,7 +36,7 @@ export default async function View({ groupId }: { groupId: string }) {
     <PageFrame back={["/admin/group", "Group settings"]} title={`Close ${group.name}?`} lead={`Everything in it goes: ${nights}the photos, the votes and what's owed.`}>
       {debts.length > 0 && (
         <div className={`${WARN} mt-3.5`}>
-          <p className="text-base font-extrabold text-[#fde68a]">{formatMoneyPence(inPence + outPence)} is still unpaid</p>
+          <p className="text-base font-extrabold text-[#E8C98F]">{formatMoneyPence(inPence + outPence)} is still unpaid</p>
           <p className="text-[15px] leading-snug text-white/75">{debts.join(" ")} Nobody will be able to look it up.</p>
         </div>
       )}

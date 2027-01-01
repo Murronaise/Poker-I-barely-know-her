@@ -5,7 +5,7 @@
 
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
-import { Check, Copy, MessageCircle, Send, X } from "lucide-react";
+import { Check, Copy, MessageCircle, Send, X } from "@/components/icons";
 import { toast } from "sonner";
 import { whatsappShareUrl } from "@/lib/calendar-share";
 import { plainError } from "@/lib/plain-error";
@@ -67,7 +67,7 @@ export function SentPanel({ sent, onClose, className = "" }: { sent: SentInvite;
   };
   const button = "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-black whitespace-nowrap transition-colors";
   return (
-    <div role="status" className={`rise-in rounded-2xl border border-[#39FF14]/40 bg-[#39FF14]/[0.07] p-4 ${className}`}>
+    <div role="status" className={`rise-in rounded-2xl border border-[#7DFF62]/40 bg-[#7DFF62]/[0.07] p-4 ${className}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-base font-black">{sent.playerName}&apos;s link is ready</p>
@@ -82,7 +82,7 @@ export function SentPanel({ sent, onClose, className = "" }: { sent: SentInvite;
           href={whatsappShareUrl(sent.message)}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${button} bg-[#39FF14] text-black hover:bg-[#5BFF3D]`}
+          className={`${button} bg-[#7DFF62] text-black hover:bg-[#5BFF3D]`}
         >
           <MessageCircle size={16} aria-hidden="true" /> Open WhatsApp
         </a>

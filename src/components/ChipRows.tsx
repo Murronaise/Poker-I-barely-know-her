@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@/components/icons";
 import type { ChipDenom } from "@/lib/chip-count";
 import { formatMoneyPence } from "@/lib/money";
 import { playSound } from "@/lib/sound-pack";
@@ -19,7 +19,7 @@ export function ChipSwatch({ color, size = 22 }: { color: string; size?: number 
 }
 
 const STEP =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center bg-white/[0.07] text-white/75 transition-colors hover:bg-white/15 hover:text-white active:bg-[#39FF14]/20 disabled:text-white/25 disabled:hover:bg-white/[0.07]";
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center bg-white/[0.07] text-white/75 transition-colors hover:bg-white/15 hover:text-white active:bg-[#7DFF62]/20 disabled:text-white/25 disabled:hover:bg-white/[0.07]";
 
 /** How many of each chip: tap up and down, or type it. Used wherever chips get counted. */
 export default function ChipRows({
@@ -43,7 +43,7 @@ export default function ChipRows({
   return (
     <ul
       aria-label={label}
-      className="flex flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-[#050709]/60 pl-3 pr-2 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]"
+      className="flex flex-col divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-[#070909]/60 pl-3 pr-2 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]"
     >
       {set.map((d) => {
         const n = counts[d.id];
@@ -52,7 +52,7 @@ export default function ChipRows({
             <ChipSwatch color={d.color} size={30} />
             <span className="min-w-0 flex-1 leading-tight">
               <span className="block truncate text-[15px] font-bold">{d.label}</span>
-              <span className={`block truncate text-[13px] tabular-nums ${n ? "font-bold text-[#39FF14]" : "text-white/65"}`}>
+              <span className={`block truncate text-[13px] tabular-nums ${n ? "font-bold text-[#7DFF62]" : "text-white/65"}`}>
                 {n ? formatMoneyPence(n * d.pence) : `${formatMoneyPence(d.pence)} each`}
               </span>
             </span>

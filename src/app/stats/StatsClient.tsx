@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import {
   ChevronRight,
   Users,
-} from "lucide-react";
+} from "@/components/icons";
 import PageTitle from "@/components/PageTitle";
 import { useEffect, useMemo, type CSSProperties, type ReactNode } from "react";
 import { type HistoricalGame } from "@/lib/historical-games";
@@ -198,7 +198,7 @@ export default function StatsClient({
   return (
     // CSS entrance (`rise-in`) so it plays before the JavaScript loads.
     <main
-      className="rise-in flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(ellipse_at_top,_rgba(34,211,238,0.07)_0%,_rgba(57,255,20,0.03)_35%,_rgba(14,17,23,1)_65%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
+      className="rise-in flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(ellipse_at_top,_rgba(232,201,143,0.07)_0%,_rgba(57,255,20,0.03)_35%,_rgba(7,9,9,1)_65%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
     >
       <div className="max-w-7xl mx-auto flex flex-col gap-4">
         <BackLink fallbackHref="/" fallbackLabel="Home" />
@@ -256,7 +256,7 @@ export default function StatsClient({
             />
             <Link
               href="/games"
-              className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-bold text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
+              className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-bold text-white/70 hover:text-[#7DFF62] hover:border-[#7DFF62]/40 hover:shadow-[0_0_14px_rgba(57,255,20,0.25)] transition-[color,border-color,box-shadow]"
             >
               All nights
               <ChevronRight size={12} aria-hidden="true" />
@@ -275,11 +275,11 @@ export default function StatsClient({
           {/* Legend: what the two chip colours mean */}
           <div className="relative mt-3 pt-3 border-t border-dashed border-white/10 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-white/70">
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.7)]" />
+              <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(232,201,143,0.7)]" />
               One night&apos;s pot
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.7)]" />
+              <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-[#7DFF62] shadow-[0_0_6px_rgba(57,255,20,0.7)]" />
               Biggest ever
             </span>
           </div>
@@ -368,16 +368,16 @@ export default function StatsClient({
                   >
                     <span
                       className={`font-mono text-xs font-bold tabular-nums ${
-                        top ? "text-[#39FF14] [text-shadow:0_0_8px_rgba(57,255,20,0.6)]" : "text-white/50"
+                        top ? "text-[#7DFF62] [text-shadow:0_0_8px_rgba(57,255,20,0.6)]" : "text-white/50"
                       }`}
                     >
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0">
-                      <p className="flex items-center gap-2 font-bold text-base text-white/90 group-hover:text-[#39FF14] transition-colors">
+                      <p className="flex items-center gap-2 font-bold text-base text-white/90 group-hover:text-[#7DFF62] transition-colors">
                         <span className="truncate">{p.name}</span>
                         {top ? (
-                          <span className="hidden sm:inline shrink-0 rounded-full border border-[#39FF14]/40 bg-[#39FF14]/10 px-1.5 py-px text-xs font-bold text-[#39FF14]">
+                          <span className="hidden sm:inline shrink-0 rounded-full border border-[#7DFF62]/40 bg-[#7DFF62]/10 px-1.5 py-px text-xs font-bold text-[#7DFF62]">
                             High roller
                           </span>
                         ) : null}
@@ -389,7 +389,7 @@ export default function StatsClient({
                           className="absolute inset-0 bg-[repeating-linear-gradient(90deg,transparent_0,transparent_calc(10%-1px),rgba(255,255,255,0.08)_calc(10%-1px),rgba(255,255,255,0.08)_10%)]"
                         />
                         <div
-                          className="relative h-full rounded-full bg-gradient-to-r from-[#39FF14] to-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.5)]"
+                          className="relative h-full rounded-full bg-gradient-to-r from-[#7DFF62] to-cyan-400 shadow-[0_0_10px_rgba(232,201,143,0.5)]"
                           style={{ width: `${Math.min(100, Math.max(4, pct))}%` }}
                         />
                       </div>
@@ -428,7 +428,7 @@ export default function StatsClient({
 // Shared chrome for the page's three ledger sections: cyan-tinted glass.
 // No overflow clipping, so the pot chart's chips can still drop in from above.
 const LEDGER_CARD =
-  "relative rounded-2xl border border-cyan-400/15 bg-[linear-gradient(180deg,rgba(34,211,238,0.06)_0%,rgba(255,255,255,0.03)_40%,rgba(255,255,255,0.02)_100%)] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
+  "relative rounded-2xl border border-cyan-400/15 bg-[linear-gradient(180deg,rgba(232,201,143,0.06)_0%,rgba(255,255,255,0.03)_40%,rgba(255,255,255,0.02)_100%)] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]";
 
 /** A bright hairline along the top edge of a ledger card. Static. */
 function LedgerSheen() {

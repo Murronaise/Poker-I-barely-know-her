@@ -9,7 +9,7 @@
 // chip (src/components/home/BalanceChip.tsx) — this component is JSX only.
 
 import Link from "@/lib/groups/nav";
-import { Scale, ChevronRight } from "lucide-react";
+import { Scale, ChevronRight } from "@/components/icons";
 import { type MyAccount, type MyBalance } from "@/lib/use-my-balance";
 import { buildPaymentLink, PROVIDER_LABEL } from "@/lib/payment-links";
 import { formatMoneyPence } from "@/lib/money";
@@ -33,10 +33,10 @@ function NightList({ rows, continued = false }: { rows: Row[]; continued?: boole
         <li key={`${r.gameId}:${r.playerName}`}>
           <Link
             href={`/games/history/${encodeURIComponent(r.gameId)}`}
-            className="flex min-h-12 items-center gap-2 text-[15px] font-bold transition-colors hover:text-[#39FF14]"
+            className="flex min-h-12 items-center gap-2 text-[15px] font-bold transition-colors hover:text-[#7DFF62]"
           >
             <span className="min-w-0 flex-1 truncate">{r.date}</span>
-            <span className={`shrink-0 font-black tabular-nums ${r.pence < 0 ? "text-red-400" : "text-[#39FF14]"}`}>
+            <span className={`shrink-0 font-black tabular-nums ${r.pence < 0 ? "text-red-400" : "text-[#7DFF62]"}`}>
               {formatMoneyPence(r.pence, { signed: true })}
             </span>
             <ChevronRight size={15} className="shrink-0 text-white/50" aria-hidden="true" />
@@ -60,7 +60,7 @@ function OneAccount({ account }: { account: MyAccount }) {
         {owes ? (
           <>You owe <span className="text-red-400 tabular-nums">{formatMoneyPence(-total)}</span></>
         ) : (
-          <>You&apos;re owed <span className="text-[#39FF14] tabular-nums">{formatMoneyPence(total)}</span></>
+          <>You&apos;re owed <span className="text-[#7DFF62] tabular-nums">{formatMoneyPence(total)}</span></>
         )}
       </p>
       <p className="mt-1 text-[15px] leading-snug text-white/70">
@@ -77,7 +77,7 @@ function OneAccount({ account }: { account: MyAccount }) {
               rel="noopener noreferrer"
               className={`inline-flex min-h-12 items-center justify-center rounded-xl border px-4 text-base font-black transition-all active:translate-y-px ${
                 i === 0
-                  ? "border-[#39FF14]/50 bg-[#39FF14]/15 text-[#39FF14] hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                  ? "border-[#7DFF62]/50 bg-[#7DFF62]/15 text-[#7DFF62] hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
                   : "border-white/15 bg-white/5 text-white/85 hover:border-white/40 hover:text-white"
               }`}
             >
@@ -120,8 +120,8 @@ export default function AccountBalance({ balance }: Props) {
         neutralBorder
           ? "border-white/10"
           : owes
-            ? "border-red-500/30 shadow-[0_0_24px_rgba(239,68,68,0.08)]"
-            : "border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.08)]"
+            ? "border-red-500/30 shadow-[0_0_24px_rgba(255,111,97,0.08)]"
+            : "border-[#7DFF62]/30 shadow-[0_0_24px_rgba(57,255,20,0.08)]"
       }`}
     >
       <div className="flex items-center gap-2 mb-1">
@@ -141,7 +141,7 @@ export default function AccountBalance({ balance }: Props) {
           Set your player name above to see what you owe or are owed.
         </p>
       ) : square ? (
-        <p className="text-2xl md:text-3xl font-black text-[#39FF14] mt-2">All square</p>
+        <p className="text-2xl md:text-3xl font-black text-[#7DFF62] mt-2">All square</p>
       ) : (
         accounts.map((a) => <OneAccount key={a.hostName} account={a} />)
       )}

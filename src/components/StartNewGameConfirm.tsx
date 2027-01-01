@@ -11,7 +11,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "@/lib/groups/nav";
 import { motion } from "framer-motion";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, X } from "@/components/icons";
 
 export default function StartNewGameConfirm({
   resumableId,
@@ -46,7 +46,7 @@ export default function StartNewGameConfirm({
         initial={{ scale: 0.95 }}
         animate={{ scale: 1 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#0E1117] border border-white/10 rounded-3xl max-w-sm w-full p-6 md:p-7 relative shadow-[0_0_50px_rgba(0,0,0,0.5)]"
+        className="bg-[#070909] border border-white/10 rounded-3xl max-w-sm w-full p-6 md:p-7 relative shadow-[0_0_50px_rgba(0,0,0,0.5)]"
       >
         <button
           type="button"
@@ -72,7 +72,7 @@ export default function StartNewGameConfirm({
           <button
             type="button"
             onClick={() => router.push(`/games/${resumableId}`)}
-            className="w-full min-h-12 rounded-xl bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14] font-black hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all"
+            className="w-full min-h-12 rounded-xl bg-[#7DFF62]/15 border border-[#7DFF62]/50 text-[#7DFF62] font-black hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all"
           >
             Back to the one that&apos;s on
           </button>

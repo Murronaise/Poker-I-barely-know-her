@@ -5,7 +5,7 @@
 // records the payout (game_settlements) and pushes the winner.
 
 import { drawForGroup } from "@/lib/groups/settings-db";
-import { Banknote } from "lucide-react";
+import { Banknote } from "@/components/icons";
 import { fetchEffectiveGamesOrThrow } from "@/lib/game-store";
 import { ledgersByBanker, loadAllSettlements, openPence } from "@/lib/ledger";
 import { bankerOf, nightPence } from "@/lib/night-money";
@@ -110,7 +110,7 @@ export default async function View({ groupId, searchParams }: {
   });
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       {/* Faint console grid behind the header, fading out downwards. Green,
           not cyan: this is the one admin tool that deals in real money. */}
       <div
@@ -126,8 +126,8 @@ export default async function View({ groupId, searchParams }: {
 
         <header className="mb-6 animate-fade-up">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#39FF14]/10 rounded-xl border border-[#39FF14]/25 shrink-0">
-              <Banknote className="text-[#39FF14]" size={22} aria-hidden="true" />
+            <div className="p-2.5 bg-[#7DFF62]/10 rounded-xl border border-[#7DFF62]/25 shrink-0">
+              <Banknote className="text-[#7DFF62]" size={22} aria-hidden="true" />
             </div>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none">
               Pay winners

@@ -5,7 +5,7 @@ import { plainError } from "@/lib/plain-error";
 import { useCallback, useEffect, useState } from "react";
 import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
-import { ChevronDown, Loader2, Play, Trash2, Users } from "lucide-react";
+import { ChevronDown, Loader2, Play, Trash2, Users } from "@/components/icons";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -115,7 +115,7 @@ export default function TestGamesManager() {
         {endedIds.length > 1 && (
           <button
             onClick={() => void remove(endedIds, `all ${endedIds.length} ended test games`)}
-            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(239,68,68,0.3)] font-black text-sm transition-[background-color,box-shadow]"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(255,111,97,0.3)] font-black text-sm transition-[background-color,box-shadow]"
           >
             <Trash2 size={12} aria-hidden="true" /> Delete all ended
           </button>
@@ -193,7 +193,7 @@ export default function TestGamesManager() {
                 <button
                   onClick={() => void remove([r.id], "this test game")}
                   disabled={busy}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(239,68,68,0.3)] font-black text-sm transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 hover:shadow-[0_0_14px_rgba(255,111,97,0.3)] font-black text-sm transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {busy ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : <Trash2 size={12} aria-hidden="true" />}
                   Delete
@@ -215,7 +215,7 @@ export default function TestGamesManager() {
                     <div className="text-right text-white/70">
                       {p.cashOut === null ? "—" : formatCurrency(p.cashOut)}
                     </div>
-                    <div className={`text-right font-black ${p.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+                    <div className={`text-right font-black ${p.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
                       {p.cashOut === null ? "—" : formatCurrency(p.net, true)}
                     </div>
                   </div>

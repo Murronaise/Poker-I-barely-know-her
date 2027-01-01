@@ -1,6 +1,6 @@
 import { symbolHere } from "@/lib/groups/settings";
 import { forwardRef } from "react";
-import type { LucideProps } from "lucide-react";
+import type { LucideProps } from "@/components/icons";
 
 /**
  * A bucket overflowing with coins and a £ on its side. Lucide's Coins icon

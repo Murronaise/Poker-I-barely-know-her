@@ -23,7 +23,7 @@ export default function TournamentWinner({ results, children }: { results: Tourn
         <h1 className="text-balance text-3xl font-black leading-tight tracking-tight">
           {alone ? `${top.name} wins it` : `${listNames(winners.map((w) => w.name))} share it`}
         </h1>
-        <p className="mt-0.5 font-bold text-[#f0cd7a]">
+        <p className="mt-0.5 font-bold text-[#E8C98F]">
           {alone
             ? `${cupMoney(won)} in all${top.knockOuts > 0 ? `, with ${top.knockOuts} knock-out${top.knockOuts === 1 ? "" : "s"}` : ""}`
             : `${cupMoney(top.prizePence)} each from the prizes`}
@@ -39,7 +39,7 @@ export default function TournamentWinner({ results, children }: { results: Tourn
       ) : (
         <Image src="/tournament/trophy.webp" alt="" width={460} height={616} priority className="relative mx-auto my-4 h-56 w-auto" />
       )}
-      <table className="relative mx-3 mt-3 block rounded-2xl border border-white/15 bg-[#11151c]/95 px-3 py-1.5 tabular-nums">
+      <table className="relative mx-3 mt-3 block rounded-2xl border border-white/15 bg-[#15171A]/95 px-3 py-1.5 tabular-nums">
         <thead className="block">
           <tr className="flex items-center gap-2 py-1 text-right text-[13px] text-white/60">
             <th scope="col" className="w-7 text-left font-semibold">
@@ -57,10 +57,10 @@ export default function TournamentWinner({ results, children }: { results: Tourn
             const net = r.prizePence + r.bountyPence - r.paidPence;
             return (
               <tr key={r.name} className="flex min-h-9 items-center gap-2 border-t border-white/10 text-right">
-                <td className={`w-7 text-left font-bold ${r.place <= 3 ? "text-[#f0cd7a]" : "text-white/70"}`}>{r.place}</td>
+                <td className={`w-7 text-left font-bold ${r.place <= 3 ? "text-[#E8C98F]" : "text-white/70"}`}>{r.place}</td>
                 <td className="min-w-0 flex-1 truncate text-left font-semibold">{r.name}</td>
                 <td className="w-[4.6rem] text-white/85">{cupMoney(r.prizePence + r.bountyPence)}</td>
-                <td className={`w-[5.6rem] font-extrabold ${net > 0 ? "text-[#39FF14]" : net < 0 ? "text-red-400" : "text-white/70"}`}>{signed(net)}</td>
+                <td className={`w-[5.6rem] font-extrabold ${net > 0 ? "text-[#7DFF62]" : net < 0 ? "text-red-400" : "text-white/70"}`}>{signed(net)}</td>
               </tr>
             );
           })}
@@ -74,7 +74,7 @@ export default function TournamentWinner({ results, children }: { results: Tourn
 function Name({ className, children }: { className: string; children: ReactNode }) {
   return (
     <span className={`absolute z-10 flex w-[34%] justify-center ${className}`}>
-      <span className="max-w-full truncate rounded-full border border-[#e2b95c]/60 bg-black/85 px-3 py-0.5 text-[15px] font-extrabold text-[#f7dc9a]">{children}</span>
+      <span className="max-w-full truncate rounded-full border border-[#B98A45]/60 bg-black/85 px-3 py-0.5 text-[15px] font-extrabold text-[#E8C98F]">{children}</span>
     </span>
   );
 }

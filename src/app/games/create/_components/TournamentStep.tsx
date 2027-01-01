@@ -5,7 +5,7 @@
 
 import { symbolHere } from "@/lib/groups/settings";
 import type { ReactNode } from "react";
-import { Trophy } from "lucide-react";
+import { Trophy } from "@/components/icons";
 import { formatMoney } from "@/lib/money";
 import { levelsForNight, ordinal, prizesFor, STARTING_STACK, type TournamentState } from "@/lib/tournament";
 import SetupStep from "./SetupStep";
@@ -30,7 +30,7 @@ function Choices<T extends number>({ label, value, options, onPick }: { label: s
           aria-checked={value === v}
           onClick={() => onPick(v)}
           className={`min-h-11 rounded-xl border px-1 text-sm font-bold transition-colors ${
-            value === v ? "border-[#e2b95c] bg-[#e2b95c]/15 text-[#f7dc9a]" : "border-white/15 bg-white/5 text-white/85 hover:border-white/35"
+            value === v ? "border-[#B98A45] bg-[#B98A45]/15 text-[#E8C98F]" : "border-white/15 bg-white/5 text-white/85 hover:border-white/35"
           }`}
         >
           {words}
@@ -59,8 +59,8 @@ function Switch({ title, words, on, onChange }: { title: string; words: string; 
         <b className="block text-base">{title}</b>
         <span className="mt-0.5 block text-sm leading-snug text-white/65">{words}</span>
       </span>
-      <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${on ? "border-[#e2b95c] bg-[#e2b95c]/35" : "border-white/15 bg-white/10"}`}>
-        <span className={`absolute top-0.5 h-5.5 w-5.5 rounded-full transition-all ${on ? "left-[1.35rem] bg-[#f7dc9a]" : "left-0.5 bg-white/50"}`} />
+      <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${on ? "border-[#B98A45] bg-[#B98A45]/35" : "border-white/15 bg-white/10"}`}>
+        <span className={`absolute top-0.5 h-5.5 w-5.5 rounded-full transition-all ${on ? "left-[1.35rem] bg-[#E8C98F]" : "left-0.5 bg-white/50"}`} />
       </span>
     </button>
   );
@@ -68,7 +68,7 @@ function Switch({ title, words, on, onChange }: { title: string; words: string; 
 
 function Pounds({ label, pence, onPence }: { label: string; pence: number; onPence: (p: number) => void }) {
   return (
-    <label className="flex min-h-12 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 focus-within:border-[#e2b95c]">
+    <label className="flex min-h-12 items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 focus-within:border-[#B98A45]">
       <span className="flex-1 text-sm font-bold text-white/75">{label}</span>
       <span className="text-base font-black text-white/60">{symbolHere()}</span>
       <input
@@ -97,7 +97,7 @@ export default function TournamentStep({ setup, onSetup, players }: { setup: Tou
           Blinds go up every {minutes} minutes. {state.startingStack.toLocaleString("en-GB")} chips each.
         </p>
       </Block>
-      <Block title="To play" right={<span className="font-black tabular-nums text-[#f0cd7a]">{formatMoney((state.prizePence + state.bountyPence) / 100)} each</span>}>
+      <Block title="To play" right={<span className="font-black tabular-nums text-[#E8C98F]">{formatMoney((state.prizePence + state.bountyPence) / 100)} each</span>}>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <Pounds label="Prizes" pence={state.prizePence} onPence={(prizePence) => change({ prizePence })} />
           <Pounds label="Bounty" pence={state.bountyPence} onPence={(bountyPence) => change({ bountyPence })} />
@@ -126,7 +126,7 @@ export default function TournamentStep({ setup, onSetup, players }: { setup: Tou
           <p className="mt-2.5 flex justify-between gap-2 text-base font-bold tabular-nums">
             {prizesFor(pool, state.paidPlaces, players).map((p, i) => (
               <span key={i}>
-                <span className="text-[#f0cd7a]">{ordinal(i + 1)}</span> {formatMoney(p / 100)}
+                <span className="text-[#E8C98F]">{ordinal(i + 1)}</span> {formatMoney(p / 100)}
               </span>
             ))}
           </p>

@@ -2,7 +2,7 @@
 
 import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, Crown, Flag } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Crown, Flag } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import PlayerTagline from "@/components/PlayerTagline";
 import CountUpNumber from "@/components/CountUpNumber";
@@ -58,7 +58,7 @@ export default function LeaderboardRace({
       <span
         aria-hidden="true"
         className="pointer-events-none absolute top-0 inset-x-6 h-px"
-        style={{ background: "linear-gradient(to right, transparent, rgba(250,204,21,0.75) 30%, rgba(255,255,255,0.4) 50%, rgba(57,255,20,0.7) 70%, transparent)" }}
+        style={{ background: "linear-gradient(to right, transparent, rgba(232,201,143,0.75) 30%, rgba(255,255,255,0.4) 50%, rgba(57,255,20,0.7) 70%, transparent)" }}
       />
 
       <Podium rows={rows} avatarMap={avatarMap} still={still} />
@@ -73,7 +73,7 @@ export default function LeaderboardRace({
           <Flag size={11} className="text-white/55" />
           <span className="hidden min-[400px]:inline">Finish</span>
         </span>
-        <span className="min-w-[64px] min-[360px]:min-w-[70px] md:min-w-28 shrink-0 text-right whitespace-nowrap text-[#39FF14]/70">{metricLabel}</span>
+        <span className="min-w-[64px] min-[360px]:min-w-[70px] md:min-w-28 shrink-0 text-right whitespace-nowrap text-[#7DFF62]/70">{metricLabel}</span>
       </div>
 
       <ol aria-label={`${metricLabel} standings`} className="divide-y divide-white/5">
@@ -83,7 +83,7 @@ export default function LeaderboardRace({
           const negative = v < 0;
           const leader = row.rank === 1;
           const medal = medalFor(row.rank);
-          const tone = negative ? "#f87171" : "#39FF14";
+          const tone = negative ? "#FF6F61" : "#7DFF62";
           const trend = row.trendDirection === "up" ? "trending up" : row.trendDirection === "down" ? "trending down" : "";
           const delay = i * 0.06;
           return (
@@ -98,24 +98,24 @@ export default function LeaderboardRace({
               <Link
                 href={`/profile/${encodeURIComponent(row.player.toLowerCase().replace(/ /g, "-"))}`}
                 aria-label={`Rank ${row.rank}: ${row.player}, ${metricLabel} ${row.value}, win rate ${row.winRate}, ${row.sessions} ${row.sessions === 1 ? "night" : "nights"}${trend ? `, ${trend}` : ""}`}
-                className={`group flex items-center gap-2 md:gap-4 px-3 md:px-4 min-h-[62px] py-1.5 transition-colors hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#39FF14]/60 ${
-                  leader ? "bg-[linear-gradient(90deg,rgba(250,204,21,0.10),rgba(250,204,21,0.02)_60%,transparent)]" : ""
+                className={`group flex items-center gap-2 md:gap-4 px-3 md:px-4 min-h-[62px] py-1.5 transition-colors hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7DFF62]/60 ${
+                  leader ? "bg-[linear-gradient(90deg,rgba(232,201,143,0.10),rgba(232,201,143,0.02)_60%,transparent)]" : ""
                 }`}
               >
                 <div className="w-[76px] min-[360px]:w-[84px] md:w-48 shrink-0">
                   <p className={`flex items-center gap-1 md:gap-1.5 text-[13px] md:text-base font-black ${leader ? "text-yellow-300" : "text-white"}`}>
                     <span className="hidden md:inline-flex"><RankMedal rank={row.rank} size={22} /></span>
                     <span className="md:hidden inline-flex"><RankMedal rank={row.rank} size={20} /></span>
-                    <span className="truncate group-hover:text-[#39FF14] transition-colors">{row.player}</span>
-                    {leader && <Crown size={12} aria-hidden="true" className="hidden md:block shrink-0 text-yellow-400 fill-yellow-400 drop-shadow-[0_0_6px_rgba(250,204,21,0.7)]" />}
+                    <span className="truncate group-hover:text-[#7DFF62] transition-colors">{row.player}</span>
+                    {leader && <Crown size={12} aria-hidden="true" className="hidden md:block shrink-0 text-yellow-400 fill-yellow-400 drop-shadow-[0_0_6px_rgba(232,201,143,0.7)]" />}
                   </p>
                   <PlayerTagline text={taglineMap[row.player]} />
                   <p className="flex items-center gap-1 text-xs font-semibold text-white/55 tabular-nums whitespace-nowrap mt-0.5">
                     <span className="hidden md:inline">{row.winRate} win · </span>
                     {row.sessions} {row.sessions === 1 ? "night" : "nights"}
                     {row.trendDirection === "up" && (
-                      <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-sm bg-[#39FF14]/15">
-                        <ArrowUpRight size={11} aria-hidden="true" className="text-[#39FF14]" />
+                      <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-sm bg-[#7DFF62]/15">
+                        <ArrowUpRight size={11} aria-hidden="true" className="text-[#7DFF62]" />
                       </span>
                     )}
                     {row.trendDirection === "down" && (
@@ -167,7 +167,7 @@ export default function LeaderboardRace({
                         avatarUrl={avatarMap[row.player]}
                         size={34}
                         className={`rounded-full border-2 transition-transform group-hover:scale-110 ${
-                          negative ? "border-red-400 shadow-[0_0_10px_rgba(248,113,113,0.35)]" : "border-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.3)]"
+                          negative ? "border-red-400 shadow-[0_0_10px_rgba(248,113,113,0.35)]" : "border-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.3)]"
                         }`}
                       />
                     )}
@@ -175,7 +175,7 @@ export default function LeaderboardRace({
                 </div>
 
                 <span
-                  className={`w-[64px] min-[360px]:w-[70px] md:w-28 shrink-0 text-right text-[13px] md:text-lg font-black tabular-nums whitespace-nowrap ${negative ? "text-red-400" : "text-[#39FF14]"}`}
+                  className={`w-[64px] min-[360px]:w-[70px] md:w-28 shrink-0 text-right text-[13px] md:text-lg font-black tabular-nums whitespace-nowrap ${negative ? "text-red-400" : "text-[#7DFF62]"}`}
                   style={{ textShadow: `0 0 12px ${negative ? "rgba(248,113,113,0.35)" : "rgba(57,255,20,0.35)"}` }}
                 >
                   <CountUpNumber text={row.value} />
@@ -215,7 +215,7 @@ function Podium({
   return (
     <div
       aria-hidden="true"
-      className="relative px-3 md:px-6 pt-5 md:pt-6 bg-[radial-gradient(ellipse_at_50%_100%,rgba(250,204,21,0.12),transparent_65%)]"
+      className="relative px-3 md:px-6 pt-5 md:pt-6 bg-[radial-gradient(ellipse_at_50%_100%,rgba(232,201,143,0.12),transparent_65%)]"
     >
       <div className="grid grid-cols-3 items-end gap-2 md:gap-4 max-w-md mx-auto">
         {slots.map((slot) => {
@@ -234,17 +234,17 @@ function Podium({
                 className="flex flex-col items-center min-w-0 w-full"
               >
                 {/* In December the leader wears a gold Santa hat, in the crown's place. */}
-                {first && <Crown size={18} className={`text-yellow-400 fill-yellow-400 mb-1 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)] ${festive ? "invisible" : ""}`} />}
+                {first && <Crown size={18} className={`text-yellow-400 fill-yellow-400 mb-1 drop-shadow-[0_0_8px_rgba(232,201,143,0.8)] ${festive ? "invisible" : ""}`} />}
                 <div
                   className="rounded-full p-[2px]"
                   style={{ background: `conic-gradient(from 210deg, ${medal.rim}, ${medal.fill}, ${medal.rim}, ${medal.fill}, ${medal.rim})`, boxShadow: `0 0 18px ${medal.glow}` }}
                 >
-                  <PlayerAvatar name={row.player} avatarUrl={avatarMap[row.player]} size={avatar} className="rounded-full border-2 border-[#0E1117]" festiveHat={first ? "gold" : "red"} />
+                  <PlayerAvatar name={row.player} avatarUrl={avatarMap[row.player]} size={avatar} className="rounded-full border-2 border-[#070909]" festiveHat={first ? "gold" : "red"} />
                 </div>
                 <p className={`mt-1.5 w-full text-center truncate font-black ${first ? "text-sm md:text-base text-white" : "text-xs md:text-sm text-white/80"}`}>
                   {row.player}
                 </p>
-                <p className={`text-xs md:text-sm font-black tabular-nums mb-1.5 ${negative ? "text-red-400" : "text-[#39FF14]"}`}>
+                <p className={`text-xs md:text-sm font-black tabular-nums mb-1.5 ${negative ? "text-red-400" : "text-[#7DFF62]"}`}>
                   {row.value}
                 </p>
               </motion.div>

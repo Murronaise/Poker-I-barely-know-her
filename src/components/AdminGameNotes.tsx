@@ -10,7 +10,7 @@
 // for a "Save" button while scribbling context.
 
 import { useEffect, useState } from "react";
-import { Save, Lock, Loader2, Check, X, Edit2, Plus, ChevronUp } from "lucide-react";
+import { Save, Lock, Loader2, Check, X, Edit2, Plus, ChevronUp } from "@/components/icons";
 import { saveGameNote, type GameNote } from "@/lib/game-notes-db";
 import { plainError } from "@/lib/plain-error";
 import { dayAndTime } from "@/lib/format";
@@ -152,7 +152,7 @@ function Notes({ gameId, initialNote }: { gameId: string; initialNote: GameNote 
                 </span>
               )}
               {status === "saved" && (
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#39FF14]">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#7DFF62]">
                   <Check size={11} /> Saved
                 </span>
               )}

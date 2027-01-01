@@ -5,7 +5,7 @@
 // while it's open, and nothing is saved.
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, Plus } from "lucide-react";
+import { Pause, Play, Plus } from "@/components/icons";
 import { playSound, preloadSounds } from "@/lib/sound-pack";
 import { addShotTime, pauseShot, runShot, shotLeft, type ShotClock } from "@/lib/table-tools";
 import { PILL, PILL_OFF, PILL_ON } from "./cardSheet";
@@ -81,7 +81,7 @@ export default function ShotClockSheet({ onClose }: { onClose: () => void }) {
     }
   };
 
-  const colour = out || close ? "#f87171" : share <= 0.4 ? "#facc15" : "#39FF14";
+  const colour = out || close ? "#FF6F61" : share <= 0.4 ? "#E8C98F" : "#7DFF62";
   const words = out ? "Time's up" : running ? "Tap for the next player" : left === seconds * 1000 ? "Tap to start" : "Stopped";
 
   return (
@@ -111,7 +111,7 @@ export default function ShotClockSheet({ onClose }: { onClose: () => void }) {
           />
         </svg>
         <span className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-          <span className="text-[5.5rem] font-black leading-none tabular-nums tracking-tight" style={{ color: out || close ? colour : "#FAFAFA" }}>
+          <span className="text-[5.5rem] font-black leading-none tabular-nums tracking-tight" style={{ color: out || close ? colour : "#FBF2E0" }}>
             {shown}
           </span>
           <span aria-live="polite" className={`mt-1 text-sm font-bold ${out ? "text-red-300" : "text-white/70"}`}>{words}</span>

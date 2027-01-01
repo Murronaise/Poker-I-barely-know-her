@@ -53,8 +53,8 @@ export default function PlayingFor({
                   : c.id === "points"
                     ? "border-[#a78bfa] bg-[linear-gradient(150deg,rgba(167,139,250,0.28),rgba(167,139,250,0.05))] shadow-[0_0_22px_rgba(167,139,250,0.25)]"
                     : c.id === "tournament"
-                      ? "border-[#e2b95c] bg-[linear-gradient(150deg,rgba(226,185,92,0.28),rgba(226,185,92,0.05))] shadow-[0_0_22px_rgba(226,185,92,0.25)]"
-                      : "border-[#39FF14]/70 bg-[linear-gradient(150deg,rgba(57,255,20,0.18),rgba(57,255,20,0.03))] shadow-[0_0_22px_rgba(57,255,20,0.2)]"
+                      ? "border-[#B98A45] bg-[linear-gradient(150deg,rgba(226,185,92,0.28),rgba(226,185,92,0.05))] shadow-[0_0_22px_rgba(226,185,92,0.25)]"
+                      : "border-[#7DFF62]/70 bg-[linear-gradient(150deg,rgba(57,255,20,0.18),rgba(57,255,20,0.03))] shadow-[0_0_22px_rgba(57,255,20,0.2)]"
               }`}
             >
               <span aria-hidden className={`pointer-events-none absolute -bottom-2 -right-2 w-20 max-[359px]:-bottom-3 max-[359px]:w-14 transition-opacity ${on ? "" : "opacity-50"}`}>

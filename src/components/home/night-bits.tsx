@@ -18,11 +18,11 @@ export function VoterStack({ voters }: { voters: VoterAvatar[] }) {
           name={v.name}
           avatarUrl={v.avatarUrl}
           size={26}
-          className="rounded-full border-2 border-[#0E1117]"
+          className="rounded-full border-2 border-[#070909]"
         />
       ))}
       {overflow > 0 && (
-        <span className="size-[26px] rounded-full bg-[#1d222c] border-2 border-[#0E1117] flex items-center justify-center text-xs tracking-tight font-bold text-white/70">
+        <span className="size-[26px] rounded-full bg-[#1d222c] border-2 border-[#070909] flex items-center justify-center text-xs tracking-tight font-bold text-white/70">
           +{overflow}
         </span>
       )}
@@ -35,7 +35,7 @@ export const nightPart = (iso: string, options: Intl.DateTimeFormatOptions) =>
 
 /** A day, or the first and last of a few that are level ("25–27"). */
 export function DateStub({ iso, untilIso = iso, tone }: { iso: string; untilIso?: string; tone: "green" | "cyan" }) {
-  const text = tone === "green" ? "text-[#39FF14]" : "text-cyan-300";
+  const text = tone === "green" ? "text-[#7DFF62]" : "text-cyan-300";
   if (untilIso !== iso) {
     return (
       <>

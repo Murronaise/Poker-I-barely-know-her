@@ -10,7 +10,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import Link from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { ChevronsUp, Hourglass, Pause, Play, QrCode, UserPlus } from "lucide-react";
+import { ChevronsUp, Hourglass, Pause, Play, QrCode, UserPlus } from "@/components/icons";
 import { toast } from "sonner";
 import LiveGameSaveIndicator from "@/components/LiveGameSaveIndicator";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -62,7 +62,7 @@ type Sheet = { player: string } | "add" | "count" | "shot-clock" | "scan" | null
 const QUIET =
   "inline-flex min-h-[3.3rem] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-3 text-base font-bold text-white transition-colors hover:border-white/35 disabled:opacity-50";
 const MAIN =
-  "inline-flex min-h-[3.3rem] items-center justify-center gap-2 rounded-2xl bg-[#39FF14] px-3 text-base font-black text-black shadow-[0_0_24px_rgba(57,255,20,0.3)] transition-transform active:scale-[0.98] disabled:opacity-60";
+  "inline-flex min-h-[3.3rem] items-center justify-center gap-2 rounded-2xl bg-[#7DFF62] px-3 text-base font-black text-black shadow-[0_0_24px_rgba(57,255,20,0.3)] transition-transform active:scale-[0.98] disabled:opacity-60";
 
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, new Promise<T>((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
@@ -383,7 +383,7 @@ export default function PointsBoard({
         </div>
         {isTest && <TestGameBanner />}
 
-        <section aria-label="Blinds" className="relative mt-2 overflow-hidden rounded-3xl border border-[#a78bfa]/40 bg-[linear-gradient(160deg,rgba(167,139,250,0.2),rgba(14,17,23,0.9)_65%)] px-4 py-4 text-center shadow-[0_0_32px_rgba(167,139,250,0.14)]">
+        <section aria-label="Blinds" className="relative mt-2 overflow-hidden rounded-3xl border border-[#a78bfa]/40 bg-[linear-gradient(160deg,rgba(167,139,250,0.2),rgba(7,9,9,0.9)_65%)] px-4 py-4 text-center shadow-[0_0_32px_rgba(167,139,250,0.14)]">
           <p className="text-sm font-bold text-[#ddd6fe]">Level {blindLevel}</p>
           <p className={`text-[4.6rem] font-black leading-none tracking-tighter tabular-nums ${lowTime ? "text-red-300" : ""}`}>{clock.formatTime(timeLeft)}</p>
           <p className="mt-1.5 text-2xl font-black tabular-nums">
@@ -460,7 +460,7 @@ export default function PointsBoard({
         </div>
       </div>
 
-      <div className="sticky bottom-0 z-20 border-t border-white/10 bg-[#0E1117] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5">
+      <div className="sticky bottom-0 z-20 border-t border-white/10 bg-[#070909] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5">
         <div className="mx-auto grid max-w-2xl grid-cols-[1fr_auto_1fr] gap-2">
           <button type="button" onClick={clock.toggleTimer} className={QUIET}>
             {isRunning ? <Pause size={19} aria-hidden /> : <Play size={19} aria-hidden />}

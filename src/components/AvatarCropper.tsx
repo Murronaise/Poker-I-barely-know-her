@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Move, RotateCcw, ZoomIn } from "lucide-react";
+import { Move, RotateCcw, ZoomIn } from "@/components/icons";
 import {
   DEFAULT_CROP,
   MAX_ZOOM,
@@ -137,7 +137,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-center gap-2 text-xs font-bold text-white/55">
-        <Move size={11} className="text-[#39FF14]" />
+        <Move size={11} className="text-[#7DFF62]" />
         Drag to move · pinch or scroll to zoom
       </div>
 
@@ -155,7 +155,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
           onPointerUp={endPointer}
           onPointerCancel={endPointer}
           onKeyDown={onKeyDown}
-          className={`relative overflow-hidden rounded-xl bg-black/60 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 ${
+          className={`relative overflow-hidden rounded-xl bg-black/60 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 ${
             dragging ? "cursor-grabbing" : "cursor-grab"
           }`}
           style={{ width: size, height: size, touchAction: "none" }}
@@ -197,14 +197,14 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    "radial-gradient(circle at center, transparent calc(50% - 1px), rgba(14,17,23,0.78) 50%)",
+                    "radial-gradient(circle at center, transparent calc(50% - 1px), rgba(7,9,9,0.78) 50%)",
                 }}
               />
               <div
                 className={`absolute inset-0 rounded-full pointer-events-none border-2 transition-all duration-200 ${
                   dragging
-                    ? "border-[#39FF14] shadow-[0_0_24px_rgba(57,255,20,0.55)]"
-                    : "border-[#39FF14]/60 shadow-[0_0_14px_rgba(57,255,20,0.25)]"
+                    ? "border-[#7DFF62] shadow-[0_0_24px_rgba(57,255,20,0.55)]"
+                    : "border-[#7DFF62]/60 shadow-[0_0_14px_rgba(57,255,20,0.25)]"
                 }`}
               />
               {/* Thirds guide, shown while moving so a face can be lined up. */}
@@ -229,7 +229,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
           className="flex items-center justify-between gap-3 text-xs font-bold text-white/60 mb-2"
         >
           <span className="flex items-center gap-1.5">
-            <ZoomIn size={12} className="text-[#39FF14]" /> Zoom
+            <ZoomIn size={12} className="text-[#7DFF62]" /> Zoom
           </span>
           <span className="font-mono text-white/55">{view.zoom.toFixed(2)}×</span>
         </label>
@@ -242,7 +242,7 @@ export default function AvatarCropper({ src, size = 240, view, onViewChange, onL
           value={view.zoom}
           disabled={!dims}
           onChange={(e) => update({ ...view, zoom: Number(e.target.value) })}
-          className="w-full accent-[#39FF14]"
+          className="w-full accent-[#7DFF62]"
         />
       </div>
 

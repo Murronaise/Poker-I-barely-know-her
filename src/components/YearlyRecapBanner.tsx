@@ -11,7 +11,7 @@
 
 import Link from "@/lib/groups/nav";
 import { useMemo } from "react";
-import { Trophy, Play } from "lucide-react";
+import { Trophy, Play } from "@/components/icons";
 import type { HistoricalGame } from "@/lib/historical-games";
 
 export default function YearlyRecapBanner({ games, now }: { games: HistoricalGame[]; now: Date }) {

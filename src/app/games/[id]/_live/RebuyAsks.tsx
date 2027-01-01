@@ -60,7 +60,7 @@ export default function RebuyAsks({
   };
 
   return (
-    <ul aria-label="Rebuy requests" className="shrink-0 flex flex-col gap-2 border-b border-black/60 bg-[#050709]/55 p-2">
+    <ul aria-label="Rebuy requests" className="shrink-0 flex flex-col gap-2 border-b border-black/60 bg-[#070909]/55 p-2">
       {waiting.map((ask) => {
         const { name, state } = rebuyAskFor(players, ask.playerName);
         const can = state === "playing" || state === "bust";
@@ -74,7 +74,7 @@ export default function RebuyAsks({
         return (
           <li
             key={ask.id}
-            className="rise-in flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-xl border border-[#39FF14]/40 bg-[linear-gradient(180deg,rgba(57,255,20,0.13),rgba(57,255,20,0.04))] p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.45)]"
+            className="rise-in flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-xl border border-[#7DFF62]/40 bg-[linear-gradient(180deg,rgba(57,255,20,0.13),rgba(57,255,20,0.04))] p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_3px_0_rgba(0,0,0,0.45)]"
           >
             <PlayerAvatar
               name={name}
@@ -102,7 +102,7 @@ export default function RebuyAsks({
                   disabled={busyId !== null}
                   onClick={() => void answer(ask, name)}
                   aria-label={`Give ${name} the ${amount} rebuy`}
-                  className="min-h-11 rounded-xl border-2 border-[#39FF14]/60 bg-[#39FF14]/15 px-3.5 text-[13px] font-black text-[#39FF14] hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.35)] active:translate-y-px transition-[background-color,box-shadow] disabled:opacity-50"
+                  className="min-h-11 rounded-xl border-2 border-[#7DFF62]/60 bg-[#7DFF62]/15 px-3.5 text-[13px] font-black text-[#7DFF62] hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.35)] active:translate-y-px transition-[background-color,box-shadow] disabled:opacity-50"
                 >
                   Give {amount}
                 </button>

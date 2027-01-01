@@ -19,7 +19,7 @@
 
 import { useState } from "react";
 import Link from "@/lib/groups/nav";
-import { ChevronRight, BellOff } from "lucide-react";
+import { ChevronRight, BellOff } from "@/components/icons";
 import { isSnoozed, loadSnoozedUntil, saveSnoozedUntil, tomorrowStart } from "@/lib/owe-chip-snooze";
 import { useMyBalance, type MyAccount } from "@/lib/use-my-balance";
 import { useRemembered } from "@/lib/use-remembered";
@@ -68,8 +68,8 @@ function Chip({ account: { owes, total, hostName }, snooze }: { account: MyAccou
       aria-label={`${label}. View balance.`}
       className={`group ${CONSOLE_PANEL} flex flex-1 min-w-0 items-center gap-3 pl-4 pr-3 py-3 transition-all ${
         owes
-          ? "bg-red-400/[0.06] border-red-400/30 hover:border-red-400/50 hover:shadow-[0_0_18px_rgba(239,68,68,0.2)]"
-          : "bg-[#39FF14]/[0.06] border-[#39FF14]/30 hover:border-[#39FF14]/50 hover:shadow-[0_0_18px_rgba(57,255,20,0.2)]"
+          ? "bg-red-400/[0.06] border-red-400/30 hover:border-red-400/50 hover:shadow-[0_0_18px_rgba(255,111,97,0.2)]"
+          : "bg-[#7DFF62]/[0.06] border-[#7DFF62]/30 hover:border-[#7DFF62]/50 hover:shadow-[0_0_18px_rgba(57,255,20,0.2)]"
       }`}
     >
       <ConsoleRail tone={owes ? "red" : "green"} />
@@ -79,13 +79,13 @@ function Chip({ account: { owes, total, hostName }, snooze }: { account: MyAccou
         <span aria-hidden="true" className="h-4 w-px bg-white/15" />
       </span>
       {/* Only the name can shorten; the figure always shows in full. */}
-      <span className={`flex-1 min-w-0 flex items-baseline gap-1.5 text-base sm:text-sm font-bold ${owes ? "text-red-300" : "text-[#39FF14]"}`}>
+      <span className={`flex-1 min-w-0 flex items-baseline gap-1.5 text-base sm:text-sm font-bold ${owes ? "text-red-300" : "text-[#7DFF62]"}`}>
         <span className="truncate">{owes ? `You owe ${hostName}` : `${hostName} owes you`}</span>
         <span className="shrink-0 font-black tabular-nums">{amount}</span>
       </span>
       <ChevronRight
         size={16}
-        className={`shrink-0 transition-transform group-hover:translate-x-0.5 ${owes ? "text-red-400" : "text-[#39FF14]"}`}
+        className={`shrink-0 transition-transform group-hover:translate-x-0.5 ${owes ? "text-red-400" : "text-[#7DFF62]"}`}
         aria-hidden="true"
       />
     </Link>

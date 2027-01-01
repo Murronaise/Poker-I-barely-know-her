@@ -6,7 +6,7 @@
 import { symbolHere } from "@/lib/groups/settings";
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { niceAxis } from "@/components/LifetimeProfitChart";
 import { ChipStackShape } from "@/components/ChipStackShape";
@@ -171,16 +171,16 @@ export default function PotChart({
                   interval={0}
                 />
                 <Tooltip
-                  cursor={{ fill: "rgba(34,211,238,0.08)" }}
+                  cursor={{ fill: "rgba(232,201,143,0.08)" }}
                   contentStyle={{
                     backgroundColor: "rgba(10,14,20,0.95)",
-                    border: "1px solid rgba(34,211,238,0.35)",
+                    border: "1px solid rgba(232,201,143,0.35)",
                     borderRadius: "12px",
                     backdropFilter: "blur(8px)",
-                    boxShadow: "0 0 18px rgba(34,211,238,0.18)",
-                    color: "#FAFAFA",
+                    boxShadow: "0 0 18px rgba(232,201,143,0.18)",
+                    color: "#FBF2E0",
                   }}
-                  labelStyle={{ color: "#FAFAFA", fontWeight: 700 }}
+                  labelStyle={{ color: "#FBF2E0", fontWeight: 700 }}
                   labelFormatter={(id) => meta.get(String(id))?.full ?? String(id)}
                   formatter={(value) => [formatCurrency(Number(value)), "Pot"]}
                 />
@@ -216,13 +216,13 @@ export default function PotChart({
         <>
           <div
             aria-hidden
-            className={`pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#0E1117] via-[#0E1117]/70 to-transparent transition-opacity duration-300 ${
+            className={`pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#070909] via-[#070909]/70 to-transparent transition-opacity duration-300 ${
               olderToTheLeft ? "opacity-100" : "opacity-0"
             }`}
           />
           <div
             aria-hidden
-            className={`pointer-events-none absolute top-0 left-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-xs font-bold text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)] transition-opacity duration-300 ${
+            className={`pointer-events-none absolute top-0 left-1 inline-flex items-center gap-1 rounded-full border border-cyan-400/40 bg-[#070909]/85 backdrop-blur px-2 py-0.5 text-xs font-bold text-cyan-300 shadow-[0_0_12px_rgba(232,201,143,0.25)] transition-opacity duration-300 ${
               swiped ? "opacity-0" : "opacity-100"
             }`}
           >

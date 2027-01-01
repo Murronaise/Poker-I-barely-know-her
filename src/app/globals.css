@@ -4,22 +4,60 @@
 :root {
   /* So the phone's own calendars, lists and scroll bars come out dark too. */
   color-scheme: dark;
-  --background: #0E1117;
-  --foreground: #FAFAFA;
+  --background: #070909;
+  --foreground: #FBF2E0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* One font everywhere, figures included. */
+  --font-sans: var(--font-saira);
+  --font-mono: var(--font-saira);
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.90625rem;
+
+  /* "Inside the vault": black, brass, cream, one green, one red. Orange only ever means waiting or maybe. */
+  --color-white: #fbf2e0;
+  --color-cyan-50: #fbf2e0;
+  --color-cyan-100: #f4e3c3;
+  --color-cyan-200: #eed6a9;
+  --color-cyan-300: #e8c98f;
+  --color-cyan-400: #e8c98f;
+  --color-cyan-500: #b98a45;
+  --color-cyan-600: #93692f;
+  --color-cyan-700: #6d4d22;
+  --color-cyan-800: #493417;
+  --color-cyan-900: #2e210f;
+  --color-cyan-950: #1a1309;
+  --color-yellow-100: #f4e3c3;
+  --color-yellow-200: #eed6a9;
+  --color-yellow-300: #e8c98f;
+  --color-yellow-400: #e8c98f;
+  --color-yellow-500: #b98a45;
+  --color-yellow-600: #93692f;
+  --color-amber-200: #ffc98a;
+  --color-amber-300: #ffb45c;
+  --color-amber-400: #ff9f2e;
+  --color-amber-500: #ff9f2e;
+  --color-orange-300: #ffb45c;
+  --color-orange-400: #ff9f2e;
+  --color-orange-500: #ff9f2e;
+  --color-red-200: #ffc4bd;
+  --color-red-300: #ff9a8f;
+  --color-red-400: #ff6f61;
+  --color-red-500: #ff6f61;
+  --color-red-600: #c8362a;
 }
 
 html,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-saira), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* ==== Animations ==== */
@@ -169,7 +207,7 @@ a.stat-tile:focus-visible {
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
-  background: #0E1117;
+  background: #070909;
   pointer-events: none;
   animation: room-in 0.5s ease-out both;
 }
@@ -328,7 +366,7 @@ a.stat-tile:focus-visible {
 
 /* Slow infinite gradient slide for headline text */
 .text-shimmer {
-  background: linear-gradient(110deg, #39FF14 0%, #00e5ff 30%, #39FF14 60%, #00e5ff 100%);
+  background: linear-gradient(110deg, #7DFF62 0%, #E8C98F 30%, #7DFF62 60%, #E8C98F 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -388,7 +426,7 @@ html:has(#mobile-nav) { overflow-anchor: none; }
   /* The open menu belongs to the page it was opened on, and leaves with it. */
   #mobile-nav { view-transition-name: menu; }
 }
-::view-transition { pointer-events: none; background: #0e1117; }
+::view-transition { pointer-events: none; background: #070909; }
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) { animation: none; mix-blend-mode: normal; }
@@ -412,7 +450,7 @@ html:has(#mobile-nav) { overflow-anchor: none; }
 
 /* The neon line on the moving page's edge, with a soft shadow beside it. */
 ::view-transition-group(page-edge) {
-  background: linear-gradient(rgba(57, 255, 20, 0), #39ff14 18%, #22d3ee 82%, rgba(34, 211, 238, 0));
+  background: linear-gradient(rgba(57, 255, 20, 0), #7DFF62 18%, #E8C98F 82%, rgba(232,201,143, 0));
   box-shadow: 0 0 14px 1px rgba(57, 255, 20, 0.6), -18px 0 36px 6px rgba(0, 0, 0, 0.6);
 }
 [data-move="open"]::view-transition-group(page-edge) { animation: edge-in var(--move), edge-fade 380ms linear both; }
@@ -533,7 +571,7 @@ a:focus-visible {
    first; it ends faded out. */
 .wordmark,
 .wordmark > span {
-  background-image: linear-gradient(110deg, #39ff14 0%, #00e5ff 25%, #39ff14 50%, #00e5ff 75%, #39ff14 100%);
+  background-image: linear-gradient(110deg, #7DFF62 0%, #E8C98F 25%, #7DFF62 50%, #E8C98F 75%, #7DFF62 100%);
   background-size: 200% 100%;
   background-clip: text;
   -webkit-background-clip: text;

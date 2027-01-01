@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "@/components/icons";
 import { toast } from "sonner";
 import { plainError } from "@/lib/plain-error";
 import { askToConfirm } from "@/components/ConfirmDialog";
@@ -50,7 +50,7 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
   // Read-only badge for non-admins — they should still see who's paid.
   if (!isAdmin) {
     return settled ? (
-      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 shrink-0">
+      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 shrink-0">
         <Check size={10} />
         Paid
       </span>
@@ -117,7 +117,7 @@ export default function SettlementSettleButton({ gameId, playerName, isAdmin, in
             playing ? "" : "disabled:opacity-60"
           } ${
             settled
-              ? "text-[#39FF14] bg-[#39FF14]/15 border-[#39FF14]/40 hover:bg-[#39FF14]/25"
+              ? "text-[#7DFF62] bg-[#7DFF62]/15 border-[#7DFF62]/40 hover:bg-[#7DFF62]/25"
               : "text-white/60 bg-white/5 border-white/15 hover:bg-white/10 hover:text-white"
           }`}
         >

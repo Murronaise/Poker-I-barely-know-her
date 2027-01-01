@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { useWholePath } from "@/lib/groups/nav";
-import { CalendarX2, Crown } from "lucide-react";
+import { CalendarX2, Crown } from "@/components/icons";
 import { toast } from "sonner";
 import { isLiveGameRoute } from "@/components/BottomTabBar";
 import { codeIn, inGroup, isGroupPage, withoutGroup } from "@/lib/groups/address";
@@ -58,7 +58,7 @@ function Closing({ group, closes }: { group: MyGroup; closes: string }) {
   return (
     <div role="status" className={ROW}>
       <CalendarX2 size={20} aria-hidden="true" className="shrink-0 text-yellow-300" />
-      <p className="min-w-0 flex-1 text-[15px] leading-snug"><b className="text-[#fde68a]">{group.name} closes on {day(closes)}.</b> {group.role === "host" ? "You can undo it until then." : "Everything in it goes, so save what you want to keep."}</p>
+      <p className="min-w-0 flex-1 text-[15px] leading-snug"><b className="text-[#E8C98F]">{group.name} closes on {day(closes)}.</b> {group.role === "host" ? "You can undo it until then." : "Everything in it goes, so save what you want to keep."}</p>
       {group.role === "host" && <button type="button" disabled={busy} onClick={() => void undo()} className={SMALL}>{busy ? "One moment…" : "Undo"}</button>}
     </div>
   );
@@ -79,8 +79,8 @@ function Claimed({ group, claim }: { group: MyGroup; claim: NonNullable<MyGroup[
     <div role="status" className={ROW}>
       <Crown size={20} aria-hidden="true" className="shrink-0 text-yellow-300" />
       <p className="min-w-0 flex-1 text-[15px] leading-snug">
-        {host ? <><b className="text-[#fde68a]">Still hosting {group.name}?</b> {claim.by} takes over on {day(claim.on)} if you don&apos;t answer.</>
-          : <><b className="text-[#fde68a]">{claim.mine ? "You take" : `${claim.by} takes`} over as host on {day(claim.on)}</b> unless {group.host} says they&apos;re still here.</>}
+        {host ? <><b className="text-[#E8C98F]">Still hosting {group.name}?</b> {claim.by} takes over on {day(claim.on)} if you don&apos;t answer.</>
+          : <><b className="text-[#E8C98F]">{claim.mine ? "You take" : `${claim.by} takes`} over as host on {day(claim.on)}</b> unless {group.host} says they&apos;re still here.</>}
       </p>
       {(host || claim.mine) && <button type="button" disabled={busy} onClick={() => void stop()} className={SMALL}>{busy ? "One moment…" : host ? "I'm still here" : "Take it back"}</button>}
     </div>
@@ -109,7 +109,7 @@ function Asked({ group, by, money }: { group: MyGroup; by: string; money: boolea
     <>
       <div role="status" className={ROW}>
         <Crown size={20} aria-hidden="true" className="shrink-0 text-yellow-300" />
-        <p className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-[#fde68a]">{by} wants you to host {group.name}</p>
+        <p className="min-w-0 flex-1 text-[15px] font-bold leading-snug text-[#E8C98F]">{by} wants you to host {group.name}</p>
         <button type="button" onClick={() => setOpen(true)} className={SMALL}>Answer</button>
       </div>
       {open && (

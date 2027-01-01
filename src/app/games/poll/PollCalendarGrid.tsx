@@ -11,7 +11,7 @@
 // src/components/home/use-next-game.ts and src/lib/bank-holidays.ts).
 
 import { useMemo } from "react";
-import { Lock, Star } from "lucide-react";
+import { Lock, Star } from "@/components/icons";
 import { todayUk } from "@/lib/format";
 import type { OptionTally, PollOption, PollWithDetails, RsvpResponse } from "@/lib/polls";
 import LockInFlourish from "./LockInFlourish";
@@ -19,7 +19,7 @@ import LockInFlourish from "./LockInFlourish";
 // --- Foil edge: the thin lit strip along a card's top, same family as the
 // ticket cards on Home/Games. Static (no animation), so nothing to contain. ---
 const FOIL_TONES = {
-  green: "via-[#39FF14]/70",
+  green: "via-[#7DFF62]/70",
   cyan: "via-cyan-300/60",
   amber: "via-amber-300/70",
   red: "via-red-400/70",
@@ -60,15 +60,15 @@ export function dayCellColorClasses(option: PollOption | undefined, myVote: Rsvp
   if (!option) return "border-transparent text-white/25 font-medium cursor-default";
   if (isPast) {
     if (myVote === "yes") return "border-white/20 bg-white/10 text-white/70 cursor-pointer";
-    if (myVote === "maybe") return "border-yellow-500/20 bg-yellow-500/[0.04] text-yellow-500/45 cursor-pointer";
+    if (myVote === "maybe") return "border-amber-500/20 bg-amber-500/[0.04] text-amber-500/45 cursor-pointer";
     if (myVote === "no") return "border-red-500/15 bg-red-500/[0.04] text-red-500/45 cursor-pointer";
     return "border-white/[0.06] bg-black/25 text-white/25 cursor-pointer";
   }
-  if (myVote === "yes") return "border-[#39FF14] bg-[#39FF14] text-black font-black shadow-[0_0_12px_rgba(57,255,20,0.45)] hover:bg-[#5bff3f] cursor-pointer";
-  if (myVote === "maybe") return "border-yellow-400/70 bg-yellow-400/15 text-yellow-200 font-bold hover:border-yellow-300 hover:bg-yellow-400/25 cursor-pointer";
+  if (myVote === "yes") return "border-[#7DFF62] bg-[#7DFF62] text-black font-black shadow-[0_0_12px_rgba(57,255,20,0.45)] hover:bg-[#5bff3f] cursor-pointer";
+  if (myVote === "maybe") return "border-amber-400/70 bg-amber-400/15 text-amber-200 font-bold hover:border-amber-300 hover:bg-amber-400/25 cursor-pointer";
   // Diagonal stroke so "no" doesn't rely on red alone.
-  if (myVote === "no") return "border-red-500/50 bg-red-500/10 bg-[linear-gradient(135deg,transparent_47%,rgba(239,68,68,0.3)_47%,rgba(239,68,68,0.3)_53%,transparent_53%)] text-red-300/80 hover:border-red-500/80 cursor-pointer";
-  return "border-white/15 bg-white/[0.06] text-white/80 font-bold hover:border-[#39FF14]/50 hover:bg-[#39FF14]/[0.08] hover:text-white cursor-pointer";
+  if (myVote === "no") return "border-red-500/50 bg-red-500/10 bg-[linear-gradient(135deg,transparent_47%,rgba(255,111,97,0.3)_47%,rgba(255,111,97,0.3)_53%,transparent_53%)] text-red-300/80 hover:border-red-500/80 cursor-pointer";
+  return "border-white/15 bg-white/[0.06] text-white/80 font-bold hover:border-[#7DFF62]/50 hover:bg-[#7DFF62]/[0.08] hover:text-white cursor-pointer";
 }
 
 /** "Friday, 18 December 2026, you're in" — full date plus vote state, for screen readers. */
@@ -120,11 +120,11 @@ function DayCell({
         btnClass +
         (lockedLook
           ? isPast
-            ? " ring-1 ring-[#39FF14]/30"
-            : " ring-2 ring-[#39FF14]/80 ring-offset-1 ring-offset-[#0E1117] shadow-[0_0_14px_rgba(57,255,20,0.45)]"
+            ? " ring-1 ring-[#7DFF62]/30"
+            : " ring-2 ring-[#7DFF62]/80 ring-offset-1 ring-offset-[#070909] shadow-[0_0_14px_rgba(57,255,20,0.45)]"
           : "") +
         (isToday && !isFocused && !lockedLook ? " ring-1 ring-cyan-300/60" : "") +
-        (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#0E1117] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "") +
+        (isFocused ? " ring-2 ring-cyan-300 ring-offset-2 ring-offset-[#070909] shadow-[0_0_20px_rgba(103,232,249,0.5)]" : "") +
         (lockingIn ? " z-20" : "") // the sparks and "Game on" spill over neighbouring days
       }
       onClick={() => option && onOpen(option)}
@@ -149,10 +149,10 @@ function DayCell({
         <span
           aria-hidden="true"
           className={`absolute top-0.5 right-0.5 flex items-center justify-center w-3.5 h-3.5 rounded-full ${
-            iAmIn ? "bg-black/75" : isPast ? "bg-[#39FF14]/20" : "bg-[#39FF14]"
+            iAmIn ? "bg-black/75" : isPast ? "bg-[#7DFF62]/20" : "bg-[#7DFF62]"
           }`}
         >
-          <Lock size={8} strokeWidth={3} className={iAmIn ? "text-[#39FF14]" : isPast ? "text-[#39FF14]/70" : "text-black"} />
+          <Lock size={8} strokeWidth={3} className={iAmIn ? "text-[#7DFF62]" : isPast ? "text-[#7DFF62]/70" : "text-black"} />
         </span>
       )}
       {tally && tally.yes > 0 && (
@@ -162,8 +162,8 @@ function DayCell({
             iAmIn
               ? "bg-black/20 text-black/75"
               : isPast
-                ? "text-[#39FF14]/40"
-                : "bg-[#39FF14]/15 text-[#39FF14]"
+                ? "text-[#7DFF62]/40"
+                : "bg-[#7DFF62]/15 text-[#7DFF62]"
           }`}
         >
           {tally.yes}
@@ -176,7 +176,7 @@ function DayCell({
 
 // --- Month Grid ---
 const MONTH_SUITS = [
-  { glyph: "♠", className: "text-[#39FF14]" },
+  { glyph: "♠", className: "text-[#7DFF62]" },
   { glyph: "♥", className: "text-rose-400" },
   { glyph: "♣", className: "text-cyan-300" },
   { glyph: "♦", className: "text-amber-300" },
@@ -225,7 +225,7 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
     <div
       className={`relative h-full rounded-3xl bg-white/[0.04] backdrop-blur-xl border p-4 md:p-5 ${
         isCurrentMonth
-          ? "border-[#39FF14]/25 shadow-[0_0_30px_rgba(57,255,20,0.07)]"
+          ? "border-[#7DFF62]/25 shadow-[0_0_30px_rgba(57,255,20,0.07)]"
           : "border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.25)]"
       }`}
     >
@@ -235,13 +235,13 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
         <div className="flex items-center gap-2.5 min-w-0">
           <span
             aria-hidden="true"
-            className={`shrink-0 w-9 h-11 rounded-md bg-[#0E1117] border border-white/15 flex flex-col items-center justify-center leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${suit.className}`}
+            className={`shrink-0 w-9 h-11 rounded-md bg-[#070909] border border-white/15 flex flex-col items-center justify-center leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${suit.className}`}
           >
             <span className="text-xs font-black text-white/70">{String(month + 1).padStart(2, "0")}</span>
             <span className="text-lg">{suit.glyph}</span>
           </span>
           <div className="min-w-0">
-            <h3 className="text-xl font-black tracking-tight leading-none bg-gradient-to-r from-[#39FF14] to-cyan-300 bg-clip-text text-transparent">
+            <h3 className="text-xl font-black tracking-tight leading-none bg-gradient-to-r from-[#7DFF62] to-cyan-300 bg-clip-text text-transparent">
               {monthName}
             </h3>
             <p className="mt-1 text-xs font-black tracking-wide text-white/50 tabular-nums">
@@ -253,12 +253,12 @@ export function MonthGrid({ year, month, poll, tallies, myUserId, onOpenDay, con
         <div className="shrink-0 flex flex-col items-end gap-1 text-sm font-black tabular-nums">
           <span className="text-white/60">{nights} {nights === 1 ? "night" : "nights"}</span>
           {myIns > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14]">
+            <span className="px-1.5 py-0.5 rounded-full bg-[#7DFF62]/10 border border-[#7DFF62]/30 text-[#7DFF62]">
               You&apos;re in {myIns}
             </span>
           )}
           {locked > 0 && (
-            <span className="inline-flex items-center gap-1 text-[#39FF14]/80">
+            <span className="inline-flex items-center gap-1 text-[#7DFF62]/80">
               <Lock size={9} strokeWidth={3} aria-hidden="true" />
               {locked} locked
             </span>

@@ -112,7 +112,7 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
               </div>
             );
             return (
-              <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#0E1117]/95 backdrop-blur-md px-3 py-2.5 text-sm shadow-[0_10px_30px_rgba(0,0,0,0.5)] min-w-[13rem]">
+              <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#070909]/95 backdrop-blur-md px-3 py-2.5 text-sm shadow-[0_10px_30px_rgba(0,0,0,0.5)] min-w-[13rem]">
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute top-0 inset-x-3 h-px"
@@ -136,8 +136,8 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
           stroke={RIVAL_A_COLOR}
           strokeWidth={2.5}
           filter="url(#rival-glow)"
-          dot={showDots ? { r: 4, fill: RIVAL_A_COLOR, stroke: "#0E1117", strokeWidth: 2 } : false}
-          activeDot={{ r: 6, stroke: "#0E1117", strokeWidth: 2 }}
+          dot={showDots ? { r: 4, fill: RIVAL_A_COLOR, stroke: "#070909", strokeWidth: 2 } : false}
+          activeDot={{ r: 6, stroke: "#070909", strokeWidth: 2 }}
           animationDuration={900}
         />
         <Line
@@ -147,8 +147,8 @@ export default function RivalryChart({ games, a, b }: { games: SharedGame[]; a: 
           stroke={RIVAL_B_COLOR}
           strokeWidth={2.5}
           filter="url(#rival-glow)"
-          dot={showDots ? { r: 4, fill: RIVAL_B_COLOR, stroke: "#0E1117", strokeWidth: 2 } : false}
-          activeDot={{ r: 6, stroke: "#0E1117", strokeWidth: 2 }}
+          dot={showDots ? { r: 4, fill: RIVAL_B_COLOR, stroke: "#070909", strokeWidth: 2 } : false}
+          activeDot={{ r: 6, stroke: "#070909", strokeWidth: 2 }}
           animationDuration={900}
         />
       </LineChart>

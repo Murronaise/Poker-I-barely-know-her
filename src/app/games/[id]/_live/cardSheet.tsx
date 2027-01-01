@@ -45,7 +45,7 @@ export const PILL =
   "inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 text-[13px] font-bold transition-colors active:translate-y-px";
 export const PILL_OFF =
   "border-white/10 bg-black/40 text-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] hover:border-white/25 hover:text-white";
-export const PILL_ON = "border-[#39FF14]/50 bg-[#0b2411]/90 text-[#39FF14] shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]";
+export const PILL_ON = "border-[#7DFF62]/50 bg-[#0b2411]/90 text-[#7DFF62] shadow-[inset_0_2px_5px_rgba(0,0,0,0.5)]";
 
 /** The same dark padded rail round a felt face as the other live-table sheets. Width and height are the caller's. */
 export const SHEET =
@@ -53,7 +53,7 @@ export const SHEET =
 
 /** Where the cards sit, sunk into the felt. */
 export const TRAY =
-  "shrink-0 mx-2.5 mt-1.5 rounded-2xl border border-white/[0.07] bg-[#050709]/55 px-3 pt-2 pb-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] max-[359px]:mx-1 max-[359px]:px-1.5";
+  "shrink-0 mx-2.5 mt-1.5 rounded-2xl border border-white/[0.07] bg-[#070909]/55 px-3 pt-2 pb-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] max-[359px]:mx-1 max-[359px]:px-1.5";
 
 /** The strip along the bottom with the suits on it. `relative`: SuitPicker's cards rise from its top edge. */
 export const DOCK =
@@ -77,7 +77,7 @@ export function NextHandButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="h-[60px] w-full rounded-2xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-sm font-black text-[#39FF14] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#39FF14]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
+      className="h-[60px] w-full rounded-2xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-sm font-black text-[#7DFF62] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_4px_0_rgba(0,0,0,0.5)] transition-all hover:bg-[#7DFF62]/20 hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px"
     >
       Next hand
     </button>
@@ -111,9 +111,9 @@ export function CardSpace({
 }) {
   const reduceMotion = !!useReducedMotion();
   const ring = selected
-    ? `ring-2 ring-[#39FF14] ${card ? "ring-offset-2 ring-offset-[#0a0d10]" : ""}`
+    ? `ring-2 ring-[#7DFF62] ${card ? "ring-offset-2 ring-offset-[#070909]" : ""}`
     : lit
-      ? "ring-[2.5px] ring-[#39FF14]"
+      ? "ring-[2.5px] ring-[#7DFF62]"
       : "";
   return (
     <motion.span

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { useRouter } from "@/lib/groups/nav";
@@ -27,7 +27,7 @@ export default function NewHost({ people, banker, iHoldTheMoney }: { people: Per
     router.replace("/admin/people");
     router.refresh();
   };
-  const chip = (on: boolean) => `min-h-11 min-w-0 rounded-[14px] border px-3.5 py-2 text-[15px] font-bold transition-colors ${on ? "border-[#39FF14]/70 bg-[#39FF14]/15 text-[#39FF14]" : "border-white/15 bg-black/30 text-white/80 hover:border-white/40"}`;
+  const chip = (on: boolean) => `min-h-11 min-w-0 rounded-[14px] border px-3.5 py-2 text-[15px] font-bold transition-colors ${on ? "border-[#7DFF62]/70 bg-[#7DFF62]/15 text-[#7DFF62]" : "border-white/15 bg-black/30 text-white/80 hover:border-white/40"}`;
   return (
     <>
       <div role="group" aria-label="Who's the new host?" className={`${PANEL} mt-3.5 divide-y divide-white/[0.08] !py-1`}>
@@ -35,7 +35,7 @@ export default function NewHost({ people, banker, iHoldTheMoney }: { people: Per
           <button key={p.id} type="button" aria-pressed={p === picked} onClick={() => setPicked(p)} className="flex min-h-[62px] w-full items-center gap-3 text-left">
             <PlayerAvatar name={p.name} avatarUrl={p.avatarUrl} size={44} className="shrink-0 rounded-full border-2 border-white/20" />
             <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-base font-extrabold">{p.name}</span><span className="text-[15px] text-white/65">{p.role === "cohost" ? "Co-host" : "Player"}</span></span>
-            <span aria-hidden="true" className={`grid size-[30px] shrink-0 place-items-center rounded-full ${p === picked ? "bg-[#39FF14] text-[#04140a]" : "border-2 border-white/20"}`}>{p === picked && <Check size={18} strokeWidth={3.5} />}</span>
+            <span aria-hidden="true" className={`grid size-[30px] shrink-0 place-items-center rounded-full ${p === picked ? "bg-[#7DFF62] text-[#04140a]" : "border-2 border-white/20"}`}>{p === picked && <Check size={18} strokeWidth={3.5} />}</span>
           </button>
         ))}
       </div>

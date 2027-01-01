@@ -7,7 +7,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Menu, X, LogOut, UserCircle, Shield, ChevronDown, Settings, Sparkles, Download, Trophy, BarChart3, Swords, BookOpen, MessageSquarePlus,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { setLiveGameId } from "@/lib/live-game-store";
 import { setOfflineResumeGameId } from "@/lib/offline-resume";
 import { shouldNoteTable } from "@/lib/live-game-link";
@@ -288,10 +288,10 @@ export default function NavBar() {
       data-still="top-bar"
       // safe-pt: in the installed iPhone app the status bar is translucent
       // (appleWebApp black-translucent), so keep the bar's content below it.
-      className="sticky top-0 border-b border-white/10 bg-[#0E1117]/95 md:bg-[#0E1117]/70 backdrop-blur-xl px-4 md:px-6 xl:px-12 z-50 select-none shrink-0 safe-pt"
+      className="sticky top-0 border-b border-white/10 bg-[#070909]/95 md:bg-[#070909]/70 backdrop-blur-xl px-4 md:px-6 xl:px-12 z-50 select-none shrink-0 safe-pt"
     >
       {/* Subtle gradient line at the very top — gives the bar a luxe feel */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/40 to-transparent opacity-60" aria-hidden="true" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#7DFF62]/40 to-transparent opacity-60" aria-hidden="true" />
 
       <div className="w-full flex items-center justify-between gap-4 py-3">
         {/* ---- Brand ---- */}
@@ -321,7 +321,7 @@ export default function NavBar() {
                 aria-current={active ? "page" : undefined}
                 className={`relative px-3 md:max-xl:px-2 py-1.5 rounded-md text-sm font-bold tracking-wide transition-colors ${
                   active
-                    ? "text-[#39FF14] bg-[#39FF14]/5"
+                    ? "text-[#7DFF62] bg-[#7DFF62]/5"
                     : "text-white/60 hover:text-white hover:bg-white/5"
                 }`}
               >
@@ -329,7 +329,7 @@ export default function NavBar() {
                 {active && (
                   <motion.span
                     layoutId="navActiveDot"
-                    className="absolute left-1/2 -bottom-0.5 -translate-x-1/2 w-1 h-1 rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.8)]"
+                    className="absolute left-1/2 -bottom-0.5 -translate-x-1/2 w-1 h-1 rounded-full bg-[#7DFF62] shadow-[0_0_6px_rgba(57,255,20,0.8)]"
                   />
                 )}
               </Link>
@@ -368,8 +368,8 @@ export default function NavBar() {
                     aria-expanded={showUserMenu}
                     className={`flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border transition-colors group ${
                       showUserMenu
-                        ? "bg-[#39FF14]/15 border-[#39FF14]/50"
-                        : "bg-white/5 border-white/10 hover:bg-[#39FF14]/10 hover:border-[#39FF14]/40"
+                        ? "bg-[#7DFF62]/15 border-[#7DFF62]/50"
+                        : "bg-white/5 border-white/10 hover:bg-[#7DFF62]/10 hover:border-[#7DFF62]/40"
                     }`}
                   >
                     <PlayerAvatar
@@ -379,21 +379,21 @@ export default function NavBar() {
                       className="rounded-full border border-white/20 shrink-0"
                     />
                     <span className={`text-sm font-black max-w-[120px] md:max-xl:max-w-16 truncate transition-colors ${
-                      showUserMenu ? "text-[#39FF14]" : "text-white/80 group-hover:text-[#39FF14]"
+                      showUserMenu ? "text-[#7DFF62]" : "text-white/80 group-hover:text-[#7DFF62]"
                     }`}>
                       {displayName}
                     </span>
                     {iAmAdmin && (
                       <Shield
                         size={12}
-                        className={`shrink-0 transition-colors ${showUserMenu ? "text-[#39FF14]" : "text-cyan-400/80"}`}
+                        className={`shrink-0 transition-colors ${showUserMenu ? "text-[#7DFF62]" : "text-cyan-400/80"}`}
                         aria-label="Admin"
                       />
                     )}
                     <ChevronDown
                       size={12}
                       aria-hidden="true"
-                      className={`text-white/55 transition-transform ${showUserMenu ? "rotate-180 text-[#39FF14]" : ""}`}
+                      className={`text-white/55 transition-transform ${showUserMenu ? "rotate-180 text-[#7DFF62]" : ""}`}
                     />
                   </button>
 
@@ -404,7 +404,7 @@ export default function NavBar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.96 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute right-0 mt-2 w-56 bg-[#0E1117] border border-white/15 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.6)] z-40 overflow-hidden"
+                        className="absolute right-0 mt-2 w-56 bg-[#070909] border border-white/15 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.6)] z-40 overflow-hidden"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <div className="px-4 py-3 bg-white/[0.03] border-b border-white/10 flex items-center gap-3">
@@ -474,7 +474,7 @@ export default function NavBar() {
               ) : (
                 <Link
                   href="/login"
-                  className="hidden md:inline-flex items-center px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-black text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 hover:bg-[#39FF14]/5 transition-colors"
+                  className="hidden md:inline-flex items-center px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-black text-white/70 hover:text-[#7DFF62] hover:border-[#7DFF62]/40 hover:bg-[#7DFF62]/5 transition-colors"
                 >
                   Log in
                 </Link>
@@ -484,7 +484,7 @@ export default function NavBar() {
 
           {/* Mobile hamburger */}
           <button
-            className="md:hidden text-white/70 hover:text-[#39FF14] transition-colors inline-flex items-center justify-center w-11 h-11 -mr-2"
+            className="md:hidden text-white/70 hover:text-[#7DFF62] transition-colors inline-flex items-center justify-center w-11 h-11 -mr-2"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
@@ -502,7 +502,7 @@ export default function NavBar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden overflow-hidden -mx-4 px-4 bg-[#0E1117]"
+            className="md:hidden overflow-hidden -mx-4 px-4 bg-[#070909]"
           >
             <div className="py-3 border-t border-white/10 flex flex-col gap-1">
               {!loading && user && (
@@ -542,7 +542,7 @@ export default function NavBar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="min-h-11 flex items-center text-base font-bold rounded-md px-2 -mx-2 mb-1 text-[#39FF14] bg-[#39FF14]/5 border border-[#39FF14]/20"
+                  className="min-h-11 flex items-center text-base font-bold rounded-md px-2 -mx-2 mb-1 text-[#7DFF62] bg-[#7DFF62]/5 border border-[#7DFF62]/20"
                 >
                   Log in / Sign up
                 </Link>
@@ -579,7 +579,7 @@ export default function NavBar() {
                     aria-current={active ? "page" : undefined}
                     className={`min-h-11 flex items-center gap-3 text-base font-bold rounded-md px-2 -mx-2 transition-colors ${
                       active
-                        ? "text-[#39FF14] bg-[#39FF14]/5"
+                        ? "text-[#7DFF62] bg-[#7DFF62]/5"
                         : admin
                           ? "text-cyan-400/90 hover:text-cyan-300 hover:bg-cyan-400/10"
                           : "text-white/70 hover:text-white hover:bg-white/5"
@@ -629,16 +629,16 @@ function PokerChip() {
       aria-hidden="true"
     >
       {/* Soft glow halo behind the chip — subtle pulse so it draws the eye */}
-      <span className="chip-halo absolute inset-0 rounded-full bg-[#39FF14]/40 blur-md" />
+      <span className="chip-halo absolute inset-0 rounded-full bg-[#7DFF62]/40 blur-md" />
       <svg viewBox="0 0 40 40" className="relative w-full h-full">
         <defs>
           <linearGradient id="chipRim" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#39FF14" />
-            <stop offset="100%" stopColor="#00e5ff" />
+            <stop offset="0%" stopColor="#7DFF62" />
+            <stop offset="100%" stopColor="#E8C98F" />
           </linearGradient>
           <linearGradient id="chipFace" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#1a1f29" />
-            <stop offset="100%" stopColor="#0E1117" />
+            <stop offset="100%" stopColor="#070909" />
           </linearGradient>
         </defs>
         {/* Outer rim */}
@@ -652,7 +652,7 @@ function PokerChip() {
             width="2"
             height="4.5"
             rx="0.5"
-            fill="#39FF14"
+            fill="#7DFF62"
             transform={`rotate(${deg} 20 20)`}
           />
         ))}
@@ -661,7 +661,7 @@ function PokerChip() {
         {/* Spade pip in the centre */}
         <path
           d="M20 12 C 16 16, 14 18, 14 21 C 14 23, 16 24, 18 23 C 17.5 25, 17 26, 16 27 H 24 C 23 26, 22.5 25, 22 23 C 24 24, 26 23, 26 21 C 26 18, 24 16, 20 12 Z"
-          fill="#39FF14"
+          fill="#7DFF62"
         />
       </svg>
     </motion.div>

@@ -4,7 +4,7 @@ import { symbolHere } from "@/lib/groups/settings";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { Pencil, Trash2, Undo2, X } from "lucide-react";
+import { Pencil, Trash2, Undo2, X } from "@/components/icons";
 import type { GameEvent, PlayerState } from "./types";
 import {
   actionsFor,
@@ -151,12 +151,12 @@ export default function EventCorrectionSheet({
                       aria-label="Correct amount"
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
-                      className="w-full min-h-12 bg-black/55 border border-white/10 rounded-xl pl-7 pr-3 font-bold text-base text-[#39FF14] text-right tabular-nums shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] focus:outline-none focus:border-[#39FF14] focus:ring-1 focus:ring-[#39FF14]"
+                      className="w-full min-h-12 bg-black/55 border border-white/10 rounded-xl pl-7 pr-3 font-bold text-base text-[#7DFF62] text-right tabular-nums shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] focus:outline-none focus:border-[#7DFF62] focus:ring-1 focus:ring-[#7DFF62]"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="min-h-12 px-5 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-[box-shadow,transform]"
+                    className="min-h-12 px-5 rounded-xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#7DFF62] font-black text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] active:translate-y-px transition-[box-shadow,transform]"
                   >
                     Save
                   </button>
@@ -166,7 +166,7 @@ export default function EventCorrectionSheet({
                   type="button"
                   disabled={blocked !== null}
                   onClick={() => setEditing(true)}
-                  className={`${btn} border-[#39FF14]/40 bg-[#39FF14]/10 text-[#39FF14] hover:bg-[#39FF14]/20 hover:border-[#39FF14]/60`}
+                  className={`${btn} border-[#7DFF62]/40 bg-[#7DFF62]/10 text-[#7DFF62] hover:bg-[#7DFF62]/20 hover:border-[#7DFF62]/60`}
                 >
                   <Pencil size={16} /> Change the {formatMoney(eff)}
                 </button>

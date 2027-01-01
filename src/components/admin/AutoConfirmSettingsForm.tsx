@@ -12,7 +12,7 @@ import {
 import { plainError } from "@/lib/plain-error";
 
 const INPUT =
-  "w-24 rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-xl font-black text-center tabular-nums text-cyan-200 shadow-[inset_0_0_12px_rgba(34,211,238,0.08)] focus:outline-none focus:border-cyan-400/60 focus:shadow-[inset_0_0_12px_rgba(34,211,238,0.15),0_0_12px_rgba(34,211,238,0.2)] transition-[border-color,box-shadow]";
+  "w-24 rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-xl font-black text-center tabular-nums text-cyan-200 shadow-[inset_0_0_12px_rgba(232,201,143,0.08)] focus:outline-none focus:border-cyan-400/60 focus:shadow-[inset_0_0_12px_rgba(232,201,143,0.15),0_0_12px_rgba(232,201,143,0.2)] transition-[border-color,box-shadow]";
 
 const ROW = "flex items-center justify-between gap-4 rounded-xl border border-white/5 bg-black/20 p-3 sm:p-4";
 
@@ -132,7 +132,7 @@ export default function AutoConfirmSettingsForm({
             type="button"
             onClick={save}
             disabled={!valid || !changed || busy}
-            className="min-h-11 px-6 py-3 rounded-xl bg-cyan-400 text-black font-black shadow-[0_0_18px_rgba(34,211,238,0.35)] hover:shadow-[0_0_24px_rgba(34,211,238,0.55)] transition-shadow disabled:opacity-40 disabled:shadow-none"
+            className="min-h-11 px-6 py-3 rounded-xl bg-cyan-400 text-black font-black shadow-[0_0_18px_rgba(232,201,143,0.35)] hover:shadow-[0_0_24px_rgba(232,201,143,0.55)] transition-shadow disabled:opacity-40 disabled:shadow-none"
           >
             {busy ? "Saving…" : "Save"}
           </button>

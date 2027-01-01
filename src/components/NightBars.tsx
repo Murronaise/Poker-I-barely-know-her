@@ -57,7 +57,7 @@ export default function NightBars({ nights }: { nights: Night[] }) {
                 <Link
                   href={`/games/history/${night.id}`}
                   aria-label={`${night.date}: ${formatMoney(night.net, { signed: true })}. Open that night.`}
-                  className="group block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+                  className="group block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
                 >
                   <div className="relative" style={{ height: PLOT + LABEL * 2 }}>
                     <span className="absolute inset-x-0 h-px bg-white/25" style={{ top: zero }} />
@@ -66,12 +66,12 @@ export default function NightBars({ nights }: { nights: Night[] }) {
                       animate={{ scaleY: 1 }}
                       transition={{ duration: 0.45, delay: Math.min(i, 12) * 0.05, ease: "easeOut" }}
                       className={`absolute inset-x-1 md:inset-x-[22%] rounded-md group-hover:brightness-125 bg-gradient-to-b ${
-                        up ? "from-[#39FF14] to-[#39FF14]/30" : "from-red-400/30 to-red-400"
+                        up ? "from-[#7DFF62] to-[#7DFF62]/30" : "from-red-400/30 to-red-400"
                       }`}
                       style={{ height, top: up ? zero - height : zero, originY: up ? 1 : 0 }}
                     />
                     <span
-                      className={`absolute -inset-x-1 text-center text-xs font-black tabular-nums ${up ? "text-[#39FF14]" : "text-red-400"}`}
+                      className={`absolute -inset-x-1 text-center text-xs font-black tabular-nums ${up ? "text-[#7DFF62]" : "text-red-400"}`}
                       style={{ top: up ? zero - height - LABEL : zero + height + 1 }}
                     >
                       {figure === 0 ? "0" : `${up ? "+" : "−"}${figure}`}

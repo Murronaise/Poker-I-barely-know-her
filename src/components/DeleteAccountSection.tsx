@@ -12,7 +12,7 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, X } from "@/components/icons";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -99,7 +99,7 @@ export default function DeleteAccountSection() {
             initial={{ scale: 0.95 }}
             animate={{ scale: 1 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0E1117] border border-red-500/30 rounded-2xl max-w-sm w-full p-6"
+            className="bg-[#070909] border border-red-500/30 rounded-2xl max-w-sm w-full p-6"
           >
             <div className="flex items-start justify-between mb-2 gap-3">
               <h2 id="delete-account-title" className="text-xl font-black tracking-tight text-red-400">

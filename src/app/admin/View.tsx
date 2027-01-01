@@ -23,7 +23,7 @@ import {
   Users,
   KeyRound,
   type LucideIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import BackLink from "@/components/BackLink";
 import {
   AlertsSection,
@@ -67,14 +67,14 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         title: "Start a new game",
         blurb: "Pick players, buy-in and blinds, then open the live table.",
         icon: Plus,
-        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+        tone: "text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/25",
       },
       {
         href: "/admin/owed",
         title: "Who owes you",
         blurb: "Everyone who owes you, with one tap when they've paid.",
         icon: HandCoins,
-        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+        tone: "text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/25",
       },
       {
         href: "/admin/payouts",
@@ -114,14 +114,14 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         title: "People",
         blurb: "Who's in the group, who's asking to be, and its link.",
         icon: Users,
-        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+        tone: "text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/25",
       },
       {
         href: "/admin/group",
         title: "Group settings",
         blurb: "Who holds the money, where you play, and which nights.",
         icon: Settings2,
-        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+        tone: "text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/25",
       },
       {
         about: "the app",
@@ -143,7 +143,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         title: "Locking in nights",
         blurb: "How many people it takes to lock a night in, and how far ahead.",
         icon: CalendarCheck,
-        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+        tone: "text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/25",
       },
       {
         about: "the app",
@@ -194,7 +194,7 @@ const SECTIONS: { title: string; tools: Tool[] }[] = [
         title: "Export everything",
         blurb: "Download games, players, payments, polls, notes, bets, feedback and logs as a zip.",
         icon: Download,
-        tone: "text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/25",
+        tone: "text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/25",
         download: true,
       },
     ],
@@ -210,18 +210,18 @@ export default async function View({ groupId }: { groupId: string }) {
   const sections = SECTIONS.map((s) => ({ ...s, tools: s.tools.filter((t) => (!t.about || owner)) }));
 
   return (
-    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="relative flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(232,201,143,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       {/* Faint console grid behind the header, fading out downwards. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[linear-gradient(rgba(34,211,238,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[linear-gradient(rgba(232,201,143,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(232,201,143,0.05)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
       <div className="relative max-w-5xl mx-auto">
         <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
 
         <header className="mb-8 animate-fade-up">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30 shadow-[0_0_18px_rgba(34,211,238,0.2)] shrink-0">
+            <div className="p-2.5 bg-cyan-400/10 rounded-xl border border-cyan-400/30 shadow-[0_0_18px_rgba(232,201,143,0.2)] shrink-0">
               <Shield className="text-cyan-400" size={22} aria-hidden="true" />
             </div>
             <h1 className="text-3xl md:text-5xl font-black tracking-tight leading-none">
@@ -234,7 +234,7 @@ export default async function View({ groupId }: { groupId: string }) {
         </header>
 
         {asking.length > 0 && (
-          <Link href="/admin/people" className="mb-6 flex min-h-14 items-center gap-3 rounded-2xl border border-yellow-400/40 bg-yellow-400/[0.08] px-4 py-3 text-base font-bold text-[#fde68a] transition-colors hover:border-yellow-400/70">
+          <Link href="/admin/people" className="mb-6 flex min-h-14 items-center gap-3 rounded-2xl border border-yellow-400/40 bg-yellow-400/[0.08] px-4 py-3 text-base font-bold text-[#E8C98F] transition-colors hover:border-yellow-400/70">
             <Users size={20} aria-hidden="true" className="shrink-0" />
             <span className="min-w-0 flex-1">{asking.length === 1 ? `Somebody wants to join as ${asking[0].name}` : `${asking.length} people want to join`}</span>
             <ChevronRight size={18} aria-hidden="true" className="shrink-0" />
@@ -282,13 +282,13 @@ export default async function View({ groupId }: { groupId: string }) {
                 const offset = sections.slice(0, sectionIndex).reduce((n, sec) => n + sec.tools.length, 0);
                 const code = String(offset + toolIndex + 1).padStart(2, "0");
                 const className =
-                  "group relative overflow-hidden animate-fade-up flex items-start gap-4 rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-cyan-400/40 hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(34,211,238,0.15)] transition-[border-color,background-color,box-shadow] min-h-11";
+                  "group relative overflow-hidden animate-fade-up flex items-start gap-4 rounded-2xl p-4 bg-white/5 backdrop-blur-xl border border-white/10 hover:border-cyan-400/40 hover:bg-white/[0.07] hover:shadow-[0_0_20px_rgba(232,201,143,0.15)] transition-[border-color,background-color,box-shadow] min-h-11";
                 const content = (
                   <>
                     {/* Left edge status rail lights up on hover. */}
                     <span
                       aria-hidden="true"
-                      className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-cyan-400/0 group-hover:bg-cyan-400 group-hover:shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-colors"
+                      className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-cyan-400/0 group-hover:bg-cyan-400 group-hover:shadow-[0_0_8px_rgba(232,201,143,0.8)] transition-colors"
                     />
                     <span className={`p-2.5 rounded-xl border shrink-0 ${tool.tone}`}>
                       <Icon size={20} aria-hidden="true" />

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, Crown } from "lucide-react";
+import { ChevronDown, Crown } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatCurrency } from "@/lib/format";
 
@@ -44,7 +44,7 @@ export default function ResultsBoard({
         <span className="flex-1 min-w-0 flex justify-between gap-2 pl-[44px]">
           <span className="text-red-400/90">&larr; Lost</span>
           <span className="text-white/50 md:hidden">Tap a row</span>
-          <span className="text-[#39FF14]/90">Won &rarr;</span>
+          <span className="text-[#7DFF62]/90">Won &rarr;</span>
         </span>
         <span className="w-[14px] shrink-0 md:hidden" />
       </div>
@@ -56,7 +56,7 @@ export default function ResultsBoard({
           const podium = p.net > 0 && i < 3 ? (["gold", "silver", "bronze"] as const)[i] : null;
           const rankColor =
             podium === "gold"
-              ? "text-yellow-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]"
+              ? "text-yellow-300 drop-shadow-[0_0_6px_rgba(232,201,143,0.6)]"
               : podium === "silver"
                 ? "text-slate-200"
                 : podium === "bronze"
@@ -68,7 +68,7 @@ export default function ResultsBoard({
               key={p.name}
               className={`relative border-t border-white/[0.06] first:border-t-0 rise-in ${
                 winner
-                  ? "bg-[linear-gradient(90deg,rgba(250,204,21,0.14),rgba(250,204,21,0.03)_55%,transparent)]"
+                  ? "bg-[linear-gradient(90deg,rgba(232,201,143,0.14),rgba(232,201,143,0.03)_55%,transparent)]"
                   : i % 2 === 1
                     ? "bg-white/[0.015]"
                     : ""
@@ -78,7 +78,7 @@ export default function ResultsBoard({
               {winner && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 inset-y-0 w-[3px] bg-[linear-gradient(to_bottom,#facc15,#39FF14)] shadow-[0_0_10px_rgba(250,204,21,0.6)]"
+                  className="absolute left-0 inset-y-0 w-[3px] bg-[linear-gradient(to_bottom,#E8C98F,#7DFF62)] shadow-[0_0_10px_rgba(232,201,143,0.6)]"
                 />
               )}
               <button
@@ -93,7 +93,7 @@ export default function ResultsBoard({
                 <span
                   className={`shrink-0 rounded-full ${
                     winner
-                      ? "p-[2px] bg-[conic-gradient(from_200deg,#facc15,#39FF14,rgba(255,255,255,0.2),#22d3ee,#facc15)] shadow-[0_0_16px_rgba(250,204,21,0.35)]"
+                      ? "p-[2px] bg-[conic-gradient(from_200deg,#E8C98F,#7DFF62,rgba(255,255,255,0.2),#E8C98F,#E8C98F)] shadow-[0_0_16px_rgba(232,201,143,0.35)]"
                       : ""
                   }`}
                 >
@@ -101,7 +101,7 @@ export default function ResultsBoard({
                     name={p.name}
                     avatarUrl={avatarMap[p.name]}
                     size={winner ? 40 : 36}
-                    className={`rounded-full shrink-0 ${winner ? "border-2 border-[#10141b]" : "border-2 border-white/15"}`}
+                    className={`rounded-full shrink-0 ${winner ? "border-2 border-[#15171A]" : "border-2 border-white/15"}`}
                   />
                 </span>
                 <span className="flex-1 min-w-0">
@@ -117,7 +117,7 @@ export default function ResultsBoard({
                     </span>
                     <span
                       className={`font-mono tabular-nums whitespace-nowrap ${winner ? "text-base" : ""} ${
-                        up ? "text-[#39FF14]" : "text-red-400"
+                        up ? "text-[#7DFF62]" : "text-red-400"
                       } ${winner ? "drop-shadow-[0_0_8px_rgba(57,255,20,0.45)]" : ""}`}
                     >
                       {formatCurrency(p.net, true)}
@@ -131,7 +131,7 @@ export default function ResultsBoard({
                       style={{ width: `${(Math.abs(p.net) / max) * 50}%`, originX: up ? 0 : 1 }}
                       className={`absolute inset-y-0 block ${
                         up
-                          ? "left-1/2 rounded-r-full bg-[#39FF14] shadow-[0_0_10px_rgba(57,255,20,0.4)]"
+                          ? "left-1/2 rounded-r-full bg-[#7DFF62] shadow-[0_0_10px_rgba(57,255,20,0.4)]"
                           : "right-1/2 rounded-l-full bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.4)]"
                       }`}
                     />
@@ -153,7 +153,7 @@ export default function ResultsBoard({
                 {!p.guest && (
                   <Link
                     href={`/profile/${encodeURIComponent(p.name.toLowerCase().replace(/ /g, "-"))}`}
-                    className="ml-auto min-h-8 inline-flex items-center whitespace-nowrap font-sans font-black text-white/60 hover:text-[#39FF14]"
+                    className="ml-auto min-h-8 inline-flex items-center whitespace-nowrap font-sans font-black text-white/60 hover:text-[#7DFF62]"
                   >
                     Profile →
                   </Link>

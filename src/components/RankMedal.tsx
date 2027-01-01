@@ -4,7 +4,7 @@
 export type MedalTone = { fill: string; rim: string; glow: string; text: string };
 
 export const MEDALS: Record<1 | 2 | 3, MedalTone> = {
-  1: { fill: "#FACC15", rim: "#FDE68A", glow: "rgba(250,204,21,0.55)", text: "#1a1405" },
+  1: { fill: "#E8C98F", rim: "#E8C98F", glow: "rgba(232,201,143,0.55)", text: "#1a1405" },
   2: { fill: "#CBD5E1", rim: "#F1F5F9", glow: "rgba(203,213,225,0.45)", text: "#111827" },
   3: { fill: "#D9822B", rim: "#F5B971", glow: "rgba(217,130,43,0.5)", text: "#1c0f04" },
 };

@@ -12,6 +12,6 @@ export const metadata: Metadata = {
 // remove them, so this covers them with a fixed full-viewport stage instead.
 export default function TvLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-[300] overflow-hidden bg-[#0E1117]">{children}</div>
+    <div className="fixed inset-0 z-[300] overflow-hidden bg-[#070909]">{children}</div>
   );
 }

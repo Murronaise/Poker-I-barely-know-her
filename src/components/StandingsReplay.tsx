@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, ChevronUp, Pause, Play, RotateCcw, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Pause, Play, RotateCcw, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { medalFor } from "@/components/RankMedal";
 import { formatMoneyPence } from "@/lib/money";
@@ -22,9 +22,9 @@ export default function StandingsReplayButton({ nights, label, avatarMap }: Omit
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group mb-4 flex min-h-14 w-full shrink-0 items-center gap-3 rounded-2xl border border-[#39FF14]/35 bg-[linear-gradient(100deg,rgba(57,255,20,0.16),rgba(34,211,238,0.07)_60%,rgba(255,255,255,0.03))] px-3.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_30px_rgba(0,0,0,0.3)] transition-colors hover:border-[#39FF14]/70"
+        className="group mb-4 flex min-h-14 w-full shrink-0 items-center gap-3 rounded-2xl border border-[#7DFF62]/35 bg-[linear-gradient(100deg,rgba(57,255,20,0.16),rgba(232,201,143,0.07)_60%,rgba(255,255,255,0.03))] px-3.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_30px_rgba(0,0,0,0.3)] transition-colors hover:border-[#7DFF62]/70"
       >
-        <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#39FF14] text-black shadow-[0_0_18px_rgba(57,255,20,0.45)] transition-transform group-hover:scale-105">
+        <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#7DFF62] text-black shadow-[0_0_18px_rgba(57,255,20,0.45)] transition-transform group-hover:scale-105">
           <Play size={16} className="ml-0.5 fill-black" />
         </span>
         <span className="min-w-0">
@@ -121,12 +121,12 @@ function Replay({ nights, label, avatarMap, onClose }: ReplayProps) {
           }
         }
       }}
-      className="fixed inset-0 z-[100] flex flex-col bg-[#0E1117] bg-[radial-gradient(ellipse_at_50%_0%,rgba(57,255,20,0.13),transparent_55%),radial-gradient(ellipse_at_50%_110%,rgba(34,211,238,0.09),transparent_50%)] pt-[env(safe-area-inset-top)] text-[#FAFAFA]"
+      className="fixed inset-0 z-[100] flex flex-col bg-[#070909] bg-[radial-gradient(ellipse_at_50%_0%,rgba(57,255,20,0.13),transparent_55%),radial-gradient(ellipse_at_50%_110%,rgba(232,201,143,0.09),transparent_50%)] pt-[env(safe-area-inset-top)] text-[#FBF2E0]"
     >
       <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-4">
         <div className="flex shrink-0 items-start gap-3 pt-3">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-black text-[#39FF14]">
+            <p className="text-xs font-black text-[#7DFF62]">
               {label} · Night {at + 1} of {frames.length}
             </p>
             <p className="mt-1 text-[1.9rem] font-black leading-none tracking-tight tabular-nums md:text-4xl">{frame.date}</p>
@@ -178,7 +178,7 @@ function Replay({ nights, label, avatarMap, onClose }: ReplayProps) {
             type="button"
             onClick={playPause}
             aria-label={buttonWords}
-            className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#39FF14] text-black shadow-[0_0_22px_rgba(57,255,20,0.4)] transition-transform active:scale-95"
+            className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#7DFF62] text-black shadow-[0_0_22px_rgba(57,255,20,0.4)] transition-transform active:scale-95"
           >
             {at === last ? <RotateCcw size={22} strokeWidth={2.6} /> : playing ? <Pause size={22} className="fill-black" /> : <Play size={22} className="ml-0.5 fill-black" />}
           </button>
@@ -192,7 +192,7 @@ function Replay({ nights, label, avatarMap, onClose }: ReplayProps) {
                 aria-current={i === at ? "step" : undefined}
                 className={`relative h-12 shrink-0 overflow-hidden rounded-xl border px-2.5 text-xs font-bold tabular-nums transition-colors ${
                   i === at
-                    ? "border-[#39FF14]/70 bg-[#39FF14]/15 text-[#39FF14]"
+                    ? "border-[#7DFF62]/70 bg-[#7DFF62]/15 text-[#7DFF62]"
                     : i < at
                       ? "border-white/15 bg-white/10 text-white/80"
                       : "border-white/10 bg-white/[0.03] text-white/55"
@@ -207,7 +207,7 @@ function Replay({ nights, label, avatarMap, onClose }: ReplayProps) {
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
                     transition={{ duration: step / 1000, ease: "linear" }}
-                    className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-[#39FF14]"
+                    className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-[#7DFF62]"
                   />
                 )}
               </button>
@@ -244,7 +244,7 @@ function Lane({ row, low, high, avatar, still, slide }: {
       <div className="w-[70px] shrink-0 md:w-28">
         <p className={`truncate text-[15px] font-black leading-tight md:text-lg ${away ? "text-white/60" : "text-white"}`}>{row.player}</p>
         <p className={`flex items-center text-xs font-bold tabular-nums ${away ? "text-white/55" : row.change! < 0 ? "text-red-300" : "text-[#7dff66]"}`}>
-          {row.moved > 0 && <ChevronUp size={13} strokeWidth={3.5} aria-label={`up ${row.moved}`} className="-ml-0.5 shrink-0 text-[#39FF14]" />}
+          {row.moved > 0 && <ChevronUp size={13} strokeWidth={3.5} aria-label={`up ${row.moved}`} className="-ml-0.5 shrink-0 text-[#7DFF62]" />}
           {row.moved < 0 && <ChevronDown size={13} strokeWidth={3.5} aria-label={`down ${-row.moved}`} className="-ml-0.5 shrink-0 text-red-400" />}
           {away ? "Not there" : formatMoneyPence(row.change!, { signed: true })}
         </p>
@@ -257,18 +257,18 @@ function Lane({ row, low, high, avatar, still, slide }: {
           animate={{ left: `${Math.min(zero, x)}%`, width: `${Math.abs(x - zero)}%` }}
           transition={slide}
           className="absolute top-1/2 -mt-[3px] h-1.5 rounded-full"
-          style={{ background: down ? "linear-gradient(270deg,rgba(248,113,113,0.15),#f87171)" : "linear-gradient(90deg,rgba(57,255,20,0.15),#39FF14)" }}
+          style={{ background: down ? "linear-gradient(270deg,rgba(248,113,113,0.15),#FF6F61)" : "linear-gradient(90deg,rgba(57,255,20,0.15),#7DFF62)" }}
         />
         <motion.span initial={false} animate={{ left: `${x}%` }} transition={slide} className="absolute top-1/2 -ml-[18px] -mt-[18px] h-9 w-9">
           <PlayerAvatar
             name={row.player}
             avatarUrl={avatar}
             size={36}
-            className={`rounded-full border-2 ${down ? "border-red-400" : "border-[#39FF14]"} ${row.rank === 1 ? "!border-yellow-400 shadow-[0_0_16px_rgba(250,204,21,0.55)]" : ""}`}
+            className={`rounded-full border-2 ${down ? "border-red-400" : "border-[#7DFF62]"} ${row.rank === 1 ? "!border-yellow-400 shadow-[0_0_16px_rgba(232,201,143,0.55)]" : ""}`}
           />
         </motion.span>
       </div>
-      <span className={`w-[70px] shrink-0 text-right text-[15px] font-black tabular-nums md:w-24 md:text-lg ${down ? "text-red-400" : "text-[#39FF14]"}`}>
+      <span className={`w-[70px] shrink-0 text-right text-[15px] font-black tabular-nums md:w-24 md:text-lg ${down ? "text-red-400" : "text-[#7DFF62]"}`}>
         <Rolling pence={row.total} ms={still ? 0 : slide.duration * 1000} />
       </span>
     </>

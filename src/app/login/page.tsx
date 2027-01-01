@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import Link, { useRouter } from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { CheckCircle, Eye, EyeOff, KeyRound } from "lucide-react";
+import { CheckCircle, Eye, EyeOff, KeyRound } from "@/components/icons";
 import {
   ClubDoor,
   DoorLoading,
@@ -132,9 +132,9 @@ export default function LoginPage() {
       }
     >
       {success && (
-        <div className="bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-xl px-4 py-3 mb-4 flex items-start gap-3">
-          <CheckCircle size={18} className="text-[#39FF14] mt-0.5 shrink-0" />
-          <p className="text-sm font-semibold text-[#39FF14]">{success}</p>
+        <div className="bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded-xl px-4 py-3 mb-4 flex items-start gap-3">
+          <CheckCircle size={18} className="text-[#7DFF62] mt-0.5 shrink-0" />
+          <p className="text-sm font-semibold text-[#7DFF62]">{success}</p>
         </div>
       )}
 
@@ -164,7 +164,7 @@ export default function LoginPage() {
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs font-semibold text-[#39FF14]/80 hover:text-[#39FF14] transition-colors"
+              className="text-xs font-semibold text-[#7DFF62]/80 hover:text-[#7DFF62] transition-colors"
             >
               Forgot password?
             </Link>

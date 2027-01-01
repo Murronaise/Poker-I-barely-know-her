@@ -10,7 +10,7 @@ import Link, { useRouter } from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 import EmptyNote from "@/components/EmptyNote";
 import EdgeFadeRow from "@/components/EdgeFadeRow";
 import LeaderboardRace from "@/components/LeaderboardRace";
@@ -92,7 +92,7 @@ export default function Boards({
       <div ref={top} />
       <nav
         aria-label="Leaderboard categories"
-        className="sticky top-[60px] md:top-0 md:static -mx-4 md:mx-0 px-4 md:px-0 py-2 md:py-0 mb-1 md:mb-3 shrink-0 min-w-0 z-30 bg-[#0E1117]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-0 border-b border-white/5 md:border-0"
+        className="sticky top-[60px] md:top-0 md:static -mx-4 md:mx-0 px-4 md:px-0 py-2 md:py-0 mb-1 md:mb-3 shrink-0 min-w-0 z-30 bg-[#070909]/85 md:bg-transparent backdrop-blur-md md:backdrop-blur-0 border-b border-white/5 md:border-0"
       >
         <EdgeFadeRow current={board.slug} className={`${STRIP} md:flex-wrap md:overflow-visible`}>
           {boards.map((b, i) => {
@@ -109,14 +109,14 @@ export default function Boards({
                 aria-current={active ? "page" : undefined}
                 className={`group shrink-0 min-h-11 md:min-h-9 inline-flex items-center gap-2 text-sm font-bold pl-1.5 pr-3 py-1 rounded-md border transition-all ${
                   active
-                    ? "bg-[linear-gradient(180deg,rgba(57,255,20,0.2),rgba(57,255,20,0.06))] border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_16px_rgba(57,255,20,0.3),inset_0_1px_0_rgba(255,255,255,0.15)]"
-                    : "bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(0,0,0,0.25))] border-white/10 text-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                    ? "bg-[linear-gradient(180deg,rgba(57,255,20,0.2),rgba(57,255,20,0.06))] border-[#7DFF62]/60 text-[#7DFF62] shadow-[0_0_16px_rgba(57,255,20,0.3),inset_0_1px_0_rgba(255,255,255,0.15)]"
+                    : "bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(0,0,0,0.25))] border-white/10 text-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[#7DFF62]/40 hover:text-[#7DFF62]"
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded text-xs font-black tabular-nums ${
-                    active ? "bg-[#39FF14] text-black" : "bg-black/40 text-white/50 group-hover:text-[#39FF14]/80"
+                    active ? "bg-[#7DFF62] text-black" : "bg-black/40 text-white/50 group-hover:text-[#7DFF62]/80"
                   }`}
                 >
                   {String(i + 1).padStart(2, "0")}
@@ -151,16 +151,16 @@ export default function Boards({
                 aria-current={active ? "page" : undefined}
                 className={`relative before:absolute before:inset-x-0 before:-inset-y-1 shrink-0 min-h-9 inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
                   active
-                    ? "bg-[linear-gradient(135deg,rgba(57,255,20,0.22),rgba(57,255,20,0.06))] border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_14px_rgba(57,255,20,0.25),inset_0_1px_0_rgba(255,255,255,0.12)]"
+                    ? "bg-[linear-gradient(135deg,rgba(57,255,20,0.22),rgba(57,255,20,0.06))] border-[#7DFF62]/60 text-[#7DFF62] shadow-[0_0_14px_rgba(57,255,20,0.25),inset_0_1px_0_rgba(255,255,255,0.12)]"
                     : s.kind === "quarter"
-                      ? "bg-black/20 border-white/5 text-white/70 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
-                      : "bg-black/30 border-white/10 text-white/70 hover:border-[#39FF14]/40 hover:text-[#39FF14]"
+                      ? "bg-black/20 border-white/5 text-white/70 hover:border-[#7DFF62]/40 hover:text-[#7DFF62]"
+                      : "bg-black/30 border-white/10 text-white/70 hover:border-[#7DFF62]/40 hover:text-[#7DFF62]"
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`w-1.5 h-1.5 rounded-full ${
-                    active ? "bg-[#39FF14] shadow-[0_0_6px_#39FF14]" : s.kind === "quarter" ? "bg-white/15" : s.kind === "year" ? "bg-yellow-300/50" : "bg-white/30"
+                    active ? "bg-[#7DFF62] shadow-[0_0_6px_#7DFF62]" : s.kind === "quarter" ? "bg-white/15" : s.kind === "year" ? "bg-yellow-300/50" : "bg-white/30"
                   }`}
                 />
                 {s.label}
@@ -193,13 +193,13 @@ export default function Boards({
         <div className="relative mb-4 shrink-0 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.35)]">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 inset-x-6 h-px bg-[linear-gradient(to_right,transparent,rgba(250,204,21,0.75)_30%,rgba(255,255,255,0.45)_50%,rgba(57,255,20,0.7)_70%,transparent)]"
+            className="pointer-events-none absolute top-0 inset-x-6 h-px bg-[linear-gradient(to_right,transparent,rgba(232,201,143,0.75)_30%,rgba(255,255,255,0.45)_50%,rgba(57,255,20,0.7)_70%,transparent)]"
           />
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
-              background: `radial-gradient(ellipse at 100% 40%, rgba(${award.rgb},0.16), transparent 60%), radial-gradient(ellipse at 0% 0%, rgba(250,204,21,0.08), transparent 55%)`,
+              background: `radial-gradient(ellipse at 100% 40%, rgba(${award.rgb},0.16), transparent 60%), radial-gradient(ellipse at 0% 0%, rgba(232,201,143,0.08), transparent 55%)`,
             }}
           />
           <div className="relative flex items-center gap-3 md:gap-4 p-4 md:p-5">
@@ -209,11 +209,11 @@ export default function Boards({
             </span>
             <div className="over-picture relative min-w-0">
               <p className="flex items-center gap-2 text-sm font-black mb-1">
-                <span className="text-[#39FF14]">Leaderboards</span>
+                <span className="text-[#7DFF62]">Leaderboards</span>
                 <span aria-hidden="true" className="w-1 h-1 rounded-full bg-white/30" />
                 <span className="text-yellow-300/80 truncate">{season ? season.label : "All time"}</span>
               </p>
-              <h1 className="max-w-[69%] sm:max-w-none text-2xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent [text-shadow:none]">
+              <h1 className="max-w-[69%] sm:max-w-none text-2xl md:text-4xl font-black tracking-tight leading-none bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent [text-shadow:none]">
                 {board.title}
               </h1>
               <p className="max-w-[67%] sm:max-w-none text-white/72 text-base text-pretty mt-2">
@@ -264,14 +264,14 @@ function NextBoard({ way, board, onPick }: { way: "back" | "on"; board?: Leaderb
     <button
       type="button"
       onClick={onPick}
-      className={`min-h-12 min-w-0 flex items-center gap-2 px-3 rounded-xl border border-white/10 bg-white/5 text-white/70 hover:text-[#39FF14] hover:border-[#39FF14]/40 transition-colors ${on ? "justify-end text-right" : "text-left"}`}
+      className={`min-h-12 min-w-0 flex items-center gap-2 px-3 rounded-xl border border-white/10 bg-white/5 text-white/70 hover:text-[#7DFF62] hover:border-[#7DFF62]/40 transition-colors ${on ? "justify-end text-right" : "text-left"}`}
     >
-      {!on && <ChevronLeft size={18} aria-hidden="true" className="shrink-0 text-[#39FF14]" />}
+      {!on && <ChevronLeft size={18} aria-hidden="true" className="shrink-0 text-[#7DFF62]" />}
       <span className="min-w-0">
         <span className="block text-xs text-white/55">{on ? "Next" : "Back to"}</span>
         <span className="block truncate text-sm font-bold text-white">{board.title}</span>
       </span>
-      {on && <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#39FF14]" />}
+      {on && <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-[#7DFF62]" />}
     </button>
   );
 }

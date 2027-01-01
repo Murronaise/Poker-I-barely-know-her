@@ -5,7 +5,7 @@ import Link, { useRouter } from "@/lib/groups/nav";
 import { codeHere, OWN_LOGIN } from "@/lib/groups/here";
 import { siteAddress } from "@/lib/groups/ask-site";
 import GroupRows from "@/components/groups/GroupRows";
-import { UserCircle, Save, Lock, ChevronRight, Wallet, Settings, BookOpen, KeyRound, IdCard, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { UserCircle, Save, Lock, ChevronRight, Wallet, Settings, BookOpen, KeyRound, IdCard, AlertTriangle, CheckCircle2 } from "@/components/icons";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { validatePassword } from "@/lib/validation";
 import { hostHere } from "@/lib/groups/settings";
@@ -372,20 +372,20 @@ export default function AccountPage() {
     : "N/A";
 
   return (
-    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="flex-1 flex flex-col md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
 
       <div className="max-w-3xl">
         {/* Header: a glowing badge + gradient title, same family as Polls/Games. */}
         <header className="flex items-center gap-4 mb-7 animate-fade-up">
-          <div className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#39FF14]/20 via-[#39FF14]/5 to-cyan-400/15 border border-[#39FF14]/30 shadow-[0_0_24px_rgba(57,255,20,0.18)] flex items-center justify-center">
-            <UserCircle className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} aria-hidden="true" />
-            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0E1117] border border-[#39FF14]/40 text-xs leading-none text-[#39FF14] flex items-center justify-center">
+          <div className="relative shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#7DFF62]/20 via-[#7DFF62]/5 to-cyan-400/15 border border-[#7DFF62]/30 shadow-[0_0_24px_rgba(57,255,20,0.18)] flex items-center justify-center">
+            <UserCircle className="text-[#7DFF62] drop-shadow-[0_0_6px_rgba(57,255,20,0.6)]" size={24} aria-hidden="true" />
+            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#070909] border border-[#7DFF62]/40 text-xs leading-none text-[#7DFF62] flex items-center justify-center">
               ♠
             </span>
           </div>
           <div className="min-w-0">
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight uppercase leading-none bg-gradient-to-r from-white via-white to-[#39FF14] bg-clip-text text-transparent">
+            <h1 className="text-3xl md:text-4xl font-black tracking-tight leading-none bg-gradient-to-r from-white via-white to-[#7DFF62] bg-clip-text text-transparent">
               Me
             </h1>
             <p className="text-white/60 text-sm md:text-base mt-1.5">Your next game, money and form</p>
@@ -421,15 +421,15 @@ export default function AccountPage() {
         {/* Settings divider: label + fading foil rule. */}
         <div className="flex items-center gap-3 mb-4">
           <div className="flex items-center gap-2 shrink-0">
-            <Settings size={15} className="text-[#39FF14]/70" aria-hidden="true" />
+            <Settings size={15} className="text-[#7DFF62]/70" aria-hidden="true" />
             <h2 className="text-xs font-black tracking-tight text-white/65">Settings</h2>
           </div>
-          <span aria-hidden="true" className="flex-1 h-px bg-gradient-to-r from-[#39FF14]/40 via-white/10 to-transparent" />
+          <span aria-hidden="true" className="flex-1 h-px bg-gradient-to-r from-[#7DFF62]/40 via-white/10 to-transparent" />
         </div>
 
         <CollapsibleSection
           title={linkOnly ? "Logging in" : "Your details"}
-          icon={<IconTile><UserCircle className="text-[#39FF14]" size={16} /></IconTile>}
+          icon={<IconTile><UserCircle className="text-[#7DFF62]" size={16} /></IconTile>}
           subtitle={<span className="text-xs text-white/60">{linkOnly ? "Your name and how you get in" : "Your name, email and password"}</span>}
           defaultOpen={unlinked}
           className="mb-4"
@@ -439,7 +439,7 @@ export default function AccountPage() {
               and payments follow the name, so only Toby renames. */}
           <div className="relative overflow-hidden bg-black/30 border border-white/10 rounded-2xl p-4 md:p-5 flex flex-col">
             <FoilEdge />
-            <PanelHeading icon={<IdCard size={15} className="text-[#39FF14]" aria-hidden="true" />} tone="green">
+            <PanelHeading icon={<IdCard size={15} className="text-[#7DFF62]" aria-hidden="true" />} tone="green">
               Profile
             </PanelHeading>
 
@@ -561,8 +561,8 @@ export default function AccountPage() {
 
               {pwSuccess && (
                 <div className={SUCCESS_BOX}>
-                  <CheckCircle2 size={16} className="text-[#39FF14] shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-sm font-semibold text-[#39FF14]">{pwSuccess}</p>
+                  <CheckCircle2 size={16} className="text-[#7DFF62] shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-[#7DFF62]">{pwSuccess}</p>
                 </div>
               )}
             </div>
@@ -570,7 +570,7 @@ export default function AccountPage() {
             <button
               type="submit"
               disabled={pwSaving}
-              className="w-full min-h-11 bg-gradient-to-r from-cyan-400/25 to-cyan-400/10 hover:from-cyan-400/35 hover:to-cyan-400/20 border border-cyan-400/50 text-cyan-300 font-black text-base py-3 rounded-xl shadow-[0_0_14px_rgba(34,211,238,0.12)] hover:shadow-[0_0_22px_rgba(34,211,238,0.35)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6"
+              className="w-full min-h-11 bg-gradient-to-r from-cyan-400/25 to-cyan-400/10 hover:from-cyan-400/35 hover:to-cyan-400/20 border border-cyan-400/50 text-cyan-300 font-black text-base py-3 rounded-xl shadow-[0_0_14px_rgba(232,201,143,0.12)] hover:shadow-[0_0_22px_rgba(232,201,143,0.35)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-6"
             >
               <Lock size={16} aria-hidden="true" />
               {pwSaving ? "Saving…" : "Change it"}
@@ -585,7 +585,7 @@ export default function AccountPage() {
             only render for the ones we've got. */}
         <CollapsibleSection
           title="Getting paid"
-          icon={<IconTile><Wallet className="text-[#39FF14]" size={16} /></IconTile>}
+          icon={<IconTile><Wallet className="text-[#7DFF62]" size={16} /></IconTile>}
           subtitle={<span className="text-xs text-white/60">Your Monzo and PayPal</span>}
           className="mb-4"
         >
@@ -660,15 +660,15 @@ export default function AccountPage() {
           )}
           {pmSuccess && (
             <div className={`${SUCCESS_BOX} mt-4`}>
-              <CheckCircle2 size={16} className="text-[#39FF14] shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[#39FF14]">{pmSuccess}</p>
+              <CheckCircle2 size={16} className="text-[#7DFF62] shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-sm font-semibold text-[#7DFF62]">{pmSuccess}</p>
             </div>
           )}
 
           <button
             type="submit"
             disabled={pmSaving || profileFailed}
-            className="w-full sm:w-auto sm:self-start min-h-11 bg-[#39FF14] hover:bg-[#5BFF3D] text-black font-black text-base py-3 px-6 rounded-xl shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-5"
+            className="w-full sm:w-auto sm:self-start min-h-11 bg-[#7DFF62] hover:bg-[#5BFF3D] text-black font-black text-base py-3 px-6 rounded-xl shadow-[0_0_14px_rgba(57,255,20,0.3)] hover:shadow-[0_0_24px_rgba(57,255,20,0.6)] transition-[background-color,box-shadow] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-5"
           >
             <Save size={16} aria-hidden="true" />
             {pmSaving ? "Saving..." : "Save"}
@@ -691,19 +691,19 @@ export default function AccountPage() {
         {/* Revisitable guide to the app's features (UX2-3) */}
         <Link
           href="/how-it-works"
-          className="group relative overflow-hidden mb-4 flex items-center gap-4 bg-gradient-to-r from-cyan-400/[0.07] via-white/5 to-white/5 backdrop-blur-xl border border-white/10 hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.25)] rounded-2xl p-4 md:p-5 transition-[border-color,box-shadow]"
+          className="group relative overflow-hidden mb-4 flex items-center gap-4 bg-gradient-to-r from-cyan-400/[0.07] via-white/5 to-white/5 backdrop-blur-xl border border-white/10 hover:border-[#7DFF62]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.25)] rounded-2xl p-4 md:p-5 transition-[border-color,box-shadow]"
         >
           <FoilEdge tone="cyan" />
-          <div className="relative shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400/20 to-[#39FF14]/10 border border-cyan-400/30 flex items-center justify-center">
+          <div className="relative shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400/20 to-[#7DFF62]/10 border border-cyan-400/30 flex items-center justify-center">
             <BookOpen className="text-cyan-300" size={20} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-black tracking-tight group-hover:text-[#39FF14] transition-colors">How it works</h2>
+            <h2 className="text-lg font-black tracking-tight group-hover:text-[#7DFF62] transition-colors">How it works</h2>
             <p className="text-sm text-white/60">
               A plain-English guide to voting, the live table, settling up and the stats.
             </p>
           </div>
-          <ChevronRight size={18} className="text-white/55 group-hover:text-[#39FF14] group-hover:translate-x-0.5 transition-[color,transform] shrink-0" aria-hidden="true" />
+          <ChevronRight size={18} className="text-white/55 group-hover:text-[#7DFF62] group-hover:translate-x-0.5 transition-[color,transform] shrink-0" aria-hidden="true" />
         </Link>
 
         <Link

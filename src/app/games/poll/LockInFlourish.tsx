@@ -8,7 +8,7 @@
 import { useEffect, useRef } from "react";
 import { motion, useInView } from "framer-motion";
 
-const NEON = "#39FF14";
+const NEON = "#7DFF62";
 const GREY = "rgba(255,255,255,0.55)";
 const DURATION = 2.8; // seconds, fade-out included
 const SNAP = 0.55; // when the padlock shuts
@@ -39,7 +39,7 @@ export default function LockInFlourish({ onDone }: { onDone: () => void }) {
             animate={{
               opacity: [0, 1, 1, 0],
               scale: [1, 1, 1.18, 1],
-              backgroundColor: ["#0E1117", "#0E1117", "#153d14", "#153d14"],
+              backgroundColor: ["#070909", "#070909", "#153d14", "#153d14"],
               borderColor: ["rgba(255,255,255,0.22)", "rgba(255,255,255,0.22)", NEON, NEON],
               boxShadow: ["0 0 0px rgba(57,255,20,0)", "0 0 0px rgba(57,255,20,0)", "0 0 18px rgba(57,255,20,0.7)", "0 0 10px rgba(57,255,20,0.55)"],
             }}
@@ -69,8 +69,8 @@ export default function LockInFlourish({ onDone }: { onDone: () => void }) {
                 animate={{ fill: NEON }}
                 transition={{ delay: SNAP, duration: 0.2 }}
               />
-              <circle cx={194} cy={50} r={2.5} fill="#0E1117" />
-              <rect x={193} y={51} width={2} height={5} fill="#0E1117" />
+              <circle cx={194} cy={50} r={2.5} fill="#070909" />
+              <rect x={193} y={51} width={2} height={5} fill="#070909" />
             </svg>
           </motion.span>
 
@@ -93,7 +93,7 @@ export default function LockInFlourish({ onDone }: { onDone: () => void }) {
 
           <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1">
             <motion.span
-              className="block whitespace-nowrap rounded-full px-2 py-1 text-xs leading-none font-black text-[#0E1117] shadow-[0_0_14px_rgba(57,255,20,0.6)]"
+              className="block whitespace-nowrap rounded-full px-2 py-1 text-xs leading-none font-black text-[#070909] shadow-[0_0_14px_rgba(57,255,20,0.6)]"
               style={{ backgroundColor: NEON }}
               initial={{ scale: 0.4, y: 8, opacity: 0 }}
               animate={{ scale: [0.4, 1.12, 1, 1], y: [8, 0, 0, 0], opacity: [0, 1, 1, 0] }}

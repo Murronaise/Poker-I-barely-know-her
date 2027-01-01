@@ -3,7 +3,7 @@
 import { symbolHere } from "@/lib/groups/settings";
 import Link from "@/lib/groups/nav";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { Trophy, Sparkles } from "lucide-react";
+import { Trophy, Sparkles } from "@/components/icons";
 import type { CSSProperties } from "react";
 import Picture from "@/components/Picture";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -18,15 +18,15 @@ import { posterVersion } from "@/lib/poster-version";
 // `bar` the active segment of the story-progress strip. Its picture is in
 // award-looks.ts.
 const STYLE: Record<AwardId, { text: string; border: string; glow: string; grad: string; blob: string; bar: string }> = {
-  "biggest-winner": { text: "text-yellow-400", border: "border-yellow-400/50", glow: "hover:shadow-[0_0_32px_rgba(250,204,21,0.4)]", grad: "from-yellow-400/25 via-yellow-400/5 to-[#39FF14]/10", blob: "bg-yellow-400/30", bar: "bg-yellow-400" },
-  "season-champion": { text: "text-[#39FF14]", border: "border-[#39FF14]/40", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]", grad: "from-[#39FF14]/20 via-transparent to-cyan-400/10", blob: "bg-[#39FF14]/25", bar: "bg-[#39FF14]" },
-  "luckiest-night": { text: "text-cyan-400", border: "border-cyan-400/40", glow: "hover:shadow-[0_0_20px_rgba(34,211,238,0.4)]", grad: "from-cyan-400/20 via-transparent to-blue-500/10", blob: "bg-cyan-400/25", bar: "bg-cyan-400" },
-  "most-improved": { text: "text-[#39FF14]", border: "border-[#39FF14]/40", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]", grad: "from-[#39FF14]/20 via-transparent to-emerald-500/10", blob: "bg-emerald-400/25", bar: "bg-[#39FF14]" },
+  "biggest-winner": { text: "text-yellow-400", border: "border-yellow-400/50", glow: "hover:shadow-[0_0_32px_rgba(232,201,143,0.4)]", grad: "from-yellow-400/25 via-yellow-400/5 to-[#7DFF62]/10", blob: "bg-yellow-400/30", bar: "bg-yellow-400" },
+  "season-champion": { text: "text-[#7DFF62]", border: "border-[#7DFF62]/40", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]", grad: "from-[#7DFF62]/20 via-transparent to-cyan-400/10", blob: "bg-[#7DFF62]/25", bar: "bg-[#7DFF62]" },
+  "luckiest-night": { text: "text-cyan-400", border: "border-cyan-400/40", glow: "hover:shadow-[0_0_20px_rgba(232,201,143,0.4)]", grad: "from-cyan-400/20 via-transparent to-blue-500/10", blob: "bg-cyan-400/25", bar: "bg-cyan-400" },
+  "most-improved": { text: "text-[#7DFF62]", border: "border-[#7DFF62]/40", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]", grad: "from-[#7DFF62]/20 via-transparent to-emerald-500/10", blob: "bg-emerald-400/25", bar: "bg-[#7DFF62]" },
   "iron-man": { text: "text-blue-400", border: "border-blue-400/40", glow: "hover:shadow-[0_0_20px_rgba(96,165,250,0.4)]", grad: "from-blue-500/20 via-transparent to-cyan-400/10", blob: "bg-blue-500/25", bar: "bg-blue-400" },
   "most-rebuys": { text: "text-orange-400", border: "border-orange-400/40", glow: "hover:shadow-[0_0_20px_rgba(251,146,60,0.4)]", grad: "from-orange-500/20 via-transparent to-yellow-400/10", blob: "bg-orange-500/25", bar: "bg-orange-400" },
   "comeback-kid": { text: "text-purple-400", border: "border-purple-400/40", glow: "hover:shadow-[0_0_20px_rgba(192,132,252,0.4)]", grad: "from-purple-500/20 via-transparent to-pink-400/10", blob: "bg-purple-500/25", bar: "bg-purple-400" },
   "felt-collector": { text: "text-red-400", border: "border-red-400/40", glow: "hover:shadow-[0_0_20px_rgba(248,113,113,0.4)]", grad: "from-red-500/20 via-transparent to-orange-400/10", blob: "bg-red-500/25", bar: "bg-red-400" },
-  "quarter-champion": { text: "text-[#39FF14]", border: "border-[#39FF14]/40", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]", grad: "from-[#39FF14]/20 via-transparent to-cyan-400/10", blob: "bg-[#39FF14]/25", bar: "bg-[#39FF14]" },
+  "quarter-champion": { text: "text-[#7DFF62]", border: "border-[#7DFF62]/40", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]", grad: "from-[#7DFF62]/20 via-transparent to-cyan-400/10", blob: "bg-[#7DFF62]/25", bar: "bg-[#7DFF62]" },
 };
 
 export default function AwardsNight({
@@ -63,9 +63,9 @@ export default function AwardsNight({
       {/* Chapter header */}
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="relative p-2.5 rounded-xl bg-yellow-400/10 border border-yellow-400/40 shadow-[0_0_18px_rgba(250,204,21,0.25)] shrink-0">
+          <div className="relative p-2.5 rounded-xl bg-yellow-400/10 border border-yellow-400/40 shadow-[0_0_18px_rgba(232,201,143,0.25)] shrink-0">
             <Trophy className="text-yellow-400" size={20} />
-            <Sparkles className="text-[#39FF14] absolute -top-1.5 -right-1.5" size={12} />
+            <Sparkles className="text-[#7DFF62] absolute -top-1.5 -right-1.5" size={12} />
           </div>
           <div className="min-w-0">
             <h2 className="text-2xl md:text-3xl font-black tracking-tight leading-tight break-words">
@@ -97,7 +97,7 @@ export default function AwardsNight({
               <Link
                 href={`/profile/${encodeURIComponent(a.player.toLowerCase().replace(/ /g, "-"))}`}
                 aria-label={`${a.title}: ${a.player}, ${a.stat}`}
-                className={`group relative flex flex-col h-full overflow-hidden rounded-3xl border bg-[#0E1117]/60 bg-gradient-to-br ${s.grad} ${s.border} backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 ${s.glow} focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${hero ? "p-5 md:p-7 shadow-[0_0_40px_rgba(250,204,21,0.15)]" : "p-4 md:p-5"}`}
+                className={`group relative flex flex-col h-full overflow-hidden rounded-3xl border bg-[#070909]/60 bg-gradient-to-br ${s.grad} ${s.border} backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 ${s.glow} focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${hero ? "p-5 md:p-7 shadow-[0_0_40px_rgba(232,201,143,0.15)]" : "p-4 md:p-5"}`}
               >
                 {/* Colour bloom behind the number */}
                 <div

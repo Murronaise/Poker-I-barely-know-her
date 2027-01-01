@@ -111,7 +111,7 @@ export default function PlayingCard({
       ) : (
         <motion.span
           key="empty"
-          className={`font-light ${interactive ? "text-[#39FF14]/70 drop-shadow-[0_0_6px_rgba(57,255,20,0.5)]" : "text-white/15"}`}
+          className={`font-light ${interactive ? "text-[#7DFF62]/70 drop-shadow-[0_0_6px_rgba(57,255,20,0.5)]" : "text-white/15"}`}
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

@@ -1,7 +1,7 @@
 "use client";
 
 import { symbolHere } from "@/lib/groups/settings";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 
 // Drag-to-pick money amount in fixed £ steps (default £5), with an arrow
 // button on each side to nudge it down or up by one step. Sits under a typed
@@ -19,7 +19,7 @@ type Props = {
 };
 
 const ARROW_CLASS =
-  "shrink-0 inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-black/30 border border-white/10 text-white/70 hover:border-[#39FF14]/50 hover:text-[#39FF14] hover:bg-[#39FF14]/10 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none";
+  "shrink-0 inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-black/30 border border-white/10 text-white/70 hover:border-[#7DFF62]/50 hover:text-[#7DFF62] hover:bg-[#7DFF62]/10 active:scale-95 transition-all disabled:opacity-30 disabled:pointer-events-none";
 
 export default function MoneySlider({ value, onChange, max = 200, step = 5, label, id }: Props) {
   const safe = Number.isFinite(value) ? Math.min(Math.max(value, 0), max) : 0;
@@ -49,9 +49,9 @@ export default function MoneySlider({ value, onChange, max = 200, step = 5, labe
           onChange={(e) => onChange(Number(e.target.value))}
           aria-label={label}
           aria-valuetext={`${symbolHere()}${safe}`}
-          className="flex-1 min-w-0 h-2 rounded-full appearance-none cursor-pointer accent-[#39FF14] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+          className="flex-1 min-w-0 h-2 rounded-full appearance-none cursor-pointer accent-[#7DFF62] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
           style={{
-            background: `linear-gradient(to right, #39FF14 0%, #22d3ee ${pct}%, rgba(255,255,255,0.1) ${pct}%, rgba(255,255,255,0.1) 100%)`,
+            background: `linear-gradient(to right, #7DFF62 0%, #E8C98F ${pct}%, rgba(255,255,255,0.1) ${pct}%, rgba(255,255,255,0.1) 100%)`,
           }}
         />
         <button

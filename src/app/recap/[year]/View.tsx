@@ -1,7 +1,7 @@
 import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
 import { notFound } from "next/navigation";
-import { Crown, Play, Trophy } from "lucide-react";
+import { Crown, Play, Trophy } from "@/components/icons";
 import { getSharedData } from "@/lib/shared-data";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatCurrency } from "@/lib/format";
@@ -133,13 +133,13 @@ export default async function YearlyRecapPage({
 
   // ---- Render -------------------------------------------------------------
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.07)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       <div className="max-w-4xl mx-auto">
         <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
 
         {/* Title slide: the year, presented back */}
         <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl px-5 py-6 md:px-8 md:py-9 mb-4">
-          <div aria-hidden className="pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full bg-[#39FF14]/20 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -top-24 -left-16 w-72 h-72 rounded-full bg-[#7DFF62]/20 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -bottom-28 -right-16 w-80 h-80 rounded-full bg-cyan-400/15 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute top-8 right-10 w-24 h-24 rounded-full bg-yellow-400/10 blur-2xl" />
 
@@ -152,7 +152,7 @@ export default async function YearlyRecapPage({
             </div>
 
             <h1 className="mt-4 font-black tracking-tighter">
-              <span className="block text-[5.5rem] md:text-[9rem] leading-[0.82] bg-gradient-to-br from-white via-[#39FF14] to-cyan-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(57,255,20,0.25)]">
+              <span className="block text-[5.5rem] md:text-[9rem] leading-[0.82] bg-gradient-to-br from-white via-[#7DFF62] to-cyan-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(57,255,20,0.25)]">
                 {year}
               </span>
               <span className="block text-3xl md:text-5xl leading-none mt-1 text-white">in poker</span>
@@ -161,13 +161,13 @@ export default async function YearlyRecapPage({
             <p className="mt-4 text-[15px] md:text-base text-white/75 max-w-md">
               <span className="text-white font-bold">{totalGames}</span> night{totalGames === 1 ? "" : "s"},{" "}
               <span className="text-white font-bold">{uniquePlayers}</span> players and{" "}
-              <span className="text-[#39FF14] font-bold">{formatCurrency(totalPot)}</span>{" "}of chips moved.
+              <span className="text-[#7DFF62] font-bold">{formatCurrency(totalPot)}</span>{" "}of chips moved.
               Here&rsquo;s how it went.
             </p>
 
             <Link
               href={`/recap/${year}/story`}
-              className="mt-5 inline-flex items-center gap-2.5 min-h-12 pl-5 pr-6 rounded-full bg-[#39FF14] text-[#0E1117] font-black text-base shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_30px_rgba(57,255,20,0.6)] transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="mt-5 inline-flex items-center gap-2.5 min-h-12 pl-5 pr-6 rounded-full bg-[#7DFF62] text-[#070909] font-black text-base shadow-[0_0_20px_rgba(57,255,20,0.4)] hover:shadow-[0_0_30px_rgba(57,255,20,0.6)] transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <Play size={18} fill="currentColor" aria-hidden="true" />
               Play the story
@@ -325,7 +325,7 @@ export default async function YearlyRecapPage({
                   }`}
                 >
                   {i === 0 && (
-                    <span aria-hidden className="absolute left-0 top-0 bottom-0 w-[3px] bg-yellow-400 shadow-[0_0_12px_rgba(250,204,21,0.6)]" />
+                    <span aria-hidden className="absolute left-0 top-0 bottom-0 w-[3px] bg-yellow-400 shadow-[0_0_12px_rgba(232,201,143,0.6)]" />
                   )}
                   <div className="sm:col-span-1 flex justify-center">
                     <span
@@ -357,7 +357,7 @@ export default async function YearlyRecapPage({
                   </div>
                   <div
                     className={`sm:col-span-3 text-right font-black text-base tabular-nums whitespace-nowrap ${
-                      a.netLifetime >= 0 ? "text-[#39FF14]" : "text-red-400"
+                      a.netLifetime >= 0 ? "text-[#7DFF62]" : "text-red-400"
                     }`}
                   >
                     {formatPence(a.netLifetime)}
@@ -381,7 +381,7 @@ function ChapterHeading({ title }: { title: string }) {
 }
 
 const RECAP_TONES = {
-  green: { text: "text-[#39FF14]", border: "border-[#39FF14]/40", grad: "from-[#39FF14]/20 to-cyan-400/5", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]" },
+  green: { text: "text-[#7DFF62]", border: "border-[#7DFF62]/40", grad: "from-[#7DFF62]/20 to-cyan-400/5", glow: "hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]" },
   red: { text: "text-red-400", border: "border-red-400/40", grad: "from-red-500/20 to-orange-400/5", glow: "hover:shadow-[0_0_20px_rgba(248,113,113,0.35)]" },
   blue: { text: "text-blue-400", border: "border-blue-400/40", grad: "from-blue-500/20 to-cyan-400/5", glow: "hover:shadow-[0_0_20px_rgba(96,165,250,0.35)]" },
   orange: { text: "text-orange-400", border: "border-orange-400/40", grad: "from-orange-500/20 to-yellow-400/5", glow: "hover:shadow-[0_0_20px_rgba(251,146,60,0.35)]" },

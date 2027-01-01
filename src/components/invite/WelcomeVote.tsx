@@ -2,7 +2,7 @@
 
 import { plainError } from "@/lib/plain-error";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { toast } from "sonner";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { useStoryNav } from "@/components/recap-story/StoryPlayer";

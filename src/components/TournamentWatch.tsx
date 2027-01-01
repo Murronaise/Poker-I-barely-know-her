@@ -7,7 +7,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { Spade } from "lucide-react";
+import { Spade } from "@/components/icons";
 import HandHelperSheet from "@/app/games/[id]/_live/HandHelperSheet";
 import { createHandHelperDraft, type HandHelperState } from "@/app/games/[id]/_live/handHelper";
 import TournamentWinner from "@/app/games/[id]/_live/TournamentWinner";
@@ -42,8 +42,8 @@ import {
   type TournamentState,
 } from "@/lib/tournament";
 
-const CARD = "rounded-2xl border border-white/15 bg-[#11151c]/95 p-4";
-const ADVICE = { good: "text-[#39FF14]", careful: "text-amber-300", short: "text-red-300" } as const;
+const CARD = "rounded-2xl border border-white/15 bg-[#15171A]/95 p-4";
+const ADVICE = { good: "text-[#7DFF62]", careful: "text-amber-300", short: "text-red-300" } as const;
 
 export default function TournamentWatch({
   gameId,
@@ -107,7 +107,7 @@ export default function TournamentWatch({
             {imIn ? `You're still in, ${me}` : myPlace ? `You finished ${ordinal(myPlace)}, ${me}` : "Tournament night"}
           </h1>
           <div className="flex shrink-0 items-center gap-1">
-            <span className="rounded-full border border-[#e2b95c]/60 bg-black/70 px-3.5 py-1 text-sm font-extrabold text-[#f7dc9a]">{onBreak ? "Break" : `Level ${level}`}</span>
+            <span className="rounded-full border border-[#B98A45]/60 bg-black/70 px-3.5 py-1 text-sm font-extrabold text-[#E8C98F]">{onBreak ? "Break" : `Level ${level}`}</span>
             <SoundControl side="bottom" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-black/60" />
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function TournamentWatch({
             {`${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`}
           </p>
           <p className="mt-1 text-3xl font-black tabular-nums">{onBreak ? "Back soon" : `${chipWords(smallBlind)} / ${chipWords(bigBlind)}`}</p>
-          {ante > 0 && <p className="mt-0.5 text-[15px] font-bold text-[#f7dc9a] tabular-nums">Big blind adds a {chipWords(ante)} ante</p>}
+          {ante > 0 && <p className="mt-0.5 text-[15px] font-bold text-[#E8C98F] tabular-nums">Big blind adds a {chipWords(ante)} ante</p>}
           {!running && <p className="mt-0.5 text-[15px] font-bold text-amber-200">The clock&apos;s stopped</p>}
         </div>
       </div>
@@ -129,7 +129,7 @@ export default function TournamentWatch({
             <p className="mt-1.5 text-[15px] leading-snug text-white/85">
               {victims.length > 0 ? (
                 <>
-                  You got {listNames([...new Set(victims)])}.{bounty && <> That&apos;s <b className="text-[#f0cd7a]">{cupMoney(won)}</b> in bounties.</>}
+                  You got {listNames([...new Set(victims)])}.{bounty && <> That&apos;s <b className="text-[#E8C98F]">{cupMoney(won)}</b> in bounties.</>}
                 </>
               ) : !imIn ? (
                 <>Better luck next time.</>
@@ -168,7 +168,7 @@ export default function TournamentWatch({
                   role="radio"
                   aria-checked={chips === n}
                   onClick={() => setChips(n)}
-                  className={`min-h-12 rounded-xl border text-base font-bold tabular-nums ${chips === n ? "border-[#f0cd7a] bg-[#4a390f]" : "border-white/15 bg-black/30"}`}
+                  className={`min-h-12 rounded-xl border text-base font-bold tabular-nums ${chips === n ? "border-[#E8C98F] bg-[#4a390f]" : "border-white/15 bg-black/30"}`}
                 >
                   {chipWords(n)}
                 </button>
@@ -187,7 +187,7 @@ export default function TournamentWatch({
           <p className="mt-1.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-base font-semibold tabular-nums">
             {prizes.map((p, i) => (
               <span key={i}>
-                <span className="text-[#f0cd7a]">{ordinal(i + 1)}</span> {cupMoney(p)}
+                <span className="text-[#E8C98F]">{ordinal(i + 1)}</span> {cupMoney(p)}
               </span>
             ))}
           </p>
@@ -199,7 +199,7 @@ export default function TournamentWatch({
           <button
             type="button"
             onClick={() => setShowHelper(true)}
-            className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-[#39FF14]/60 bg-[#39FF14]/10 text-base font-black text-[#39FF14]"
+            className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-[#7DFF62]/60 bg-[#7DFF62]/10 text-base font-black text-[#7DFF62]"
           >
             <Spade size={18} aria-hidden /> Hand Helper
           </button>
@@ -225,7 +225,7 @@ export default function TournamentWatch({
                     <b className={`block truncate text-base leading-tight ${place ? "text-white/65" : ""}`}>{name}</b>
                     {notes && <span className="block truncate text-[13px] text-white/70 first-letter:uppercase">{notes}</span>}
                   </span>
-                  {place > 0 && <span className={`text-base font-extrabold ${place <= prizes.length ? "text-[#f0cd7a]" : "text-white/65"}`}>{ordinal(place)}</span>}
+                  {place > 0 && <span className={`text-base font-extrabold ${place <= prizes.length ? "text-[#E8C98F]" : "text-white/65"}`}>{ordinal(place)}</span>}
                 </li>
               );
             })}

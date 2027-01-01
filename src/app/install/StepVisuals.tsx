@@ -15,13 +15,13 @@ import {
   Plus,
   Share,
   SquarePlus,
-} from "lucide-react";
+} from "@/components/icons";
 
 /** Neon ring around the control to tap. */
 function Tap({ children, round = false }: { children: ReactNode; round?: boolean }) {
   return (
     <span
-      className={`relative inline-flex items-center justify-center ring-2 ring-[#39FF14] ring-offset-2 ring-offset-[#1c1f26] shadow-[0_0_14px_rgba(57,255,20,0.55)] ${
+      className={`relative inline-flex items-center justify-center ring-2 ring-[#7DFF62] ring-offset-2 ring-offset-[#1c1f26] shadow-[0_0_14px_rgba(57,255,20,0.55)] ${
         round ? "rounded-full" : "rounded-lg"
       }`}
     >
@@ -105,7 +105,7 @@ export function ViewMoreVisual() {
               <ChevronDown size={16} />
             </span>
           </Tap>
-          <span className="text-xs font-semibold text-[#39FF14]">View More</span>
+          <span className="text-xs font-semibold text-[#7DFF62]">View More</span>
         </span>
       </div>
     </Frame>

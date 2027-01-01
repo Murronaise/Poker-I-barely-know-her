@@ -2,7 +2,7 @@
 
 import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { Skeleton } from "@/components/Skeleton";
 import LifetimeProfitChart from "@/components/LazyLifetimeProfitChart";
 import { CONSOLE_PANEL, ConsoleRail, ConsoleTag } from "./console-kit";
@@ -41,7 +41,7 @@ export default function LifetimeProfitPanel({ players, loaded, riseDelayMs = 0 }
             </div>
             <Link
               href="/leaderboards"
-              className="inline-flex shrink-0 items-center gap-1 min-h-11 text-sm font-bold text-white/70 hover:text-[#39FF14] transition-colors"
+              className="inline-flex shrink-0 items-center gap-1 min-h-11 text-sm font-bold text-white/70 hover:text-[#7DFF62] transition-colors"
             >
               <span className="hidden sm:inline">Full&nbsp;</span>Leaderboard
               <ChevronRight size={12} />

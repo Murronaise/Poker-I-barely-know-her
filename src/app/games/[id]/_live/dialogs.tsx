@@ -2,7 +2,7 @@ import { symbolHere } from "@/lib/groups/settings";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { CheckCircle, Keyboard, X } from "lucide-react";
+import { CheckCircle, Keyboard, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import MoneySlider from "@/components/MoneySlider";
 import type { KnownPlayer } from "./types";
@@ -154,7 +154,7 @@ export function AdvanceLevelDialog({
 
       <button
         onClick={onApply}
-        className={`mt-6 w-full min-h-12 py-3 rounded-xl border-2 border-cyan-400/50 bg-[linear-gradient(180deg,rgba(34,211,238,0.2),rgba(34,211,238,0.06))] text-cyan-300 font-black text-base hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] ${pressable}`}
+        className={`mt-6 w-full min-h-12 py-3 rounded-xl border-2 border-cyan-400/50 bg-[linear-gradient(180deg,rgba(232,201,143,0.2),rgba(232,201,143,0.06))] text-cyan-300 font-black text-base hover:shadow-[0_0_20px_rgba(232,201,143,0.3)] ${pressable}`}
       >
         Start level {blindLevel + 1}
       </button>
@@ -224,7 +224,7 @@ export function AddPlayerDialog({
                   guest === o.value
                     ? o.value
                       ? "bg-cyan-400/15 text-cyan-300 border border-cyan-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.5)]"
-                      : "bg-[#39FF14]/15 text-[#39FF14] border border-[#39FF14]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.5)]"
+                      : "bg-[#7DFF62]/15 text-[#7DFF62] border border-[#7DFF62]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.5)]"
                     : "text-white/60 hover:text-white/80 border border-transparent"
                 }`}
               >
@@ -249,7 +249,7 @@ export function AddPlayerDialog({
                       aria-pressed={picked}
                       className={`inline-flex items-center min-h-11 gap-2 pl-1.5 pr-3 rounded-full border text-[15px] font-bold transition-colors ${
                         picked
-                          ? "bg-[#39FF14]/15 border-[#39FF14]/60 text-[#39FF14] shadow-[0_0_12px_rgba(57,255,20,0.25)]"
+                          ? "bg-[#7DFF62]/15 border-[#7DFF62]/60 text-[#7DFF62] shadow-[0_0_12px_rgba(57,255,20,0.25)]"
                           : "bg-black/40 border-white/10 text-white/70 hover:border-white/25 hover:text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_2px_0_rgba(0,0,0,0.45)]"
                       }`}
                     >
@@ -280,7 +280,7 @@ export function AddPlayerDialog({
               maxLength={guest ? GUEST_NAME_MAX : undefined}
               placeholder={guest ? "e.g. Dan (Tony's mate)" : "Pick above or type a name"}
               className={`${fieldInput} text-white ${
-                guest ? "focus:border-cyan-400 focus:ring-cyan-400" : "focus:border-[#39FF14] focus:ring-[#39FF14]"
+                guest ? "focus:border-cyan-400 focus:ring-cyan-400" : "focus:border-[#7DFF62] focus:ring-[#7DFF62]"
               }`}
             />
           </div>
@@ -295,7 +295,7 @@ export function AddPlayerDialog({
               value={buyIn}
               onChange={(e) => onBuyIn(e.target.value)}
               placeholder="0"
-              className={`${fieldInput} text-[#39FF14] focus:border-[#39FF14] focus:ring-[#39FF14] tabular-nums`}
+              className={`${fieldInput} text-[#7DFF62] focus:border-[#7DFF62] focus:ring-[#7DFF62] tabular-nums`}
             />
             <MoneySlider
               label="Buy-in for the new player"
@@ -309,8 +309,8 @@ export function AddPlayerDialog({
           type="submit"
           className={`mt-6 w-full min-h-12 py-3 rounded-xl border-2 font-black text-base ${pressable} ${
             guest
-              ? "border-cyan-400/50 bg-[linear-gradient(180deg,rgba(34,211,238,0.2),rgba(34,211,238,0.06))] text-cyan-300 hover:shadow-[0_0_20px_rgba(34,211,238,0.3)]"
-              : "border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] hover:shadow-[0_0_20px_rgba(57,255,20,0.35)]"
+              ? "border-cyan-400/50 bg-[linear-gradient(180deg,rgba(232,201,143,0.2),rgba(232,201,143,0.06))] text-cyan-300 hover:shadow-[0_0_20px_rgba(232,201,143,0.3)]"
+              : "border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#7DFF62] hover:shadow-[0_0_20px_rgba(57,255,20,0.35)]"
           }`}
         >
           {guest ? "Add the guest" : "Add to the table"}
@@ -352,8 +352,8 @@ export function EndGameConfirmDialog({
     .filter((e) => Math.abs(e.net) >= 0.005);
   return (
     <LiveGameDialog titleId="end-game-confirm-title" onClose={onClose}>
-      <div className="w-11 h-11 rounded-full bg-[#39FF14]/10 border-2 border-[#39FF14]/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] flex items-center justify-center mb-4">
-        <CheckCircle size={20} className="text-[#39FF14]" />
+      <div className="w-11 h-11 rounded-full bg-[#7DFF62]/10 border-2 border-[#7DFF62]/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] flex items-center justify-center mb-4">
+        <CheckCircle size={20} className="text-[#7DFF62]" />
       </div>
       <h2 id="end-game-confirm-title" className="text-2xl font-black tracking-tight mb-1.5 pr-8">
         End the game?
@@ -367,7 +367,7 @@ export function EndGameConfirmDialog({
             <div key={e.one} className="min-w-0 rounded-xl bg-black/45 border border-white/[0.07] shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] px-3 py-2">
               <p className="text-xs font-bold text-white/60">{e.names.length > 1 ? e.many : e.one}</p>
               <p className="truncate text-base font-black">{e.names.length > 1 ? `${e.names.length} players` : e.names[0]}</p>
-              <p className={`text-base font-black tabular-nums ${e.net > 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+              <p className={`text-base font-black tabular-nums ${e.net > 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
                 {formatMoney(e.net, { signed: true })}
                 {e.names.length > 1 && <span className="text-xs font-bold text-white/60"> each</span>}
               </p>
@@ -377,10 +377,10 @@ export function EndGameConfirmDialog({
       )}
       <div className="rounded-xl bg-black/45 border border-white/[0.07] shadow-[inset_0_2px_5px_rgba(0,0,0,0.6)] px-3 py-2.5 mb-6 flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-sm font-bold text-white/70">
-          <span aria-hidden className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-[#39FF14]/70 bg-[#39FF14]/20" />
+          <span aria-hidden className="inline-block w-3 h-3 rounded-full border-2 border-dashed border-[#7DFF62]/70 bg-[#7DFF62]/20" />
           {playerCount} {playerCount === 1 ? "player" : "players"}, pot
         </span>
-        <span className="text-lg font-black tabular-nums text-[#39FF14] drop-shadow-[0_0_10px_rgba(57,255,20,0.35)]">
+        <span className="text-lg font-black tabular-nums text-[#7DFF62] drop-shadow-[0_0_10px_rgba(57,255,20,0.35)]">
           {formatMoney(pot)}
         </span>
       </div>
@@ -395,7 +395,7 @@ export function EndGameConfirmDialog({
         <button
           type="button"
           onClick={onConfirm}
-          className={`flex-1 min-h-12 rounded-xl border-2 border-[#39FF14]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] font-black text-[15px] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] ${pressable}`}
+          className={`flex-1 min-h-12 rounded-xl border-2 border-[#7DFF62]/50 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#7DFF62] font-black text-[15px] hover:shadow-[0_0_20px_rgba(57,255,20,0.3)] ${pressable}`}
         >
           End game
         </button>
@@ -409,7 +409,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
   return (
     <LiveGameDialog titleId="help-dialog-title" onClose={onClose}>
       <h2 id="help-dialog-title" className="text-2xl font-black tracking-tight mb-4 flex items-center gap-3 pr-10">
-        <Keyboard size={20} className="text-[#39FF14]" /> Shortcuts
+        <Keyboard size={20} className="text-[#7DFF62]" /> Shortcuts
       </h2>
       <ul className="space-y-2 text-sm">
         {SHORTCUTS.map(([key, label]) => (
@@ -418,7 +418,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
             className="flex items-center justify-between gap-4 rounded-lg border border-white/[0.07] bg-black/40 shadow-[inset_0_2px_5px_rgba(0,0,0,0.55)] pl-3 pr-2 py-2"
           >
             <span className="text-white/70">{label}</span>
-            <kbd className="min-w-9 text-center font-mono text-sm font-bold tracking-wider px-2 py-0.5 rounded-md bg-[#14100c] border border-white/15 text-[#39FF14] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6)]">
+            <kbd className="min-w-9 text-center font-mono text-sm font-bold tracking-wider px-2 py-0.5 rounded-md bg-[#14100c] border border-white/15 text-[#7DFF62] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.6)]">
               {key}
             </kbd>
           </li>

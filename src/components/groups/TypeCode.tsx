@@ -45,7 +45,7 @@ export default function TypeCode() {
     }
   };
   const boxes = Array.from({ length: 8 }, (_, i) => (
-    <span key={i} className={`grid min-h-[58px] place-items-center rounded-[14px] border bg-black/35 text-[23px] font-extrabold transition-[border-color,box-shadow] ${focused && i === Math.min(typed.length, 7) ? "border-cyan-400 shadow-[0_0_0_3px_rgba(34,211,238,0.17)]" : "border-white/20"}`}>
+    <span key={i} className={`grid min-h-[58px] place-items-center rounded-[14px] border bg-black/35 text-[23px] font-extrabold transition-[border-color,box-shadow] ${focused && i === Math.min(typed.length, 7) ? "border-cyan-400 shadow-[0_0_0_3px_rgba(232,201,143,0.17)]" : "border-white/20"}`}>
       {typed[i] ?? ""}
     </span>
   ));
@@ -109,7 +109,7 @@ function Scanner({ found, close }: { found: (code: string) => void; close: () =>
   return (
     <div role="dialog" aria-modal="true" aria-label="Scan the code" className="fixed inset-0 z-[80] flex flex-col bg-black">
       <video ref={video} muted playsInline className="min-h-0 w-full flex-1 object-cover" />
-      <div className="safe-pb grid gap-3 bg-[#0E1117] p-[18px] text-center">
+      <div className="safe-pb grid gap-3 bg-[#070909] p-[18px] text-center">
         <p role="status" className="text-base font-bold">{problem || "Point it at the square code"}</p>
         <button type="button" autoFocus onClick={close} className={GO}>Type it instead</button>
       </div>

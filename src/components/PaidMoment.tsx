@@ -53,7 +53,7 @@ export function PaidRowGlow() {
     <motion.span
       aria-hidden="true"
       data-testid="paid-row-glow"
-      className="pointer-events-none absolute -inset-px rounded-xl border border-[#39FF14]/70 bg-[#39FF14]/[0.07] shadow-[0_0_22px_rgba(57,255,20,0.45),inset_0_0_18px_rgba(57,255,20,0.18)]"
+      className="pointer-events-none absolute -inset-px rounded-xl border border-[#7DFF62]/70 bg-[#7DFF62]/[0.07] shadow-[0_0_22px_rgba(57,255,20,0.45),inset_0_0_18px_rgba(57,255,20,0.18)]"
       initial={{ opacity: 0 }}
       animate={{ opacity: [0, 1, 0] }}
       transition={{ duration: 0.55, times: [0, 0.25, 1], ease: "easeOut" }}
@@ -73,7 +73,7 @@ export function PaidBurst() {
       {SPARKS.map((s, i) => (
         <motion.span
           key={i}
-          className="absolute block rounded-full bg-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.9)]"
+          className="absolute block rounded-full bg-[#7DFF62] shadow-[0_0_6px_rgba(57,255,20,0.9)]"
           style={{ width: s.size, height: s.size, marginLeft: -s.size / 2, marginTop: -s.size / 2 }}
           initial={{ x: 0, y: 0, opacity: 0, scale: 1 }}
           animate={{ x: s.x, y: s.y, opacity: [0, 1, 0], scale: [1, 1, 0.3] }}

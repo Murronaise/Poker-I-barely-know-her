@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { ArrowRight, GitMerge, Loader2 } from "lucide-react";
+import { ArrowRight, GitMerge, Loader2 } from "@/components/icons";
 import { addAlias } from "@/lib/aliases-db";
 import { toast } from "sonner";
 import { plainError } from "@/lib/plain-error";

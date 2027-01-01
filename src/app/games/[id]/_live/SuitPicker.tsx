@@ -23,7 +23,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Club, Diamond, Heart, Spade } from "lucide-react";
+import { Club, Diamond, Heart, Spade } from "@/components/icons";
 import { cardKey, rankLabel, suitSymbol, type Card, type Suit } from "@/lib/poker-hand";
 import PlayingCard from "@/components/PlayingCard";
 
@@ -35,7 +35,7 @@ const RED_SUITS = new Set<Suit>(["h", "d"]);
 
 const SUIT_INFO: Record<Suit, { name: string; Icon: typeof Spade; color: string; glow: string }> = {
   s: { name: "Spades", Icon: Spade, color: "#e8eaf0", glow: "rgba(232,234,240,0.35)" },
-  c: { name: "Clubs", Icon: Club, color: "#22d3ee", glow: "rgba(34,211,238,0.35)" },
+  c: { name: "Clubs", Icon: Club, color: "#E8C98F", glow: "rgba(232,201,143,0.35)" },
   h: { name: "Hearts", Icon: Heart, color: "#e24d6a", glow: "rgba(226,77,106,0.4)" },
   d: { name: "Diamonds", Icon: Diamond, color: "#e24d6a", glow: "rgba(226,77,106,0.4)" },
 };
@@ -258,7 +258,7 @@ export default function SuitPicker({
               aria-label={name}
               // touch-action: none is scoped to these buttons only, so the
               // drag never scrolls the page — but the rest of the page still can.
-              className="relative flex h-[60px] items-center justify-center rounded-2xl border select-none transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 [touch-action:none] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
+              className="relative flex h-[60px] items-center justify-center rounded-2xl border select-none transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 [touch-action:none] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
               // Look only: resting = a raised chip-tray key with a bottom
               // ledge; lit = sunk into the felt, rimmed and glowing in its
               // suit colour. No transform here, so the geometry the gesture
@@ -294,7 +294,7 @@ export default function SuitPicker({
 function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<string>; reduceMotion: boolean }) {
   const { suit, left, width, bottom, itemH, hover, cancel } = drag;
   const red = RED_SUITS.has(suit);
-  const ink = red ? "#c81e3e" : "#14171c";
+  const ink = red ? "#c81e3e" : "#15171A";
   const height = itemH * RANKS.length;
   const hoverUsed = usedKeys.has(cardKey({ rank: RANKS[hover], suit }));
 
@@ -318,7 +318,7 @@ function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<st
       exit={{ opacity: 0, transition: { duration: 0.12 } }}
     >
       <motion.div
-        className="absolute rounded-xl p-[3px] bg-[#0E1117]/90 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.7)]"
+        className="absolute rounded-xl p-[3px] bg-[#070909]/90 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.7)]"
         style={{ left: left - 3, top: bottom - height - 3, width: width + 6, height: height + 6, transformOrigin: "bottom center" }}
         initial={reduceMotion ? false : { scaleY: 0.2, opacity: 0 }}
         animate={{ scaleY: 1, opacity: 1 }}
@@ -350,7 +350,7 @@ function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<st
                         ? "0 0 0 2px rgba(255,255,255,0.35)"
                         : used
                           ? "0 0 0 2px rgba(226,77,106,0.8)"
-                          : "0 0 0 2px #39FF14, 0 0 18px rgba(57,255,20,0.55)"
+                          : "0 0 0 2px #7DFF62, 0 0 18px rgba(57,255,20,0.55)"
                       : "0 1px 2px rgba(0,0,0,0.35)",
                     zIndex: active ? 1 : 0,
                     position: "relative",
@@ -381,7 +381,7 @@ function Flyout({ drag, usedKeys, reduceMotion }: { drag: Drag; usedKeys: Set<st
           <>
             <PlayingCard card={{ rank: RANKS[hover], suit }} size="lg" still disabled={hoverUsed} />
             <span
-              className={`whitespace-nowrap text-xs font-black ${hoverUsed ? "text-[#e24d6a]" : "text-[#39FF14]"}`}
+              className={`whitespace-nowrap text-xs font-black ${hoverUsed ? "text-[#e24d6a]" : "text-[#7DFF62]"}`}
             >
               {hoverUsed ? "In use" : "Let go"}
             </span>

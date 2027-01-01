@@ -5,7 +5,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronDown, ChevronUp, Loader2, Send, X } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Loader2, Send, X } from "@/components/icons";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { nightPart } from "@/components/home/night-bits";
@@ -19,8 +19,8 @@ type UserMap = Record<string, { player_name: string; avatar_url: string | null }
 
 const RESPONSES: RsvpResponse[] = ["yes", "maybe", "no"];
 const ON: Record<RsvpResponse, string> = {
-  yes: "border-[#39FF14] bg-[#39FF14] text-[#07130a] shadow-[0_0_12px_rgba(57,255,20,0.28)]",
-  maybe: "border-yellow-400/65 bg-yellow-400/20 text-yellow-300",
+  yes: "border-[#7DFF62] bg-[#7DFF62] text-[#07130a] shadow-[0_0_12px_rgba(57,255,20,0.28)]",
+  maybe: "border-amber-400/65 bg-amber-400/20 text-amber-300",
   no: "border-red-500/60 bg-red-500/15 text-red-400",
 };
 // A name, then a column per night. The headings and the rows have to line up.
@@ -68,7 +68,7 @@ function PersonCard({ row, nights, open, hostId, users, delay, invite, onToggle,
       style={{ "--rise-delay": `${delay}ms` } as CSSProperties}
       className={`rise-in mb-[5px] rounded-[15px] border transition-[border-color,box-shadow] duration-200 ${
         open
-          ? "border-cyan-400/55 bg-[linear-gradient(rgba(34,211,238,0.09),rgba(255,255,255,0.03))] px-[11px] pb-3 pt-2.5 shadow-[0_0_26px_rgba(34,211,238,0.13)]"
+          ? "border-cyan-400/55 bg-[linear-gradient(rgba(232,201,143,0.09),rgba(255,255,255,0.03))] px-[11px] pb-3 pt-2.5 shadow-[0_0_26px_rgba(232,201,143,0.13)]"
           : "border-white/[0.09] bg-white/[0.045] hover:border-white/20"
       }`}
     >
@@ -98,7 +98,7 @@ function PersonCard({ row, nights, open, hostId, users, delay, invite, onToggle,
           {nights.length > 1 && (
             <div className="mb-2.5 mt-[11px] grid grid-cols-2 gap-[7px]">
               <button type="button" onClick={() => void onTap(person, nights, says, "yes")} className={quick}>
-                <Check size={15} strokeWidth={3} className="shrink-0 text-[#39FF14]" aria-hidden="true" />
+                <Check size={15} strokeWidth={3} className="shrink-0 text-[#7DFF62]" aria-hidden="true" />
                 In for {allOf(nights)}
               </button>
               <button type="button" onClick={() => void onTap(person, nights, says, "no")} className={quick}>
@@ -286,9 +286,9 @@ export function AnswersSheet({ nights, rsvps, answers, hostId, users, onClose }:
         transition={{ type: "spring", damping: 30, stiffness: 340 }}
         onClick={(e) => e.stopPropagation()}
         style={{ "--nights": nights.length } as CSSProperties}
-        className="relative flex h-[92dvh] w-full max-w-md flex-col rounded-t-3xl border border-b-0 border-white/10 bg-[#0E1117] px-3.5 pt-6 text-[#FAFAFA] shadow-[0_-10px_60px_rgba(0,0,0,0.6)] outline-none sm:h-[min(88dvh,800px)] sm:rounded-3xl sm:border-b"
+        className="relative flex h-[92dvh] w-full max-w-md flex-col rounded-t-3xl border border-b-0 border-white/10 bg-[#070909] px-3.5 pt-6 text-[#FBF2E0] shadow-[0_-10px_60px_rgba(0,0,0,0.6)] outline-none sm:h-[min(88dvh,800px)] sm:rounded-3xl sm:border-b"
       >
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#39FF14]/70 to-transparent" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#7DFF62]/70 to-transparent" />
         <span aria-hidden="true" className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-white/20 sm:hidden" />
 
         <div className="flex items-center gap-[13px]">
@@ -319,7 +319,7 @@ export function AnswersSheet({ nights, rsvps, answers, hostId, users, onClose }:
                 <span key={n.id} className="whitespace-nowrap text-center text-sm font-black leading-[1.3] text-white/75">
                   {nightPart(n.game_date, { weekday: "short" })}
                   {nights.length < 4 && <span className="max-[359px]:hidden"> {nightPart(n.game_date, { day: "numeric" })}</span>}
-                  <span className="block normal-case tabular-nums text-[#39FF14]">{counts[i]} in</span>
+                  <span className="block normal-case tabular-nums text-[#7DFF62]">{counts[i]} in</span>
                 </span>
               ))}
             </div>

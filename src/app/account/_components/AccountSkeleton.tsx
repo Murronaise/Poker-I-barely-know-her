@@ -9,18 +9,18 @@ export function AccountSkeleton() {
   // Shimmer blocks are contained so their running animation can't make
   // other backdrop-blur cards repaint.
   return (
-    <main className="flex-1 flex flex-col bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5">
+    <main className="flex-1 flex flex-col bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5">
       <Skeleton className="h-5 w-40 rounded mb-6" />
       <div className="max-w-3xl [contain:paint]">
         <div className="flex items-center gap-4 mb-7">
-          <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl border border-[#39FF14]/20 bg-[#39FF14]/5" />
+          <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl border border-[#7DFF62]/20 bg-[#7DFF62]/5" />
           <div className="flex-1">
             <Skeleton className="h-8 w-24 rounded mb-2" />
             <Skeleton className="h-4 w-64 max-w-full rounded" />
           </div>
         </div>
         {/* Member card */}
-        <div className="relative mb-6 rounded-2xl border border-[#39FF14]/20 bg-white/5 flex items-stretch overflow-hidden">
+        <div className="relative mb-6 rounded-2xl border border-[#7DFF62]/20 bg-white/5 flex items-stretch overflow-hidden">
           <FoilEdge />
           <div className="flex-1 flex items-center gap-4 p-4 md:p-5">
             <Skeleton className="w-16 h-16 rounded-full shrink-0" />
@@ -43,7 +43,7 @@ export function AccountSkeleton() {
         </div>
         <div className="flex items-center gap-3 mb-4">
           <Skeleton className="h-3 w-20 rounded" />
-          <span className="flex-1 h-px bg-gradient-to-r from-[#39FF14]/30 via-white/10 to-transparent" />
+          <span className="flex-1 h-px bg-gradient-to-r from-[#7DFF62]/30 via-white/10 to-transparent" />
         </div>
         {[0, 1].map((i) => (
           <div key={i} className="mb-4 rounded-2xl bg-white/5 border border-white/10 p-4 flex items-center gap-3">

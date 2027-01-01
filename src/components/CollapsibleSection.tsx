@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, useRef, ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/icons";
 
 type Props = {
   title: string;

@@ -15,7 +15,7 @@
 // on a fresh load and would otherwise make an old, long-settled game show this
 // card forever.
 
-import { Check, ChevronRight, HandCoins, Image as PosterIcon, Scale, Trophy, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, HandCoins, Image as PosterIcon, Scale, Trophy, type LucideIcon } from "@/components/icons";
 
 export type AfterGameChecklistProps = {
   /** From game.chipDiscrepancyPence — true once a chip/buy-in mismatch was flagged for this session. */
@@ -112,9 +112,9 @@ export default function AfterGameChecklist({
               type="button"
               onClick={row.onClick}
               aria-pressed={row.key === "poster" ? false : undefined}
-              className="group flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-left transition-all hover:border-[#39FF14]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)] active:translate-y-px"
+              className="group flex min-h-14 w-full items-center gap-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-left transition-all hover:border-[#7DFF62]/40 hover:shadow-[0_0_20px_rgba(57,255,20,0.2)] active:translate-y-px"
             >
-              <row.icon size={20} className="shrink-0 text-[#39FF14]" aria-hidden="true" />
+              <row.icon size={20} className="shrink-0 text-[#7DFF62]" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-bold leading-snug text-white">{row.label}</span>
                 <span className="block text-sm leading-snug text-white/65">{row.hint}</span>
@@ -134,7 +134,7 @@ export default function AfterGameChecklist({
           {finished.map((row) => {
             const words = (
               <>
-                <Check size={15} strokeWidth={3} className="shrink-0 text-[#39FF14]" aria-hidden="true" />
+                <Check size={15} strokeWidth={3} className="shrink-0 text-[#7DFF62]" aria-hidden="true" />
                 {row.label}
               </>
             );

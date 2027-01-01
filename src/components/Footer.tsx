@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "@/lib/groups/nav";
-import { X, Keyboard } from "lucide-react";
+import { X, Keyboard } from "@/components/icons";
 
 const shortcuts: { keys: string[]; label: string }[] = [
   { keys: ["?"], label: "Show keyboard shortcuts" },
@@ -79,17 +79,17 @@ export default function Footer() {
               click away for signed-out visitors too. */}
           <Link
             href="/changelog"
-            className="text-white/70 hover:text-[#39FF14] font-bold transition-colors"
+            className="text-white/70 hover:text-[#7DFF62] font-bold transition-colors"
           >
             What&apos;s new
           </Link>
-          <Link href="/privacy" className="text-white/70 hover:text-[#39FF14] font-bold transition-colors">
+          <Link href="/privacy" className="text-white/70 hover:text-[#7DFF62] font-bold transition-colors">
             Your privacy
           </Link>
           <button
             type="button"
             onClick={() => setShowHelp(true)}
-            className="hidden md:inline-flex items-center gap-2 text-white/70 hover:text-[#39FF14] font-bold transition-colors"
+            className="hidden md:inline-flex items-center gap-2 text-white/70 hover:text-[#7DFF62] font-bold transition-colors"
             aria-label="Show keyboard shortcuts"
           >
             Press
@@ -110,7 +110,7 @@ export default function Footer() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#0E1117] border border-white/10 rounded-2xl shadow-[0_0_50px_rgba(57,255,20,0.15)] p-6 max-w-md w-full relative"
+            className="bg-[#070909] border border-white/10 rounded-2xl shadow-[0_0_50px_rgba(57,255,20,0.15)] p-6 max-w-md w-full relative"
           >
             <button
               type="button"
@@ -121,12 +121,12 @@ export default function Footer() {
               <X size={20} />
             </button>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/20">
-                <Keyboard size={18} className="text-[#39FF14]" aria-hidden="true" />
+              <div className="p-2 rounded-lg bg-[#7DFF62]/10 border border-[#7DFF62]/20">
+                <Keyboard size={18} className="text-[#7DFF62]" aria-hidden="true" />
               </div>
               <h2
                 id="shortcuts-title"
-                className="text-xl font-black tracking-widest uppercase"
+                className="text-xl font-black "
               >
                 Shortcuts
               </h2>
@@ -155,7 +155,7 @@ export default function Footer() {
               Tip: chord shortcuts (e.g. <kbd className="px-1 rounded bg-white/5">g</kbd>{" "}
               <kbd className="px-1 rounded bg-white/5">d</kbd>) only work when no input is
               focused.{" "}
-              <Link href="/" className="text-[#39FF14] hover:underline">
+              <Link href="/" className="text-[#7DFF62] hover:underline">
                 Back to dashboard
               </Link>
             </p>

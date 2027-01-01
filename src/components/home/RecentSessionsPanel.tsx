@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
-import { Crown, ChevronRight, History, Clock, Users } from "lucide-react";
+import { Crown, ChevronRight, History, Clock, Users } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { Skeleton } from "@/components/Skeleton";
 import {
@@ -73,12 +73,12 @@ export default function RecentSessionsPanel({ games, pointsNights, loaded, avata
     >
       <div className="flex items-center justify-between mb-3 shrink-0">
         <div className="flex items-center gap-3">
-          <History className="text-[#39FF14] drop-shadow-[0_0_6px_rgba(57,255,20,0.5)]" size={18} />
+          <History className="text-[#7DFF62] drop-shadow-[0_0_6px_rgba(57,255,20,0.5)]" size={18} />
           <h2 className="text-lg md:text-xl font-black tracking-tight">Recent</h2>
         </div>
         <Link
           href="/games"
-          className="inline-flex min-h-11 items-center -my-3 px-2 -mx-2 gap-1 text-sm font-bold text-white/70 hover:text-[#39FF14] transition-colors"
+          className="inline-flex min-h-11 items-center -my-3 px-2 -mx-2 gap-1 text-sm font-bold text-white/70 hover:text-[#7DFF62] transition-colors"
         >
           View all
           <ChevronRight size={12} />
@@ -114,8 +114,8 @@ export default function RecentSessionsPanel({ games, pointsNights, loaded, avata
                   // them rather than scrolling inside the page.
                   className={`rise-in group relative flex items-stretch overflow-hidden rounded-xl border transition-all duration-200 ${
                     latest
-                      ? "border-[#39FF14]/25 bg-[linear-gradient(135deg,rgba(57,255,20,0.09),rgba(57,255,20,0.015)_55%,rgba(0,0,0,0.2))] hover:border-[#39FF14]/50 hover:shadow-[0_0_22px_rgba(57,255,20,0.18)]"
-                      : "border-white/[0.06] bg-black/25 hover:border-[#39FF14]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]"
+                      ? "border-[#7DFF62]/25 bg-[linear-gradient(135deg,rgba(57,255,20,0.09),rgba(57,255,20,0.015)_55%,rgba(0,0,0,0.2))] hover:border-[#7DFF62]/50 hover:shadow-[0_0_22px_rgba(57,255,20,0.18)]"
+                      : "border-white/[0.06] bg-black/25 hover:border-[#7DFF62]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]"
                   } ${i === 3 ? "max-md:hidden" : ""}`}
                 >
                   <TicketDateStub date={s.date} latest={latest} className="w-[52px] max-[359px]:w-[44px]" />
@@ -129,13 +129,13 @@ export default function RecentSessionsPanel({ games, pointsNights, loaded, avata
                           name={s.winner.name}
                           avatarUrl={avatarMap[s.winner.name]}
                           size={36}
-                          className="rounded-full border-2 border-yellow-400/50 shadow-[0_0_10px_rgba(250,204,21,0.2)]"
+                          className="rounded-full border-2 border-yellow-400/50 shadow-[0_0_10px_rgba(232,201,143,0.2)]"
                         />
                         <OffSeason>
                           <Crown
                             size={13}
                             fill="currentColor"
-                            className="absolute -top-1.5 -right-1 rotate-12 text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.7)]"
+                            className="absolute -top-1.5 -right-1 rotate-12 text-yellow-400 drop-shadow-[0_0_4px_rgba(232,201,143,0.7)]"
                           />
                         </OffSeason>
                       </div>
@@ -160,7 +160,7 @@ export default function RecentSessionsPanel({ games, pointsNights, loaded, avata
                         </p>
                         <p
                           className={`text-xs font-bold tabular-nums ${
-                            positive ? "text-[#39FF14]" : "text-red-400"
+                            positive ? "text-[#7DFF62]" : "text-red-400"
                           }`}
                         >
                           {formatMoney(s.winner.net, { signed: true })}
@@ -173,7 +173,7 @@ export default function RecentSessionsPanel({ games, pointsNights, loaded, avata
                     <div className="mt-2 flex items-center gap-2">
                       <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#39FF14]/70 to-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.6)]"
+                          className="h-full rounded-full bg-gradient-to-r from-[#7DFF62]/70 to-[#7DFF62] shadow-[0_0_6px_rgba(57,255,20,0.6)]"
                           style={{ width: `${sharePct}%` }}
                         />
                       </div>

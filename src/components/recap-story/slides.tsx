@@ -12,13 +12,13 @@ export type Photos = Record<string, string>;
 
 export const AWARD_COLOR: Record<AwardId, string> = {
   "most-rebuys": "#FF8A1F",
-  "felt-collector": "#FF6467",
+  "felt-collector": "#FF6F61",
   "iron-man": "#5B9DFF",
-  "luckiest-night": "#22D3EE",
+  "luckiest-night": "#E8C98F",
   "comeback-kid": "#B98CFF",
-  "most-improved": "#39FF14",
-  "season-champion": "#39FF14",
-  "quarter-champion": "#39FF14",
+  "most-improved": "#7DFF62",
+  "season-champion": "#7DFF62",
+  "quarter-champion": "#7DFF62",
   "biggest-winner": "#FFC400",
 };
 
@@ -50,7 +50,7 @@ export function Picture({ name, photos, width }: { name: string; photos: Photos;
   if (!src) {
     return (
       <svg viewBox="0 0 100 100" className={styles.initial} aria-hidden="true">
-        <text x="50" y="50" dy="0.36em" textAnchor="middle" fontSize="46" fontWeight="900" fill="#FAFAFA">
+        <text x="50" y="50" dy="0.36em" textAnchor="middle" fontSize="46" fontWeight="900" fill="#FBF2E0">
           {name.charAt(0).toUpperCase()}
         </text>
       </svg>

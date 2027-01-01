@@ -6,7 +6,7 @@
 
 import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
-import { Trophy } from "lucide-react";
+import { Trophy } from "@/components/icons";
 import { OnShelf, Shelves } from "@/components/Shelf";
 import { formatMoney } from "@/lib/money";
 import type { SeasonTrophy } from "@/lib/seasons";

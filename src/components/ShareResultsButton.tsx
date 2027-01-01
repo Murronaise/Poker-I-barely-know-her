@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2 } from "lucide-react";
+import { Share2 } from "@/components/icons";
 import { useSharePicture } from "@/components/use-share-picture";
 
 /** "Share results": the picture of one night's results (/api/share/game/<id>). */
@@ -20,7 +20,7 @@ export default function ShareResultsButton({ gameId, version, className }: { gam
       disabled={busy}
       className={
         className ??
-        "inline-flex min-h-11 items-center gap-2 px-3.5 rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] hover:bg-[#39FF14]/20 disabled:opacity-60 transition-colors font-bold text-sm"
+        "inline-flex min-h-11 items-center gap-2 px-3.5 rounded-xl bg-[#7DFF62]/10 border border-[#7DFF62]/30 text-[#7DFF62] hover:bg-[#7DFF62]/20 disabled:opacity-60 transition-colors font-bold text-sm"
       }
     >
       <Share2 size={16} aria-hidden="true" />

@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Undo2 } from "lucide-react";
+import { Undo2 } from "@/components/icons";
 
 // E3: thumb-zone Undo for the live table's bust, rebuy and timer-reset
 // actions. This is deliberately NOT the global sonner Toaster (see
@@ -40,7 +40,7 @@ function Contents({ banner, onDismiss }: { banner: UndoBannerState; onDismiss: (
           banner.onUndo();
           onDismiss();
         }}
-        className="shrink-0 inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-lg border border-[#39FF14]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#39FF14] text-sm font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.55)] hover:border-[#39FF14]/70 hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
+        className="shrink-0 inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-lg border border-[#7DFF62]/45 bg-[linear-gradient(180deg,rgba(57,255,20,0.18),rgba(57,255,20,0.06))] text-[#7DFF62] text-sm font-black shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_0_rgba(0,0,0,0.55)] hover:border-[#7DFF62]/70 hover:shadow-[0_0_16px_rgba(57,255,20,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
       >
         <Undo2 size={15} aria-hidden="true" className="max-[359px]:hidden" /> Undo
       </button>
@@ -69,7 +69,7 @@ export function UndoStrip({ banner, onDismiss, children }: Props & { children: R
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute inset-0 overflow-hidden rounded-xl border border-[#39FF14]/30 bg-[#0c150f] pl-3 pr-0.5 flex items-center gap-2"
+            className="absolute inset-0 overflow-hidden rounded-xl border border-[#7DFF62]/30 bg-[#0c150f] pl-3 pr-0.5 flex items-center gap-2"
           >
             <Contents banner={banner} onDismiss={onDismiss} />
           </motion.div>
@@ -105,7 +105,7 @@ export default function UndoBanner({ banner, onDismiss }: Props) {
           {/* Look: a sliver of the table's rail — dark padded border round a
               felt face, a green seat stripe down the left edge, and a
               tactile Undo button that presses down into the rail. */}
-          <div className="relative isolate overflow-hidden mx-auto max-w-sm rounded-2xl border-[3px] border-[#17110c] bg-[#0a0d0f] bg-[linear-gradient(160deg,rgb(var(--cloth)/0.45),rgba(0,0,0,0.55)_70%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-12px_40px_rgba(0,0,0,0.55)] pl-4 pr-2.5 py-2.5 flex items-center justify-between gap-3 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-[#39FF14] before:shadow-[0_0_10px_rgba(57,255,20,0.7)]">
+          <div className="relative isolate overflow-hidden mx-auto max-w-sm rounded-2xl border-[3px] border-[#17110c] bg-[#0a0d0f] bg-[linear-gradient(160deg,rgb(var(--cloth)/0.45),rgba(0,0,0,0.55)_70%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.06),0_-12px_40px_rgba(0,0,0,0.55)] pl-4 pr-2.5 py-2.5 flex items-center justify-between gap-3 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-[#7DFF62] before:shadow-[0_0_10px_rgba(57,255,20,0.7)]">
             <Contents banner={banner} onDismiss={onDismiss} />
           </div>
         </motion.div>

@@ -6,7 +6,7 @@
 
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "@/components/icons";
 import { plainError } from "@/lib/plain-error";
 
 type Response = "yes" | "no";
@@ -83,7 +83,7 @@ export function NightRsvp({
       aria-pressed={saved?.response === response}
       aria-label={`${label}, ${dateLabel}`}
       onClick={() => submit(response)}
-      className={`min-h-12 rounded-2xl border text-sm font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-[background-color,box-shadow,transform] active:scale-[0.98] disabled:opacity-60 ${
+      className={`min-h-12 rounded-2xl border text-sm font-black flex items-center justify-center gap-2 transition-[background-color,box-shadow,transform] active:scale-[0.98] disabled:opacity-60 ${
         saved?.response === response ? on : "border-white/15 bg-white/5 text-white/70 hover:bg-white/10"
       }`}
     >
@@ -101,12 +101,12 @@ export function NightRsvp({
   return (
     <div>
       <p className="text-base font-black leading-tight text-white">{dateLabel}</p>
-      <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-white/55">
+      <p className="mt-1 text-xs font-bold text-white/55">
         Doors {startTime || "TBC"} · Seats taken{" "}
-        <span className="text-[#39FF14] tabular-nums">{inCount ?? "–"}</span>
+        <span className="text-[#7DFF62] tabular-nums">{inCount ?? "–"}</span>
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
-        {choice("yes", "In", "border-[#39FF14] bg-[#39FF14] text-black shadow-[0_0_24px_rgba(57,255,20,0.3)]")}
+        {choice("yes", "In", "border-[#7DFF62] bg-[#7DFF62] text-black shadow-[0_0_24px_rgba(57,255,20,0.3)]")}
         {choice("no", "Can't", "border-white/50 bg-white/15 text-white")}
       </div>
       {status.kind === "done" && status.told && (
@@ -139,9 +139,9 @@ export default function RsvpButtons({
         {/* Rubber stamp across the stub */}
         <div className="animate-count-pop mb-4 flex justify-center">
           <div
-            className={`-rotate-6 inline-flex items-center gap-2 rounded-xl border-[3px] border-double px-4 py-1.5 font-mono text-sm font-black uppercase tracking-[0.3em] ${
+            className={`-rotate-6 inline-flex items-center gap-2 rounded-xl border-[3px] border-double px-4 py-1.5 font-mono text-sm font-black ${
               isIn
-                ? "border-[#39FF14] text-[#39FF14] shadow-[0_0_24px_rgba(57,255,20,0.3)] bg-[#39FF14]/[0.06]"
+                ? "border-[#7DFF62] text-[#7DFF62] shadow-[0_0_24px_rgba(57,255,20,0.3)] bg-[#7DFF62]/[0.06]"
                 : "border-white/50 text-white/70 bg-white/[0.04]"
             }`}
           >
@@ -149,7 +149,7 @@ export default function RsvpButtons({
             {isIn ? "Admitted" : "Seat released"}
           </div>
         </div>
-        <p className={`text-xl font-black mb-1 ${isIn ? "text-[#39FF14]" : "text-white"}`}>
+        <p className={`text-xl font-black mb-1 ${isIn ? "text-[#7DFF62]" : "text-white"}`}>
           {isIn ? "You're in!" : "Noted, see you next time"}
         </p>
         <p className="text-sm text-white/60 mb-6">
@@ -172,7 +172,7 @@ export default function RsvpButtons({
 
   return (
     <div>
-      <p className="mb-4 font-mono text-xs font-bold uppercase tracking-[0.25em] text-white/65">
+      <p className="mb-4 font-mono text-xs font-bold text-white/65">
         Are you in?
       </p>
 
@@ -181,7 +181,7 @@ export default function RsvpButtons({
           type="button"
           disabled={status.kind === "submitting"}
           onClick={() => submit("yes")}
-          className="group relative w-full min-h-14 overflow-hidden rounded-2xl bg-[#39FF14] text-black font-black uppercase tracking-widest text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(57,255,20,0.25)] transition-[box-shadow,transform] hover:shadow-[0_0_36px_rgba(57,255,20,0.45)] active:scale-[0.98] disabled:opacity-60"
+          className="group relative w-full min-h-14 overflow-hidden rounded-2xl bg-[#7DFF62] text-black font-black text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(57,255,20,0.25)] transition-[box-shadow,transform] hover:shadow-[0_0_36px_rgba(57,255,20,0.45)] active:scale-[0.98] disabled:opacity-60"
         >
           {/* Sheen sweep */}
           <span
@@ -194,7 +194,7 @@ export default function RsvpButtons({
           type="button"
           disabled={status.kind === "submitting"}
           onClick={() => submit("no")}
-          className="w-full min-h-14 rounded-2xl bg-white/5 border border-white/15 text-white/70 font-black uppercase tracking-widest text-base flex items-center justify-center gap-2 transition-[background-color,transform] hover:bg-white/10 active:scale-[0.98] disabled:opacity-60"
+          className="w-full min-h-14 rounded-2xl bg-white/5 border border-white/15 text-white/70 font-black text-base flex items-center justify-center gap-2 transition-[background-color,transform] hover:bg-white/10 active:scale-[0.98] disabled:opacity-60"
         >
           {submitting === "no" ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : "I'm out"}
         </button>

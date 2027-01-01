@@ -9,7 +9,7 @@
 // `useState` only — there's no need to persist them past this one visit.
 
 import { useState } from "react";
-import { ChevronDown, ClipboardCheck } from "lucide-react";
+import { ChevronDown, ClipboardCheck } from "@/components/icons";
 
 const STEPS = [
   "Create the game: Start a new game, tick Test game, confirm players/blinds/timer look right.",
@@ -35,7 +35,7 @@ export default function PreGameCheck() {
         className="w-full flex items-center justify-between gap-3 px-5 py-4 min-h-11 text-left hover:bg-white/5 transition-colors"
       >
         <span className="flex items-center gap-3">
-          <ClipboardCheck className="text-[#39FF14] shrink-0" size={20} aria-hidden="true" />
+          <ClipboardCheck className="text-[#7DFF62] shrink-0" size={20} aria-hidden="true" />
           <span>
             <span className="block font-black text-sm">
               Pre-game check
@@ -67,7 +67,7 @@ export default function PreGameCheck() {
                 onChange={() =>
                   setChecked((prev) => prev.map((c, idx) => (idx === i ? !c : c)))
                 }
-                className="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#39FF14] cursor-pointer"
+                className="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#7DFF62] cursor-pointer"
               />
               <span
                 className={`text-sm font-semibold leading-snug transition-colors ${

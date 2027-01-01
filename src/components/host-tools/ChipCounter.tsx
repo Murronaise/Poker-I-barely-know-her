@@ -3,7 +3,7 @@
 import { symbolHere } from "@/lib/groups/settings";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, ChevronDown, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, Plus, RotateCcw, Trash2 } from "@/components/icons";
 import ToolSheet, { DO_IT } from "@/app/games/[id]/_live/ToolSheet";
 import ChipRows, { ChipSwatch } from "@/components/ChipRows";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -59,7 +59,7 @@ export function ChipBalanceFlag({
       onClick={onOpen}
       className={`w-full rounded-xl border px-3 py-2 text-sm font-bold flex items-center justify-between gap-2 transition-colors shrink-0 ${
         balanced
-          ? "border-[#39FF14]/30 bg-[#39FF14]/5 text-[#39FF14] hover:bg-[#39FF14]/10"
+          ? "border-[#7DFF62]/30 bg-[#7DFF62]/5 text-[#7DFF62] hover:bg-[#7DFF62]/10"
           : "border-red-500/50 bg-red-500/10 text-red-400 hover:bg-red-500/20 animate-pulse"
       }`}
       title="Open the chip counter"
@@ -97,7 +97,7 @@ export function ChipSetEditor({
       {set.map((d) => (
         <div key={d.id} className="flex items-center gap-2">
           {/* The chip is the colour picker: a see-through menu lies over it. */}
-          <span className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-white/10 bg-black/40 focus-within:border-[#39FF14]">
+          <span className="relative grid size-11 shrink-0 place-items-center rounded-lg border border-white/10 bg-black/40 focus-within:border-[#7DFF62]">
             <ChipSwatch color={d.color} size={28} />
             <select
               aria-label={`Colour of the ${d.label} chip`}
@@ -122,7 +122,7 @@ export function ChipSetEditor({
             aria-label="Chip name"
             value={d.label}
             onChange={(e) => update(d.id, { label: e.target.value })}
-            className="min-h-11 min-w-0 flex-1 bg-black/40 border border-white/10 rounded-lg px-2 text-base font-bold sm:px-3 focus:outline-none focus:border-[#39FF14]"
+            className="min-h-11 min-w-0 flex-1 bg-black/40 border border-white/10 rounded-lg px-2 text-base font-bold sm:px-3 focus:outline-none focus:border-[#7DFF62]"
           />
           <div className="relative w-[4.75rem] shrink-0 sm:w-28">
             <span className="absolute left-2 top-1/2 -translate-y-1/2 font-bold text-white/55 text-sm pointer-events-none">{symbolHere()}</span>
@@ -145,7 +145,7 @@ export function ChipSetEditor({
                   return rest;
                 })
               }
-              className="min-h-11 w-full bg-black/40 border border-white/10 rounded-lg pl-5 pr-2 text-right text-base font-bold tabular-nums text-[#39FF14] focus:outline-none focus:border-[#39FF14]"
+              className="min-h-11 w-full bg-black/40 border border-white/10 rounded-lg pl-5 pr-2 text-right text-base font-bold tabular-nums text-[#7DFF62] focus:outline-none focus:border-[#7DFF62]"
             />
           </div>
           <button
@@ -164,7 +164,7 @@ export function ChipSetEditor({
             const c = nextColour();
             onChange([...set, { id: newDenomId(), label: c.label, color: c.color, pence: 100 }]);
           }}
-          className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-lg bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/40 text-[#39FF14] font-bold text-sm transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-lg bg-[#7DFF62]/10 hover:bg-[#7DFF62]/20 border border-[#7DFF62]/40 text-[#7DFF62] font-bold text-sm transition-colors"
         >
           <Plus size={16} aria-hidden="true" /> Add a chip
         </button>
@@ -245,7 +245,7 @@ export default function ChipCounter({
   const stack = stackPence(state.set, row);
   const net = stack - toPence(player.buyIn);
   const wrong = diffPence > 0 || (uncounted === 0 && diffPence < 0);
-  const tone = balanced ? "text-[#39FF14]" : wrong ? "text-red-400" : "text-cyan-300";
+  const tone = balanced ? "text-[#7DFF62]" : wrong ? "text-red-400" : "text-cyan-300";
 
   return (
     <ToolSheet
@@ -269,7 +269,7 @@ export default function ChipCounter({
       </div>
       <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/55 shadow-[inset_0_1px_3px_rgba(0,0,0,0.7)]">
         <div
-          className={`h-full rounded-full transition-[width] duration-300 ${balanced ? "bg-[#39FF14]" : wrong ? "bg-red-400" : "bg-cyan-400"}`}
+          className={`h-full rounded-full transition-[width] duration-300 ${balanced ? "bg-[#7DFF62]" : wrong ? "bg-red-400" : "bg-cyan-400"}`}
           style={{ width: `${potPence > 0 ? Math.min(100, (cashedPence / potPence) * 100) : 0}%` }}
         />
       </div>
@@ -296,10 +296,10 @@ export default function ChipCounter({
                     name={p.name}
                     avatarUrl={p.avatar_url}
                     size={44}
-                    className={`rounded-full border border-white/10 ring-2 transition-shadow ${on ? "ring-[#39FF14] shadow-[0_0_14px_rgba(57,255,20,0.45)]" : "ring-transparent"}`}
+                    className={`rounded-full border border-white/10 ring-2 transition-shadow ${on ? "ring-[#7DFF62] shadow-[0_0_14px_rgba(57,255,20,0.45)]" : "ring-transparent"}`}
                   />
                   {done && (
-                    <CheckCircle2 size={18} aria-hidden="true" className="absolute -bottom-1 -right-1 rounded-full bg-[#0E1117] text-[#39FF14]" />
+                    <CheckCircle2 size={18} aria-hidden="true" className="absolute -bottom-1 -right-1 rounded-full bg-[#070909] text-[#7DFF62]" />
                   )}
                 </span>
                 <span className={`w-full truncate text-center text-xs font-bold ${on ? "text-white" : "text-white/65"}`}>{p.name}</span>
@@ -320,7 +320,7 @@ export default function ChipCounter({
         <div className="shrink-0 text-right">
           <p className={`text-3xl font-black leading-none tabular-nums ${counted ? "text-white" : "text-white/30"}`}>{formatPence(stack)}</p>
           {counted && (
-            <p className={`mt-1 text-sm font-black tabular-nums ${net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+            <p className={`mt-1 text-sm font-black tabular-nums ${net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
               {formatMoneyPence(net, { signed: true })}
             </p>
           )}

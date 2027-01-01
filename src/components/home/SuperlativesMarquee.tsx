@@ -315,7 +315,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
             // was forcing Chrome to re-sample backdrop-blur on OTHER cards
             // elsewhere on the page (Season Race, the stat tiles) every
             // frame too, flickering their top edge though they never move.
-            className={`dashboard-marquee-mask py-4 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/50 rounded-xl [contain:paint] ${
+            className={`dashboard-marquee-mask py-4 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/50 rounded-xl [contain:paint] ${
               isCoarsePointer
                 ? "overflow-x-auto overflow-y-hidden snap-x snap-mandatory [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 : "overflow-hidden cursor-grab active:cursor-grabbing"
@@ -369,7 +369,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                       router.push(`/leaderboards?category=${metric.categorySlug}`);
                     }
                   }}
-                  className="w-[320px] max-w-[calc(100vw-48px)] sm:w-[340px] md:w-[400px] shrink-0 snap-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60 rounded-2xl"
+                  className="w-[320px] max-w-[calc(100vw-48px)] sm:w-[340px] md:w-[400px] shrink-0 snap-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60 rounded-2xl"
                 >
                   <div
                     // will-change-transform: this card sits inside a row the RAF
@@ -429,14 +429,14 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                         onClick={(e) => e.stopPropagation()}
                         tabIndex={isLoopDuplicate ? -1 : undefined}
                         aria-label={`Open ${metric.player}'s profile`}
-                        className="relative z-20 shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+                        className="relative z-20 shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
                       >
                         {/* Theme-coloured ring with a "1st" pip, medal-style */}
                         <span
                           className="relative block rounded-full p-[2px]"
                           style={{ background: `conic-gradient(from 210deg, rgba(${metric.themeRgb},1), rgba(255,255,255,0.75), rgba(${metric.themeRgb},0.5), rgba(${metric.themeRgb},1))` }}
                         >
-                          <span className="block rounded-full bg-[#0E1117] p-[2px]">
+                          <span className="block rounded-full bg-[#070909] p-[2px]">
                             <PlayerAvatar
                               name={metric.player}
                               avatarUrl={avatarMap[metric.player]}
@@ -446,7 +446,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                           </span>
                           <span
                             aria-hidden
-                            className="absolute -bottom-1 -right-1 grid place-items-center h-5 min-w-5 px-1 rounded-full text-xs font-black text-[#0E1117] ring-2 ring-[#0E1117]"
+                            className="absolute -bottom-1 -right-1 grid place-items-center h-5 min-w-5 px-1 rounded-full text-xs font-black text-[#070909] ring-2 ring-[#070909]"
                             style={{ background: `rgb(${metric.themeRgb})` }}
                           >
                             1
@@ -478,7 +478,7 @@ export default function SuperlativesMarquee({ metrics, loaded, avatarMap }: Prop
                           {metric.lead}
                         </p>
                         <p className="mt-1 flex items-center gap-1.5 text-xs text-white/65 min-w-0">
-                          <span className="shrink-0 rounded px-1 py-px text-xs leading-tight font-black text-[#0E1117] bg-gradient-to-b from-slate-200 to-slate-400">
+                          <span className="shrink-0 rounded px-1 py-px text-xs leading-tight font-black text-[#070909] bg-gradient-to-b from-slate-200 to-slate-400">
                             2ND
                           </span>
                           <span className="truncate">

@@ -14,7 +14,7 @@
 
 import Link from "@/lib/groups/nav";
 import { useMemo } from "react";
-import { Trophy, ArrowRight } from "lucide-react";
+import { Trophy, ArrowRight } from "@/components/icons";
 import { useIsMounted } from "@/lib/use-hydration";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { mostRecentFinishedQuarter } from "@/lib/quarterly-wrap";

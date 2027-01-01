@@ -24,7 +24,7 @@ function describe(status: LiveSyncStatus): View {
     case "saved":
       return {
         label: "Saved",
-        dot: "bg-[#39FF14]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]",
+        dot: "bg-[#7DFF62]/80 shadow-[0_0_6px_rgba(57,255,20,0.6)]",
         title: status.at
           ? `Saved at ${clockTime(status.at)}. You can carry on from any phone.`
           : "Saved. You can carry on from any phone.",

@@ -5,7 +5,7 @@
 // comes from the server component in AdminHomeCards.tsx (AlertsSection).
 
 import { useState } from "react";
-import { Bell, ChevronDown } from "lucide-react";
+import { Bell, ChevronDown } from "@/components/icons";
 
 export type AlertsPlayerView = { name: string; on: boolean };
 
@@ -29,9 +29,9 @@ export default function AlertsStatusCard({
         className="w-full flex items-center justify-between gap-3 min-h-11"
       >
         <span className="flex items-center gap-2 text-sm font-bold text-white/80">
-          <Bell size={16} className="text-[#39FF14] shrink-0" aria-hidden="true" />
+          <Bell size={16} className="text-[#7DFF62] shrink-0" aria-hidden="true" />
           Alerts on:{" "}
-          <span className="text-[#39FF14] tabular-nums">
+          <span className="text-[#7DFF62] tabular-nums">
             {onCount} of {totalCount}
           </span>{" "}
           players
@@ -53,7 +53,7 @@ export default function AlertsStatusCard({
                 <span className="text-white/70">{p.name}</span>
                 <span
                   className={`text-sm font-black ${
-                    p.on ? "text-[#39FF14]" : "text-white/70"
+                    p.on ? "text-[#7DFF62]" : "text-white/70"
                   }`}
                 >
                   {p.on ? "On" : "Off"}

@@ -9,7 +9,7 @@ import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Plus, X } from "lucide-react";
+import { Plus, X } from "@/components/icons";
 import { toast } from "sonner";
 import { recordAudit } from "@/lib/audit-log";
 import { formatDuration, formatGameDate, gameDateKey } from "@/lib/format";
@@ -254,7 +254,7 @@ export default function EditNightSheet({
         exit={reduceMotion ? undefined : { y: 40 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[94%] w-full flex-col overflow-hidden rounded-t-3xl border border-b-0 border-white/15 bg-[radial-gradient(circle_at_80%_0%,rgba(34,211,238,0.12),transparent_45%),#0E1117] shadow-[0_0_50px_rgba(0,0,0,0.6)] outline-none md:max-h-full md:max-w-xl md:rounded-3xl md:border-b"
+        className="flex max-h-[94%] w-full flex-col overflow-hidden rounded-t-3xl border border-b-0 border-white/15 bg-[radial-gradient(circle_at_80%_0%,rgba(232,201,143,0.12),transparent_45%),#070909] shadow-[0_0_50px_rgba(0,0,0,0.6)] outline-none md:max-h-full md:max-w-xl md:rounded-3xl md:border-b"
       >
         <div className="flex shrink-0 items-center pb-1 pl-4 pr-1.5 pt-2">
           <h2 className="mr-auto text-xl font-black tracking-tight">{game ? "Edit this night" : "Add an old night"}</h2>
@@ -333,7 +333,7 @@ export default function EditNightSheet({
                     <PlayerAvatar name={r.name} avatarUrl={photos.get(r.name.toLowerCase())} size={34} className="shrink-0 rounded-full" />
                     <span className="min-w-0 truncate text-base font-black">{r.name}</span>
                     {r.guest && <span className="shrink-0 text-sm font-bold text-cyan-300">Guest</span>}
-                    <span className={`ml-auto shrink-0 text-base font-black tabular-nums ${net > 0 ? "text-[#39FF14]" : net < 0 ? "text-red-400" : "text-white/60"}`}>
+                    <span className={`ml-auto shrink-0 text-base font-black tabular-nums ${net > 0 ? "text-[#7DFF62]" : net < 0 ? "text-red-400" : "text-white/60"}`}>
                       {formatMoneyPence(net, { signed: true })}
                     </span>
                     <button
@@ -421,8 +421,8 @@ export default function EditNightSheet({
                   {paidUp ? "Nobody will owe anything from it" : "Anyone who lost will show as owing you"}
                 </span>
               </span>
-              <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${paidUp ? "border-[#39FF14]/60 bg-[#39FF14]/30" : "border-white/15 bg-white/10"}`}>
-                <span className={`absolute top-0.5 h-5.5 w-5.5 rounded-full transition-all ${paidUp ? "left-[1.35rem] bg-[#39FF14]" : "left-0.5 bg-white/50"}`} />
+              <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${paidUp ? "border-[#7DFF62]/60 bg-[#7DFF62]/30" : "border-white/15 bg-white/10"}`}>
+                <span className={`absolute top-0.5 h-5.5 w-5.5 rounded-full transition-all ${paidUp ? "left-[1.35rem] bg-[#7DFF62]" : "left-0.5 bg-white/50"}`} />
               </span>
             </button>
           )}
@@ -436,7 +436,7 @@ export default function EditNightSheet({
             type="button"
             disabled={saving || !changed || !!problem}
             onClick={() => void save()}
-            className="min-h-12 w-full rounded-xl border border-[#39FF14] bg-[#39FF14] px-4 text-base font-black text-black transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] disabled:border-white/10 disabled:bg-white/5 disabled:text-white/50 disabled:shadow-none"
+            className="min-h-12 w-full rounded-xl border border-[#7DFF62] bg-[#7DFF62] px-4 text-base font-black text-black transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] disabled:border-white/10 disabled:bg-white/5 disabled:text-white/50 disabled:shadow-none"
           >
             {saving ? "Saving" : game ? "Save changes" : "Add this night"}
           </button>

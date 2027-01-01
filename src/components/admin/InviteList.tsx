@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus } from "@/components/icons";
 import { SentPanel, useSendInvite } from "@/components/invite/SendInvite";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { PLAYER_NAME_MAX, validatePlayerName } from "@/lib/validation";
@@ -20,7 +20,7 @@ export type Member = { name: string; photo: string | null };
 
 const LABEL = "mb-2.5 text-base font-black tracking-tight text-white";
 const SEND = "min-h-11 shrink-0 rounded-xl px-4 text-sm font-black whitespace-nowrap transition-all active:scale-95 disabled:opacity-50";
-const GREEN = "bg-[#39FF14] text-black hover:bg-[#5BFF3D] shadow-[0_0_16px_rgba(57,255,20,0.25)]";
+const GREEN = "bg-[#7DFF62] text-black hover:bg-[#5BFF3D] shadow-[0_0_16px_rgba(57,255,20,0.25)]";
 const GHOST = "border border-white/15 bg-white/5 text-white hover:bg-white/10";
 
 export default function InviteList({
@@ -67,7 +67,7 @@ export default function InviteList({
   const row = (p: Invitee, i: number) => (
     <li key={p.name} className="rise-in" style={{ "--rise-delay": `${i * 60}ms` } as React.CSSProperties}>
       <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-2.5 backdrop-blur-xl">
-        <PlayerAvatar name={p.name} avatarUrl={p.photo} size={44} className="shrink-0 rounded-full border-2 border-[#39FF14]/40" />
+        <PlayerAvatar name={p.name} avatarUrl={p.photo} size={44} className="shrink-0 rounded-full border-2 border-[#7DFF62]/40" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-base font-black leading-tight">{p.name}</p>
           <p className={`mt-0.5 text-[13.5px] leading-snug ${p.sent ? "text-amber-400" : "text-white/65"}`}>{p.note}</p>
@@ -92,14 +92,14 @@ export default function InviteList({
         <h2 id="invites-waiting" className={LABEL}>Not on the app yet</h2>
         <ul className="flex flex-col gap-2">
           {waiting.map(row)}
-          <li className="rounded-2xl border border-dashed border-[#39FF14]/40 bg-[#39FF14]/[0.04]">
+          <li className="rounded-2xl border border-dashed border-[#7DFF62]/40 bg-[#7DFF62]/[0.04]">
             <button
               type="button"
               onClick={() => setAdding((open) => !open)}
               aria-expanded={adding}
               className="flex w-full items-center gap-3 p-2.5 text-left"
             >
-              <span className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-dashed border-[#39FF14]/50 text-[#39FF14]">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-dashed border-[#7DFF62]/50 text-[#7DFF62]">
                 <Plus size={20} aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
@@ -123,7 +123,7 @@ export default function InviteList({
                     autoComplete="off"
                     autoCapitalize="words"
                     enterKeyHint="send"
-                    className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3.5 text-base font-semibold placeholder-white/45 focus:border-[#39FF14]/60 focus:outline-none"
+                    className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/15 bg-black/40 px-3.5 text-base font-semibold placeholder-white/45 focus:border-[#7DFF62]/60 focus:outline-none"
                   />
                   <button type="submit" disabled={busy !== null || !newName.trim()} className={`${SEND} ${GREEN}`}>
                     {busy !== null && busy === newName.trim() ? "Making it…" : "Send"}
@@ -164,7 +164,7 @@ export default function InviteList({
                     aria-expanded={asking === p.name}
                     className={`flex w-full flex-col items-center gap-1 rounded-xl px-0.5 py-1.5 transition-colors ${asking === p.name ? "bg-white/10" : "hover:bg-white/5"}`}
                   >
-                    <PlayerAvatar name={p.name} avatarUrl={p.photo} size={42} className="rounded-full border-2 border-[#39FF14]/40" />
+                    <PlayerAvatar name={p.name} avatarUrl={p.photo} size={42} className="rounded-full border-2 border-[#7DFF62]/40" />
                     <span className="w-full truncate text-center text-xs font-bold text-white/75">{p.name}</span>
                   </button>
                 </li>

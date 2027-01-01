@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "@/lib/groups/nav";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { Mail } from "lucide-react";
+import { Mail } from "@/components/icons";
 import {
   ClubDoor,
   doorInputClass,

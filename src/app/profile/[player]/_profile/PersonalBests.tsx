@@ -4,7 +4,7 @@
 // engraved plaques; the biggest win is the gold one.
 
 import { type ReactNode } from "react";
-import { Crown, Trophy } from "lucide-react";
+import { Crown, Trophy } from "@/components/icons";
 
 type SessionDate = { date: string } | null;
 
@@ -40,7 +40,7 @@ export default function PersonalBests({
       />
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
         <Plaque label="Biggest win" gold>
-          <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums drop-shadow-[0_0_10px_rgba(57,255,20,0.35)]">
+          <p className="text-lg md:text-xl font-black text-[#7DFF62] tabular-nums drop-shadow-[0_0_10px_rgba(57,255,20,0.35)]">
             {biggestWin > 0 ? formatNet(biggestWin) : "—"}
           </p>
           {biggestWinSession && biggestWin > 0 && (
@@ -60,7 +60,7 @@ export default function PersonalBests({
           )}
         </Plaque>
         <Plaque label="Longest win streak">
-          <p className="text-lg md:text-xl font-black text-[#39FF14] tabular-nums">
+          <p className="text-lg md:text-xl font-black text-[#7DFF62] tabular-nums">
             {longestWinStreak}{" "}
             <span className="text-sm font-bold text-white/70">
               night{longestWinStreak === 1 ? "" : "s"}
@@ -92,7 +92,7 @@ export default function PersonalBests({
 
 const SECTION_TONES = {
   yellow: "bg-yellow-400/10 border-yellow-400/30",
-  green: "bg-[#39FF14]/10 border-[#39FF14]/30",
+  green: "bg-[#7DFF62]/10 border-[#7DFF62]/30",
   cyan: "bg-cyan-400/10 border-cyan-400/30",
 } as const;
 
@@ -113,7 +113,7 @@ function Plaque({ label, gold = false, children }: { label: string; gold?: boole
     <div
       className={`relative rounded-xl p-[1px] ${
         gold
-          ? "bg-[linear-gradient(135deg,#FDE68A,#FACC15_35%,rgba(250,204,21,0.25)_70%,#FDE68A)] shadow-[0_0_18px_rgba(250,204,21,0.2)]"
+          ? "bg-[linear-gradient(135deg,#E8C98F,#FACC15_35%,rgba(232,201,143,0.25)_70%,#E8C98F)] shadow-[0_0_18px_rgba(232,201,143,0.2)]"
           : "bg-[linear-gradient(135deg,rgba(255,255,255,0.18),rgba(255,255,255,0.04)_50%,rgba(255,255,255,0.12))]"
       }`}
     >

@@ -7,7 +7,7 @@
 
 import { symbolHere } from "@/lib/groups/settings";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Coffee, ListOrdered, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, Coffee, ListOrdered, Plus, Trash2 } from "@/components/icons";
 import NumberBox from "@/components/NumberBox";
 import SetupStep from "@/app/games/create/_components/SetupStep";
 import { formatMoney } from "@/lib/money";
@@ -106,7 +106,7 @@ export default function BlindScheduleEditor({
                 onClick={() => onMode(m.id)}
                 className={`relative whitespace-nowrap text-sm font-bold min-h-11 sm:min-h-0 px-2.5 sm:px-3 sm:py-1.5 rounded-lg border transition-colors ${
                   active
-                    ? "border-cyan-400/60 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.25)]"
+                    ? "border-cyan-400/60 text-cyan-300 shadow-[0_0_12px_rgba(232,201,143,0.25)]"
                     : "border-transparent text-white/60 hover:text-cyan-300"
                 }`}
               >

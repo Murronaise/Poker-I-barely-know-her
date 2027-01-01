@@ -24,8 +24,8 @@ import type { PictureName } from "@/lib/pictures";
 export type StatHue = "green" | "cyan" | "blue" | "violet" | "orange" | "pink" | "slate";
 
 const HUES: Record<StatHue, string> = {
-  green: "#39FF14",
-  cyan: "#22d3ee",
+  green: "#7DFF62",
+  cyan: "#E8C98F",
   blue: "#60a5fa",
   violet: "#a78bfa",
   orange: "#fb923c",

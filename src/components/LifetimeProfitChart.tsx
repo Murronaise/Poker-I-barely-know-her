@@ -16,7 +16,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from "recharts";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import EmptyNote from "@/components/EmptyNote";
 import { useIsMounted } from "@/lib/use-hydration";
 import type { HistoricalGame } from "@/lib/historical-games";
@@ -265,13 +265,13 @@ export default function LifetimeProfitChart({ players, games }: Props) {
           <Tooltip
             cursor={{ fill: "rgba(57,255,20,0.05)" }}
             contentStyle={{
-              backgroundColor: "rgba(14,17,23,0.95)",
+              backgroundColor: "rgba(7,9,9,0.95)",
               border: "1px solid rgba(255,255,255,0.15)",
               borderRadius: "12px",
               backdropFilter: "blur(8px)",
-              color: "#FAFAFA",
+              color: "#FBF2E0",
             }}
-            labelStyle={{ color: "#FAFAFA", fontWeight: 700 }}
+            labelStyle={{ color: "#FBF2E0", fontWeight: 700 }}
             // Show the *real* signed profit; explicit ±/Win/Loss text so the
             // tooltip doesn't lean on colour alone (was green-only,
             // unreadable for protanopia/deuteranopia).
@@ -281,7 +281,7 @@ export default function LifetimeProfitChart({ players, games }: Props) {
               return [
                 <span
                   key="v"
-                  style={{ color: n < 0 ? "#fca5a5" : "#39FF14", fontWeight: 700 }}
+                  style={{ color: n < 0 ? "#fca5a5" : "#7DFF62", fontWeight: 700 }}
                 >
                   {formatMoney(n, { signed: true })}
                 </span>,
@@ -311,13 +311,13 @@ export default function LifetimeProfitChart({ players, games }: Props) {
             once the user reaches the end of the row. */}
         <div
           aria-hidden
-          className={`pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#0E1117] via-[#0E1117]/70 to-transparent transition-opacity duration-300 ${
+          className={`pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#070909] via-[#070909]/70 to-transparent transition-opacity duration-300 ${
             scrolledToEnd ? "opacity-0" : "opacity-100"
           }`}
         />
         <div
           aria-hidden
-          className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-[#39FF14]/30 bg-[#0E1117]/85 backdrop-blur px-2 py-0.5 text-xs font-bold text-[#39FF14]/80 transition-opacity duration-300 ${
+          className={`pointer-events-none absolute top-0 right-1 inline-flex items-center gap-1 rounded-full border border-[#7DFF62]/30 bg-[#070909]/85 backdrop-blur px-2 py-0.5 text-xs font-bold text-[#7DFF62]/80 transition-opacity duration-300 ${
             scrolledToEnd ? "opacity-0" : "opacity-100"
           }`}
         >

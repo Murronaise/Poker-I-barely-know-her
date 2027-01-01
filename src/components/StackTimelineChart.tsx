@@ -3,7 +3,7 @@
 import { symbolHere } from "@/lib/groups/settings";
 import { useState } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
-import { Activity } from "lucide-react";
+import { Activity } from "@/components/icons";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import { formatMoney } from "@/lib/money";
 import { useIsMounted } from "@/lib/use-hydration";
@@ -22,8 +22,8 @@ import type { StackTimeline } from "@/lib/stack-timeline";
 
 // Bright-on-dark, easy to tell apart; the lime is the app's accent.
 const COLORS = [
-  "#39FF14", "#38bdf8", "#f472b6", "#facc15", "#a78bfa",
-  "#fb923c", "#2dd4bf", "#f87171", "#a3e635", "#e879f9",
+  "#7DFF62", "#38bdf8", "#f472b6", "#E8C98F", "#a78bfa",
+  "#fb923c", "#2dd4bf", "#FF6F61", "#a3e635", "#e879f9",
 ];
 
 const elapsed = (minutes: number) => {
@@ -53,7 +53,7 @@ export default function StackTimelineChart({ timeline }: { timeline: StackTimeli
   return (
     <CollapsibleSection
       title="Stack timeline"
-      icon={<Activity className="text-[#39FF14]" size={18} />}
+      icon={<Activity className="text-[#7DFF62]" size={18} />}
       className="mb-4"
     >
       <p className="sr-only">{summary}</p>
@@ -130,7 +130,7 @@ export default function StackTimelineChart({ timeline }: { timeline: StackTimeli
                 aria-hidden="true"
               />
               <span className="font-bold">{s.name}</span>
-              <span className={`font-bold tabular-nums ${s.net < 0 ? "text-red-400" : "text-[#39FF14]"}`}>
+              <span className={`font-bold tabular-nums ${s.net < 0 ? "text-red-400" : "text-[#7DFF62]"}`}>
                 {formatMoney(s.net, { signed: true })}
               </span>
               {s.bustedAtMinutes !== null && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { History } from "lucide-react";
+import { History } from "@/components/icons";
 import CollapsibleSection from "@/components/CollapsibleSection";
 import { clockTime } from "@/lib/format";
 import { formatMoneyPence } from "@/lib/money";
@@ -32,7 +32,7 @@ export default function GameLog({ rows }: { rows: GameEventRow[] }) {
   return (
     <CollapsibleSection
       title="Game log"
-      icon={<History className="text-[#39FF14]" size={18} />}
+      icon={<History className="text-[#7DFF62]" size={18} />}
       className="mb-4"
     >
       <div className="flex flex-col gap-1.5">
@@ -53,7 +53,7 @@ export default function GameLog({ rows }: { rows: GameEventRow[] }) {
             {desc.amountPence !== null && (
               <span
                 className={`text-sm font-bold tabular-nums shrink-0 ${
-                  desc.amountColor === "red" ? "text-red-400" : "text-[#39FF14]"
+                  desc.amountColor === "red" ? "text-red-400" : "text-[#7DFF62]"
                 }`}
               >
                 {desc.signPrefix}

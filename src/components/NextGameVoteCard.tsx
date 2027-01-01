@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatStartTime } from "@/lib/format";
 import Link, { useAddress, useRouter } from "@/lib/groups/nav";
 import { motion } from "framer-motion";
-import { Calendar, CalendarPlus, Check, ChevronRight, HelpCircle, X } from "lucide-react";
+import { Calendar, CalendarPlus, Check, ChevronRight, HelpCircle, X } from "@/components/icons";
 import { toast } from "sonner";
 import { plainError } from "@/lib/plain-error";
 import AddedForYou from "@/components/AddedForYou";
@@ -33,8 +33,8 @@ const ANSWERS: { value: RsvpResponse; label: string; icon: typeof Check; on: str
     value: "yes",
     label: "Yes",
     icon: Check,
-    on: "bg-[#39FF14] border-[#39FF14] text-black shadow-[0_0_18px_rgba(57,255,20,0.45)]",
-    idle: "hover:border-[#39FF14]/50 hover:text-[#39FF14]",
+    on: "bg-[#7DFF62] border-[#7DFF62] text-black shadow-[0_0_18px_rgba(57,255,20,0.45)]",
+    idle: "hover:border-[#7DFF62]/50 hover:text-[#7DFF62]",
   },
   {
     value: "maybe",
@@ -47,7 +47,7 @@ const ANSWERS: { value: RsvpResponse; label: string; icon: typeof Check; on: str
     value: "no",
     label: "No",
     icon: X,
-    on: "bg-red-500/20 border-red-500/70 text-red-400 shadow-[0_0_14px_rgba(239,68,68,0.25)]",
+    on: "bg-red-500/20 border-red-500/70 text-red-400 shadow-[0_0_14px_rgba(255,111,97,0.25)]",
     idle: "hover:border-red-500/50 hover:text-red-400",
   },
 ];
@@ -60,9 +60,9 @@ const MY_ANSWER: Record<RsvpResponse, string> = {
 
 const SHELL = {
   green:
-    "border-[#39FF14]/40 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(57,255,20,0.15),rgba(57,255,20,0.03)_60%)] shadow-[0_0_28px_rgba(57,255,20,0.12)]",
-  cyan: "border-cyan-400/40 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(34,211,238,0.14),rgba(34,211,238,0.03)_60%)] shadow-[0_0_28px_rgba(34,211,238,0.1)]",
-  stub: { green: "border-[#39FF14]/40 bg-[#39FF14]/10", cyan: "border-cyan-400/40 bg-cyan-400/10" },
+    "border-[#7DFF62]/40 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(57,255,20,0.15),rgba(57,255,20,0.03)_60%)] shadow-[0_0_28px_rgba(57,255,20,0.12)]",
+  cyan: "border-cyan-400/40 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(232,201,143,0.14),rgba(232,201,143,0.03)_60%)] shadow-[0_0_28px_rgba(232,201,143,0.1)]",
+  stub: { green: "border-[#7DFF62]/40 bg-[#7DFF62]/10", cyan: "border-cyan-400/40 bg-cyan-400/10" },
 } as const;
 
 type Props = {
@@ -282,8 +282,8 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
           href="/games/poll"
           className={
             night || !next || voted
-              ? "inline-flex min-h-11 items-center gap-1 text-sm font-bold text-white/75 transition-colors hover:text-[#39FF14]"
-              : "inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#39FF14] px-5 text-sm font-black text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] transition-shadow hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]"
+              ? "inline-flex min-h-11 items-center gap-1 text-sm font-bold text-white/75 transition-colors hover:text-[#7DFF62]"
+              : "inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-[#7DFF62] px-5 text-sm font-black text-black shadow-[0_0_16px_rgba(57,255,20,0.35)] transition-shadow hover:shadow-[0_0_26px_rgba(57,255,20,0.6)]"
           }
         >
           {night || !next ? "See all the dates" : voted ? "See the votes" : "Pick your nights"}
@@ -294,7 +294,7 @@ function Card({ id, playedThrough, keepWhenEmpty = false, calendarFeed = false, 
             href={calendar}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-white/75 transition-colors hover:text-[#39FF14]"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-white/75 transition-colors hover:text-[#7DFF62]"
           >
             <CalendarPlus size={16} aria-hidden="true" />
             Add to my calendar

@@ -14,7 +14,7 @@
 import { symbolHere } from "@/lib/groups/settings";
 import { useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, Pizza, Undo2 } from "lucide-react";
+import { ChevronDown, Pizza, Undo2 } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { DEAL_TARGET_ATTR } from "@/lib/deal-animation";
 import { useHat } from "@/lib/use-festive";
@@ -29,7 +29,7 @@ const ROW = "relative before:absolute before:left-0 before:w-[3px] before:rounde
 
 const SEAT_SHADOW = "shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_6px_16px_rgba(0,0,0,0.3)]";
 /** Trimmed in gold for whoever's birthday it is. */
-const GOLD_SEAT = "border-[#FFD23F]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_22px_rgba(255,210,63,0.22)]";
+const GOLD_SEAT = "border-[#E8C98F]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_22px_rgba(255,210,63,0.22)]";
 
 /** Which row is open, and which of its boxes to start typing in. */
 type Open = { name: string; field?: DraftField } | null;
@@ -142,7 +142,7 @@ function PlayingRow({
     <div
       ref={row}
       className={`${ROW} rounded-2xl border bg-[linear-gradient(160deg,rgba(8,11,13,0.76),rgba(5,7,9,0.86))] pl-3 pr-2 transition-colors before:inset-y-3 scroll-mb-40 scroll-mt-20 ${
-        birthday ? GOLD_SEAT : `${open ? "border-[#39FF14]/40" : "border-white/[0.13]"} ${SEAT_SHADOW}`
+        birthday ? GOLD_SEAT : `${open ? "border-[#7DFF62]/40" : "border-white/[0.13]"} ${SEAT_SHADOW}`
       } ${SEAT_STRIPE.playing}`}
     >
       <div className="flex items-center gap-1.5 py-1.5">
@@ -159,7 +159,7 @@ function PlayingRow({
             name={p.name}
             avatarUrl={p.avatar_url}
             size={40}
-            className="shrink-0 rounded-full border border-white/10 ring-2 ring-[#39FF14]/25"
+            className="shrink-0 rounded-full border border-white/10 ring-2 ring-[#7DFF62]/25"
           />
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1">
@@ -171,7 +171,7 @@ function PlayingRow({
               />
             </span>
             {/* One line high, so whatever doesn't fit drops out whole instead of being cut in half. */}
-            <span className="flex h-5 flex-wrap items-center gap-x-2 overflow-hidden whitespace-nowrap text-[13px] font-bold leading-snug tabular-nums text-[#39FF14]/85">
+            <span className="flex h-5 flex-wrap items-center gap-x-2 overflow-hidden whitespace-nowrap text-[13px] font-bold leading-snug tabular-nums text-[#7DFF62]/85">
               {/* Drops in when it changes, so a rebuy is seen to land. */}
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
@@ -236,7 +236,7 @@ function PlayingRow({
           >
             <div className="border-t border-dashed border-white/10 pb-3 pt-2.5">
               <div className="grid grid-cols-3 gap-2">
-                {box("buyIn", "Buy-in", p.buyIn, "text-[#39FF14] focus:border-[#39FF14] focus:ring-[#39FF14]", handlers.commitBuyInChange)}
+                {box("buyIn", "Buy-in", p.buyIn, "text-[#7DFF62] focus:border-[#7DFF62] focus:ring-[#7DFF62]", handlers.commitBuyInChange)}
                 {box("foodSpend", "Food", p.foodSpend, "text-yellow-400 focus:border-yellow-400 focus:ring-yellow-400")}
                 {box("cashOut", "Cash out", p.cashOut, "text-white focus:border-red-400 focus:ring-red-400", handlers.commitCashOutChange)}
               </div>
@@ -275,7 +275,7 @@ function SettledRow({
   const net = (p.cashOut ?? 0) - p.buyIn - p.foodSpend;
   return (
     <div
-      className={`${ROW} overflow-hidden flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#050709]/75 py-1 pl-3.5 pr-1 before:inset-y-2 ${SEAT_STRIPE[status]}`}
+      className={`${ROW} overflow-hidden flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#070909]/75 py-1 pl-3.5 pr-1 before:inset-y-2 ${SEAT_STRIPE[status]}`}
     >
       <PlayerAvatar
         name={p.name}
@@ -288,7 +288,7 @@ function SettledRow({
         {status === "busted" ? "Bust" : "Out"}
       </span>
       <span
-        className={`ml-auto shrink-0 text-[15px] font-black tabular-nums ${net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}
+        className={`ml-auto shrink-0 text-[15px] font-black tabular-nums ${net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}
       >
         {formatMoney(net, { signed: true })}
       </span>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, ChevronLeft, Coins } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronLeft, Coins } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import ChipRows from "@/components/ChipRows";
 import { stackPence, type ChipDenom } from "@/lib/chip-count";
@@ -50,7 +50,7 @@ function RequestRow({
     <button
       type="button"
       onClick={onSelect}
-      className="group relative overflow-hidden w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl border border-cyan-400/15 bg-[linear-gradient(160deg,rgb(var(--cloth)/0.35),rgba(0,0,0,0.4)_65%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)] hover:border-cyan-400/40 hover:shadow-[0_0_16px_rgba(34,211,238,0.2)] active:translate-y-px text-left transition-[border-color,box-shadow,transform] before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-cyan-400 before:shadow-[0_0_10px_rgba(34,211,238,0.7)]"
+      className="group relative overflow-hidden w-full flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-xl border border-cyan-400/15 bg-[linear-gradient(160deg,rgb(var(--cloth)/0.35),rgba(0,0,0,0.4)_65%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_3px_0_rgba(0,0,0,0.45)] hover:border-cyan-400/40 hover:shadow-[0_0_16px_rgba(232,201,143,0.2)] active:translate-y-px text-left transition-[border-color,box-shadow,transform] before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-cyan-400 before:shadow-[0_0_10px_rgba(232,201,143,0.7)]"
     >
       <PlayerAvatar
         name={row.playerName}
@@ -237,12 +237,12 @@ export default function ChipRequestsPanel({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full rounded-xl border border-cyan-400/45 bg-[linear-gradient(180deg,rgba(34,211,238,0.18),rgba(34,211,238,0.06))] px-3 min-h-11 py-2 text-sm font-bold flex items-center justify-between gap-2 shrink-0 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
+        className="w-full rounded-xl border border-cyan-400/45 bg-[linear-gradient(180deg,rgba(232,201,143,0.18),rgba(232,201,143,0.06))] px-3 min-h-11 py-2 text-sm font-bold flex items-center justify-between gap-2 shrink-0 text-cyan-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_3px_0_rgba(0,0,0,0.5)] hover:border-cyan-400/70 hover:shadow-[0_0_20px_rgba(232,201,143,0.3)] active:translate-y-px transition-[border-color,box-shadow,transform]"
       >
         <span className="flex items-center gap-2 text-sm">
           <span aria-hidden className="relative flex w-2 h-2 shrink-0">
             <span className="absolute inset-0 rounded-full bg-cyan-400 animate-ping opacity-70" />
-            <span className="relative w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
+            <span className="relative w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(232,201,143,0.9)]" />
           </span>
           <Coins size={14} />
           {requests.length === 1 ? "1 count to check" : `${requests.length} counts to check`}
@@ -262,7 +262,7 @@ export default function ChipRequestsPanel({
                 {hostHasCounted && (
                   <p
                     role="status"
-                    className={`flex items-center justify-center gap-2 text-base font-black ${matches ? "text-[#39FF14]" : "text-amber-300"}`}
+                    className={`flex items-center justify-center gap-2 text-base font-black ${matches ? "text-[#7DFF62]" : "text-amber-300"}`}
                   >
                     {matches ? <CheckCircle2 size={18} aria-hidden="true" /> : <AlertTriangle size={18} aria-hidden="true" />}
                     {matches ? "You both got the same" : "Not the same yet"}
@@ -309,7 +309,7 @@ export default function ChipRequestsPanel({
                   {claimedCounts ? (
                     <>
                       <b className="font-black text-white">{selected.playerName}</b> says{" "}
-                      <b className="font-black tabular-nums text-[#39FF14]">{formatMoneyPence(selected.claimedTotalPence)}</b>
+                      <b className="font-black tabular-nums text-[#7DFF62]">{formatMoneyPence(selected.claimedTotalPence)}</b>
                       <span className="block text-sm">{describeChipBreakdown(chipSet, claimedCounts)}</span>
                     </>
                   ) : claimedGiving && claimedReceiving ? (

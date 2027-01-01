@@ -10,7 +10,7 @@
 
 import Link from "@/lib/groups/nav";
 import type { CSSProperties } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import RankMedal from "@/components/RankMedal";
 import Picture from "@/components/Picture";
 import { SkeletonCard } from "@/components/Skeleton";
@@ -55,17 +55,17 @@ export default function SeasonRace({
       <Link
         href={`/leaderboards?season=${season.id}`}
         aria-label={`Season race, ${season.label}. Open the standings.`}
-        className="group relative block overflow-hidden backdrop-blur-xl border border-yellow-400/20 hover:border-yellow-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_24px_rgba(250,204,21,0.25),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#39FF14]/60"
+        className="group relative block overflow-hidden backdrop-blur-xl border border-yellow-400/20 hover:border-yellow-400/50 shadow-[0_4px_20px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_0_24px_rgba(232,201,143,0.25),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-4 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DFF62]/60"
         style={{
           background:
-            "radial-gradient(120% 90% at 0% 0%, rgba(250,204,21,0.12) 0%, rgba(250,204,21,0.03) 45%, transparent 70%), linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))",
+            "radial-gradient(120% 90% at 0% 0%, rgba(232,201,143,0.12) 0%, rgba(232,201,143,0.03) 45%, transparent 70%), linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))",
         }}
       >
         {/* Gold foil edge along the top, matching the award plaques */}
         <div
           aria-hidden
           className="absolute top-0 inset-x-0 h-[2px] pointer-events-none"
-          style={{ background: "linear-gradient(90deg, transparent, rgba(250,204,21,0.9) 30%, rgba(255,255,255,0.85) 50%, rgba(250,204,21,0.9) 70%, transparent)" }}
+          style={{ background: "linear-gradient(90deg, transparent, rgba(232,201,143,0.9) 30%, rgba(255,255,255,0.85) 50%, rgba(232,201,143,0.9) 70%, transparent)" }}
         />
         <div className="relative flex items-center gap-2 mb-2">
           <span aria-hidden className="-my-2 -ml-1.5 w-14 min-[400px]:w-[68px] shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
@@ -83,7 +83,7 @@ export default function SeasonRace({
         {/* How far through the quarter we are */}
         <div aria-hidden className="relative h-1 rounded-full bg-white/10 overflow-hidden mb-3">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-yellow-400/60 to-yellow-300 shadow-[0_0_8px_rgba(250,204,21,0.6)]"
+            className="h-full rounded-full bg-gradient-to-r from-yellow-400/60 to-yellow-300 shadow-[0_0_8px_rgba(232,201,143,0.6)]"
             style={{ width: `${elapsedPct}%` }}
           />
         </div>
@@ -99,10 +99,10 @@ export default function SeasonRace({
               </span>
               <span className="flex-1 min-w-0 truncate font-bold">{row.player}</span>
               {i === 0 && row.eligible && row.net > 0 && (
-                <span className="text-sm font-black text-[#39FF14]">Leading</span>
+                <span className="text-sm font-black text-[#7DFF62]">Leading</span>
               )}
               <span
-                className={`font-black tabular-nums ${row.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}
+                className={`font-black tabular-nums ${row.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}
               >
                 {formatMoney(row.net, { signed: true })}
               </span>

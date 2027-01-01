@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, MessageCircle } from "lucide-react";
+import { Copy, MessageCircle } from "@/components/icons";
 import { toast } from "sonner";
 import { whatsappShareUrl } from "@/lib/calendar-share";
 import { showCode } from "@/lib/groups/joining";
@@ -36,7 +36,7 @@ export default function StartCodes({ codes: first, site }: { codes: StartCode[];
         <label htmlFor="code-for" className="block text-base font-extrabold">Who&apos;s it for?</label>
         <div className="mt-2.5 flex gap-2.5">
           <input id="code-for" value={note} maxLength={60} onChange={(e) => setNote(e.target.value)} placeholder="So you can tell them apart" autoComplete="off" className={`${BOX} min-w-0 flex-1`} />
-          <button type="submit" disabled={busy} className={`${SMALL} min-h-[50px] !border-transparent !bg-[#39FF14] !text-[#04140a]`}>Make one</button>
+          <button type="submit" disabled={busy} className={`${SMALL} min-h-[50px] !border-transparent !bg-[#7DFF62] !text-[#04140a]`}>Make one</button>
         </div>
       </form>
       <ul className="mt-3.5 grid gap-3">

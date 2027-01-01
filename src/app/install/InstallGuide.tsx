@@ -30,7 +30,7 @@ import {
   SquarePlus,
   TabletSmartphone,
   type LucideProps,
-} from "lucide-react";
+} from "@/components/icons";
 import { toast } from "sonner";
 import {
   copySiteLink,
@@ -229,7 +229,7 @@ export default function InstallGuide() {
   const iphoneSteps = browser ? iphoneBrowserSteps(browser) : IPHONE_STEPS;
 
   return (
-    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5 safe-pb">
+    <main className="flex-1 md:min-h-0 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5 safe-pb">
       <div className="max-w-3xl mx-auto pb-8">
         <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-6" />
         {/* Hero */}
@@ -244,7 +244,7 @@ export default function InstallGuide() {
             />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-black text-[#39FF14]">
+            <p className="text-sm font-black text-[#7DFF62]">
               Install
             </p>
             <h1 className="text-2xl md:text-4xl font-black tracking-tight leading-none mt-1">
@@ -297,16 +297,16 @@ export default function InstallGuide() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut", delay: 0.2 }}
           aria-labelledby="install-notifications"
-          className="relative mt-4 overflow-hidden rounded-2xl border border-[#39FF14]/30 bg-white/5 backdrop-blur-xl p-5 md:p-6 shadow-[0_0_40px_rgba(57,255,20,0.08)]"
+          className="relative mt-4 overflow-hidden rounded-2xl border border-[#7DFF62]/30 bg-white/5 backdrop-blur-xl p-5 md:p-6 shadow-[0_0_40px_rgba(57,255,20,0.08)]"
         >
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-br from-[#39FF14]/10 via-transparent to-cyan-400/5 pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-br from-[#7DFF62]/10 via-transparent to-cyan-400/5 pointer-events-none"
           />
           <div className="relative">
             <div className="flex items-center gap-3 mb-3">
-              <div className="p-2.5 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/10 shrink-0">
-                <BellRing className="text-[#39FF14]" size={20} />
+              <div className="p-2.5 rounded-xl border border-[#7DFF62]/30 bg-[#7DFF62]/10 shrink-0">
+                <BellRing className="text-[#7DFF62]" size={20} />
               </div>
               <div className="min-w-0">
                 <h2
@@ -327,7 +327,7 @@ export default function InstallGuide() {
                 <div className="mt-5">
                   <Link
                     href="/account"
-                    className="inline-flex items-center justify-center gap-1.5 min-h-12 px-6 rounded-xl bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-12 px-6 rounded-xl bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
                   >
                     Notification settings
                     <ArrowRight size={14} />
@@ -362,7 +362,7 @@ export default function InstallGuide() {
                   className="flex items-center gap-2"
                 >
                   <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-xs font-bold text-white/85">
-                    <step.icon size={14} className="text-[#39FF14]" aria-hidden="true" />
+                    <step.icon size={14} className="text-[#7DFF62]" aria-hidden="true" />
                     {step.label}
                   </span>
                   {i < NOTIFICATION_FLOW.length - 1 && (
@@ -375,7 +375,7 @@ export default function InstallGuide() {
             <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
               <Link
                 href="/account"
-                className="inline-flex items-center justify-center gap-1.5 min-h-12 px-6 rounded-xl bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                className="inline-flex items-center justify-center gap-1.5 min-h-12 px-6 rounded-xl bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
               >
                 Go to Me
                 <ArrowRight size={14} />
@@ -423,17 +423,17 @@ function PlatformSwitch({
                 compact ? "min-h-14 px-3 py-3 text-base" : "min-h-32 flex-col px-3 py-6 text-xl"
               } ${
                 active
-                  ? "border-[#39FF14]/50 bg-[#39FF14]/15 text-[#39FF14] shadow-[0_0_30px_rgba(57,255,20,0.18)]"
+                  ? "border-[#7DFF62]/50 bg-[#7DFF62]/15 text-[#7DFF62] shadow-[0_0_30px_rgba(57,255,20,0.18)]"
                   : "border-white/10 bg-white/5 text-white/70 hover:border-white/25 hover:text-white"
               }`}
             >
-              <p.icon size={compact ? 20 : 32} className="text-[#39FF14]" aria-hidden="true" />
+              <p.icon size={compact ? 20 : 32} className="text-[#7DFF62]" aria-hidden="true" />
               <span>{p.label}</span>
               {!compact && (
                 <span className="text-sm font-semibold text-white/65">{p.hint}</span>
               )}
               {detected === p.id && !compact && (
-                <span className="absolute top-2 right-2 text-xs font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5">
+                <span className="absolute top-2 right-2 text-xs font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded px-1.5 py-0.5">
                   This one
                 </span>
               )}
@@ -455,7 +455,7 @@ function OneTapInstall() {
       onClick={runInstallPrompt}
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="mb-5 flex w-full min-h-14 items-center justify-center gap-2 rounded-xl bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+      className="mb-5 flex w-full min-h-14 items-center justify-center gap-2 rounded-xl bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-base transition-all hover:shadow-[0_0_20px_rgba(57,255,20,0.4)]"
     >
       <Download size={18} aria-hidden="true" />
       Install app
@@ -490,7 +490,7 @@ function PlatformPanel({
       transition={{ duration: 0.3, ease: "easeOut" }}
       className={`relative rounded-2xl border bg-white/5 backdrop-blur-xl p-5 md:p-6 ${
         thisDevice
-          ? "border-[#39FF14]/40 shadow-[0_0_30px_rgba(57,255,20,0.12)]"
+          ? "border-[#7DFF62]/40 shadow-[0_0_30px_rgba(57,255,20,0.12)]"
           : "border-white/10"
       }`}
     >
@@ -504,7 +504,7 @@ function PlatformPanel({
           </h2>
         </div>
         {thisDevice && (
-          <span className="text-sm font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded px-1.5 py-0.5 shrink-0">
+          <span className="text-sm font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded px-1.5 py-0.5 shrink-0">
             This device
           </span>
         )}
@@ -522,10 +522,10 @@ function PlatformPanel({
             className="flex items-start gap-3"
           >
             <div className="relative shrink-0">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/10 text-[#39FF14]">
+              <span className="flex items-center justify-center w-10 h-10 rounded-xl border border-[#7DFF62]/30 bg-[#7DFF62]/10 text-[#7DFF62]">
                 <step.icon size={18} aria-hidden="true" />
               </span>
-              <span className="absolute -top-1.5 -left-1.5 flex items-center justify-center w-5 h-5 rounded-full border border-[#39FF14]/50 bg-[#0E1117] font-mono text-xs font-black text-[#39FF14]">
+              <span className="absolute -top-1.5 -left-1.5 flex items-center justify-center w-5 h-5 rounded-full border border-[#7DFF62]/50 bg-[#070909] font-mono text-xs font-black text-[#7DFF62]">
                 {i + 1}
               </span>
             </div>
@@ -587,8 +587,8 @@ const BANNERS: Partial<Record<InstallEnvironment, Banner>> = {
     icon: CircleCheck,
     title: "You're in the app",
     body: "Last step: turn on notifications so you get game-weekend reminders.",
-    tone: "border-[#39FF14]/40 bg-[#39FF14]/10",
-    iconTone: "text-[#39FF14]",
+    tone: "border-[#7DFF62]/40 bg-[#7DFF62]/10",
+    iconTone: "text-[#7DFF62]",
   },
   "ios-in-app": {
     icon: Compass,
@@ -681,7 +681,7 @@ function StatusBanner({
       {env === "installed" ? (
         <Link
           href="/account"
-          className="inline-flex items-center justify-center gap-1 text-sm font-black text-[#39FF14] shrink-0"
+          className="inline-flex items-center justify-center gap-1 text-sm font-black text-[#7DFF62] shrink-0"
         >
           Account
           <ArrowRight size={14} />

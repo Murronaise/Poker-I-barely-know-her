@@ -7,7 +7,7 @@
 // after RLS filtering, so the totals are zero and we suppress).
 
 import { useEffect, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Wallet } from "@/components/icons";
 import Link from "@/lib/groups/nav";
 import { hostHere } from "@/lib/groups/settings";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -102,12 +102,12 @@ export default function AdminLedgerSummary({ games }: { games?: HistoricalGame[]
         <div className={`flex items-center gap-3 sm:gap-6 flex-wrap ${hidden}`}>
           {inPence > 0 && (
             <div className="flex items-center gap-1.5">
-              <ArrowDownLeft size={14} className="text-[#39FF14]" />
+              <ArrowDownLeft size={14} className="text-[#7DFF62]" />
               <div>
                 <p className="text-sm font-bold text-white/70">
                   {hosts ? "They owe you" : "To come in"}
                 </p>
-                <p className="text-base md:text-lg font-black text-[#39FF14] tabular-nums">
+                <p className="text-base md:text-lg font-black text-[#7DFF62] tabular-nums">
                   {formatPence(inPence)}
                   <span className="text-white/60 font-medium text-xs ml-1.5">
                     · {inCount}

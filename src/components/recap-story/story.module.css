@@ -18,8 +18,8 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #0e1117;
-  color: #fafafa;
+  background: #070909;
+  color: #FBF2E0;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -70,7 +70,7 @@
   font-size: 13px;
   font-weight: 700;
   color: #ffffffd9;
-  text-shadow: 0 1px 6px #0e1117;
+  text-shadow: 0 1px 6px #070909;
 }
 .topBar div {
   display: flex;
@@ -97,11 +97,11 @@
 }
 .topBar button:focus-visible,
 .cta:focus-visible {
-  outline: 3px solid #22d3ee;
+  outline: 3px solid #E8C98F;
   outline-offset: -3px;
 }
 .tap:focus-visible {
-  outline: 3px solid #22d3ee;
+  outline: 3px solid #E8C98F;
   outline-offset: -8px;
   border-radius: 16px;
 }
@@ -130,18 +130,18 @@
   margin-top: 14px;
   font-size: 17px;
   line-height: 1.45;
-  color: #c4cad5;
+  color: #C9C4B8;
 }
 .sub {
   margin-top: 2px;
   font-size: 15px;
-  color: #c4cad5;
+  color: #C9C4B8;
 }
 .up {
-  color: #39ff14 !important;
+  color: #7DFF62 !important;
 }
 .down {
-  color: #ff6467 !important;
+  color: #FF6F61 !important;
 }
 .rows {
   margin-top: 20px;
@@ -157,7 +157,7 @@
 .rows dt {
   min-width: 0;
   font-size: 16px;
-  color: #c4cad5;
+  color: #C9C4B8;
 }
 .rows dd {
   flex: none;
@@ -175,7 +175,7 @@
 .coverGlow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 30%, #14532d 0, #0e1117 68%);
+  background: radial-gradient(circle at 50% 30%, #14532d 0, #070909 68%);
 }
 .fan {
   position: absolute;
@@ -191,7 +191,7 @@
   translate: -50% -50%;
   border-radius: 50%;
   overflow: hidden;
-  border: 3px solid #0e1117;
+  border: 3px solid #070909;
   box-shadow: 0 0 0 2px #39ff14aa;
 }
 .fan img,
@@ -234,20 +234,20 @@
 .stacks small {
   font-size: 12px;
   white-space: nowrap;
-  color: #c4cad5;
+  color: #C9C4B8;
 }
 .stacks i {
   display: block;
   height: calc(var(--h) * var(--full));
   margin: 5px 0 7px;
   border-radius: 4px;
-  background: repeating-linear-gradient(0deg, #0e1117 0 2px, #8b95a7 2px 11px);
+  background: repeating-linear-gradient(0deg, #070909 0 2px, #8b95a7 2px 11px);
 }
 .stacks .top1 i {
-  background: repeating-linear-gradient(0deg, #0e1117 0 2px, #39ff14 2px 11px);
+  background: repeating-linear-gradient(0deg, #070909 0 2px, #7DFF62 2px 11px);
 }
 .stacks .top1 b {
-  color: #39ff14;
+  color: #7DFF62;
 }
 .dense {
   gap: 2px;
@@ -281,11 +281,11 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, #0e1117b0 0, #0e111700 22%, #0e111700 38%, #0e1117e8 61%, #0e1117 68%),
+    linear-gradient(180deg, #0e1117b0 0, #0e111700 22%, #0e111700 38%, #0e1117e8 61%, #070909 68%),
     linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, transparent), transparent 60%);
 }
 .tintShort {
-  background: linear-gradient(180deg, #0e1117b0 0, #0e111700 22%, #0e1117 57%);
+  background: linear-gradient(180deg, #0e1117b0 0, #0e111700 22%, #070909 57%);
 }
 .awardTitle {
   font-size: 17px;
@@ -329,7 +329,7 @@
   padding: 0 24px;
   background:
     radial-gradient(circle at 50% 110%, color-mix(in srgb, var(--c) 38%, transparent), transparent 65%),
-    #0e1117;
+    #070909;
 }
 .teaseTitle {
   font-size: 58px;
@@ -342,7 +342,7 @@
 .teaseNext {
   font-size: 17px;
   font-weight: 700;
-  color: #c4cad5;
+  color: #C9C4B8;
 }
 
 /* Award pictures */
@@ -373,7 +373,7 @@
   border: 2px dashed #ffffff40;
 }
 .pips .on {
-  border: 4px dashed #0e1117;
+  border: 4px dashed #070909;
   background: var(--c);
   box-shadow: 0 0 0 2px var(--c);
 }
@@ -461,7 +461,7 @@
   border-radius: 12px 12px 0 0;
   border-top: 3px solid var(--m);
   color: var(--m);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--m) 48%, #0e1117), #0e1117);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m) 48%, #070909), #070909);
 }
 .podium li[data-place="1"] > span {
   height: 136px;
@@ -484,7 +484,7 @@
   font-weight: 800;
 }
 .ctaMain {
-  background: #39ff14;
+  background: #7DFF62;
   color: #07120a;
 }
 .ctaAlt {

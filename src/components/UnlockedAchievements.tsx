@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Award, Sparkles } from "lucide-react";
+import { Award, Sparkles } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import AchievementBurst from "@/components/AchievementBurst";
 import BadgePopup from "@/components/BadgePopup";
@@ -151,7 +151,7 @@ export default function UnlockedAchievements({
     <section className="mt-8" aria-labelledby="earned-tonight">
       {burst && <AchievementBurst onDone={() => setBurst(false)} />}
       <div className="flex items-center gap-3 mb-4">
-        <div className="p-2.5 bg-yellow-400/10 rounded-xl border border-yellow-400/30 shrink-0 shadow-[0_0_20px_rgba(250,204,21,0.2)]">
+        <div className="p-2.5 bg-yellow-400/10 rounded-xl border border-yellow-400/30 shrink-0 shadow-[0_0_20px_rgba(232,201,143,0.2)]">
           <Sparkles className="text-yellow-400" size={20} />
         </div>
         <div>

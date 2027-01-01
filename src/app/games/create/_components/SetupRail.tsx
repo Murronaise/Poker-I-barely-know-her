@@ -41,7 +41,7 @@ export default function SetupRail({
         ))}
       </ol>
       <span
-        className={`font-mono text-xs md:text-sm font-black tabular-nums shrink-0 ${all ? "text-[#39FF14]" : "text-white/60"}`}
+        className={`font-mono text-xs md:text-sm font-black tabular-nums shrink-0 ${all ? "text-[#7DFF62]" : "text-white/60"}`}
       >
         {done}/{steps.length}
       </span>

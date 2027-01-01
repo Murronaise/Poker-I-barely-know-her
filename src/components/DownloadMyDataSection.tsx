@@ -7,7 +7,7 @@
 
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
-import { Download } from "lucide-react";
+import { Download } from "@/components/icons";
 import { plainError } from "@/lib/plain-error";
 
 export default function DownloadMyDataSection() {
@@ -56,7 +56,7 @@ export default function DownloadMyDataSection() {
         type="button"
         onClick={download}
         disabled={busy}
-        className="bg-[#39FF14]/10 hover:bg-[#39FF14]/20 border border-[#39FF14]/50 text-[#39FF14] font-black text-[15px] min-h-12 px-5 rounded-xl transition-colors flex items-center gap-2 disabled:opacity-50"
+        className="bg-[#7DFF62]/10 hover:bg-[#7DFF62]/20 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-[15px] min-h-12 px-5 rounded-xl transition-colors flex items-center gap-2 disabled:opacity-50"
       >
         <Download size={16} aria-hidden="true" />
         {busy ? "Preparing…" : "Download my data"}

@@ -3,7 +3,7 @@
 import { askSite } from "@/lib/groups/ask-site";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Lock, ShieldAlert, ShieldCheck, ShieldOff } from "lucide-react";
+import { Lock, ShieldAlert, ShieldCheck, ShieldOff } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { plainError } from "@/lib/plain-error";
 
@@ -70,9 +70,9 @@ export default function AdminRolesList({
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[#39FF14]/20 bg-[#39FF14]/5 px-4 py-3">
+        <div className="rounded-xl border border-[#7DFF62]/20 bg-[#7DFF62]/5 px-4 py-3">
           <p className="text-xs font-bold text-white/65">Hosts</p>
-          <p className="mt-1 text-2xl font-black tabular-nums text-[#39FF14]">
+          <p className="mt-1 text-2xl font-black tabular-nums text-[#7DFF62]">
             {adminCount}
           </p>
         </div>
@@ -105,9 +105,9 @@ export default function AdminRolesList({
                   aria-hidden="true"
                   className={`absolute inset-y-3 left-0 w-0.5 rounded-full ${
                     confirming
-                      ? "bg-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.7)]"
+                      ? "bg-yellow-400 shadow-[0_0_8px_rgba(232,201,143,0.7)]"
                       : r.isAdmin
-                        ? "bg-[#39FF14]/70"
+                        ? "bg-[#7DFF62]/70"
                         : "bg-transparent"
                   }`}
                 />
@@ -125,7 +125,7 @@ export default function AdminRolesList({
                     <p className="text-sm text-white/60">{joined ? `Joined ${joined}` : "Player account"}</p>
                   </div>
                   {r.isAdmin ? (
-                    <span className="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-black border text-[#39FF14] bg-[#39FF14]/10 border-[#39FF14]/30">
+                    <span className="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-black border text-[#7DFF62] bg-[#7DFF62]/10 border-[#7DFF62]/30">
                       <ShieldCheck size={13} aria-hidden="true" /> Host
                     </span>
                   ) : (
@@ -135,7 +135,7 @@ export default function AdminRolesList({
                         onClick={() => setPending({ userId: r.userId, makeAdmin: true })}
                         disabled={busy}
                         aria-label={`Make ${r.playerName} a host`}
-                        className="shrink-0 min-h-11 rounded-xl border border-[#39FF14]/30 bg-[#39FF14]/5 px-4 text-sm font-black text-[#39FF14] transition-colors hover:bg-[#39FF14]/15"
+                        className="shrink-0 min-h-11 rounded-xl border border-[#7DFF62]/30 bg-[#7DFF62]/5 px-4 text-sm font-black text-[#7DFF62] transition-colors hover:bg-[#7DFF62]/15"
                       >
                         Make a host
                       </button>
@@ -168,8 +168,8 @@ export default function AdminRolesList({
                         disabled={busy}
                         className={`min-h-11 px-4 py-2.5 rounded-xl font-black text-sm disabled:opacity-50 ${
                           confirming.makeAdmin
-                            ? "bg-[#39FF14] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)]"
-                            : "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.35)]"
+                            ? "bg-[#7DFF62] text-black shadow-[0_0_16px_rgba(57,255,20,0.35)]"
+                            : "bg-red-500 text-white shadow-[0_0_16px_rgba(255,111,97,0.35)]"
                         }`}
                       >
                         {busy ? "Saving…" : confirming.makeAdmin ? "Yes, make them a host" : "Yes, stop them"}

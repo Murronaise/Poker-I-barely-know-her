@@ -5,7 +5,7 @@
 // they're not logged in, this browser can't get alerts, or the database isn't ready.
 
 import { useEffect, useState } from "react";
-import { BellRing } from "lucide-react";
+import { BellRing } from "@/components/icons";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { usePushStatus } from "@/lib/use-push-status";
@@ -80,15 +80,15 @@ export default function BlindAlertSwitch({ gameId, compact = false }: { gameId: 
       aria-checked={on}
       disabled={busy}
       onClick={() => void flip()}
-      className={`flex w-full items-center gap-3 text-left text-white disabled:opacity-60 ${compact ? "mt-2 min-h-12" : "min-h-14 rounded-2xl border border-white/15 bg-[#11151c]/95 px-4 py-3 transition-colors hover:border-cyan-300/40"}`}
+      className={`flex w-full items-center gap-3 text-left text-white disabled:opacity-60 ${compact ? "mt-2 min-h-12" : "min-h-14 rounded-2xl border border-white/15 bg-[#15171A]/95 px-4 py-3 transition-colors hover:border-cyan-300/40"}`}
     >
-      {!compact && <BellRing size={20} aria-hidden className={`shrink-0 ${on ? "text-[#39FF14]" : "text-white/60"}`} />}
+      {!compact && <BellRing size={20} aria-hidden className={`shrink-0 ${on ? "text-[#7DFF62]" : "text-white/60"}`} />}
       <span className="min-w-0 flex-1">
         <b className={`block leading-tight ${compact ? "text-[15px]" : "text-base"}`}>{compact ? "Buzz this phone too" : "Tell me when the blinds go up"}</b>
         <span className="mt-0.5 block text-sm leading-snug text-white/65">{on ? "They're on your lock screen, and it buzzes when they go up" : "Works even when it's locked. This game only."}</span>
       </span>
-      <span aria-hidden className={`relative shrink-0 rounded-full border transition-colors ${compact ? "h-6 w-10" : "h-7 w-12"} ${on ? "border-[#39FF14]/60 bg-[#39FF14]/30" : "border-white/15 bg-white/10"}`}>
-        <span className={`absolute top-0.5 rounded-full transition-all ${compact ? "h-4.5 w-4.5" : "h-5.5 w-5.5"} ${on ? `${compact ? "left-[18px]" : "left-[1.35rem]"} bg-[#39FF14]` : "left-0.5 bg-white/50"}`} />
+      <span aria-hidden className={`relative shrink-0 rounded-full border transition-colors ${compact ? "h-6 w-10" : "h-7 w-12"} ${on ? "border-[#7DFF62]/60 bg-[#7DFF62]/30" : "border-white/15 bg-white/10"}`}>
+        <span className={`absolute top-0.5 rounded-full transition-all ${compact ? "h-4.5 w-4.5" : "h-5.5 w-5.5"} ${on ? `${compact ? "left-[18px]" : "left-[1.35rem]"} bg-[#7DFF62]` : "left-0.5 bg-white/50"}`} />
       </span>
     </button>
   );

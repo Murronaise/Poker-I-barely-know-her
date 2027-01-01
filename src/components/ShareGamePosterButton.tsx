@@ -19,7 +19,7 @@
 
 import { askSite } from "@/lib/groups/ask-site";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, Send } from "lucide-react";
+import { Loader2, Send } from "@/components/icons";
 import { toast } from "sonner";
 import { buildResultsCaption } from "@/lib/game-share";
 import { posterVersion } from "@/lib/poster-version";

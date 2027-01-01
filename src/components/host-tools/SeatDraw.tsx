@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Armchair, Shuffle, X } from "lucide-react";
+import { Armchair, Shuffle, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { dealerOrder, type SeatDraw } from "@/lib/seat-draw";
 import { playSound } from "@/lib/sound-pack";
@@ -102,7 +102,7 @@ export function SeatDrawReveal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[110] bg-black/90 backdrop-blur-md flex flex-col items-center overflow-y-auto px-4 py-6 md:px-10 md:py-8 text-[#FAFAFA]"
+      className="fixed inset-0 z-[110] bg-black/90 backdrop-blur-md flex flex-col items-center overflow-y-auto px-4 py-6 md:px-10 md:py-8 text-[#FBF2E0]"
       onClick={onClose}
     >
       <div className="w-full max-w-6xl flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
@@ -168,10 +168,10 @@ export function SeatDrawReveal({
                     avatarUrl={avatarOf(players, name)}
                     size={84}
                     className={`rounded-full border-4 ${
-                      isDealer ? "border-white shadow-[0_0_30px_rgba(255,255,255,0.5)]" : "border-[#39FF14]/50"
+                      isDealer ? "border-white shadow-[0_0_30px_rgba(255,255,255,0.5)]" : "border-[#7DFF62]/50"
                     }`}
                   />
-                  <span className="absolute -bottom-2 -left-3 w-9 h-9 rounded-full bg-[#0E1117] border-2 border-[#39FF14] text-[#39FF14] font-black text-lg flex items-center justify-center tabular-nums">
+                  <span className="absolute -bottom-2 -left-3 w-9 h-9 rounded-full bg-[#070909] border-2 border-[#7DFF62] text-[#7DFF62] font-black text-lg flex items-center justify-center tabular-nums">
                     {i + 1}
                   </span>
                   {isDealer && (
@@ -205,7 +205,7 @@ export function SeatDrawReveal({
             {order.map((name, i) => (
               <li key={name} className="flex items-center gap-2 text-base md:text-2xl font-black">
                 <span className={i === 0 ? "text-white" : "text-white/70"}>
-                  <span className="text-[#39FF14]/70 tabular-nums mr-1">{i + 1}.</span>
+                  <span className="text-[#7DFF62]/70 tabular-nums mr-1">{i + 1}.</span>
                   {name}
                 </span>
                 {i < order.length - 1 && <span className="text-white/20">→</span>}
@@ -229,7 +229,7 @@ export function SeatDrawReveal({
             </button>
             <button
               onClick={onClose}
-              className="min-h-12 px-8 rounded-xl bg-[#39FF14]/15 border border-[#39FF14]/50 text-[#39FF14] font-black hover:bg-[#39FF14]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all text-base"
+              className="min-h-12 px-8 rounded-xl bg-[#7DFF62]/15 border border-[#7DFF62]/50 text-[#7DFF62] font-black hover:bg-[#7DFF62]/25 hover:shadow-[0_0_20px_rgba(57,255,20,0.4)] transition-all text-base"
             >
               Done
             </button>
@@ -247,7 +247,7 @@ export function SeatingCard({ draw, players }: { draw: SeatDraw; players: Avatar
     <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
       <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
         <h2 className="text-lg md:text-xl font-black tracking-tight text-white/70 flex items-center gap-2">
-          <Armchair size={16} className="text-[#39FF14]/80" /> Seats
+          <Armchair size={16} className="text-[#7DFF62]/80" /> Seats
         </h2>
         <span className="text-sm font-bold text-white/70">
           First deal: {draw.seats[draw.dealerSeat]}
@@ -256,7 +256,7 @@ export function SeatingCard({ draw, players }: { draw: SeatDraw; players: Avatar
       <ol className="grid grid-cols-2 gap-1 p-2">
         {draw.seats.map((name, i) => (
           <li key={name} className="flex items-center gap-2 px-2 py-1.5 rounded-lg min-w-0">
-            <span className="w-6 h-6 rounded-full border border-[#39FF14]/60 text-[#39FF14] text-xs font-black flex items-center justify-center tabular-nums shrink-0">
+            <span className="w-6 h-6 rounded-full border border-[#7DFF62]/60 text-[#7DFF62] text-xs font-black flex items-center justify-center tabular-nums shrink-0">
               {i + 1}
             </span>
             <PlayerAvatar

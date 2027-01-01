@@ -14,7 +14,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeftRight, ArrowUp, Crown, Plus, Star, Undo2, X } from "lucide-react";
+import { ArrowLeftRight, ArrowUp, Crown, Plus, Star, Undo2, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { nightHandValue, sameNightHand, theirHand, type NightHand } from "@/lib/hand-of-the-night";
 import { cardKey, describeHand, rankLabel, suitSymbol, type Card, type Suit } from "@/lib/poker-hand";
@@ -230,7 +230,7 @@ export default function WhoWinsSheet({
               className={`${PILL} shrink-0 ${PILL_OFF}`}
             >
               {draft.variant === "omaha" ? "Omaha" : "Hold'em"}
-              <ArrowLeftRight size={13} aria-hidden className="text-[#39FF14]/80" />
+              <ArrowLeftRight size={13} aria-hidden className="text-[#7DFF62]/80" />
             </button>
           )}
           {started && target && <DockButton onClick={clear}>Clear</DockButton>}
@@ -263,7 +263,7 @@ export default function WhoWinsSheet({
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, transition: { duration: 0 } }}
                   transition={{ type: "spring", damping: 18, stiffness: 300 }}
-                  className="mb-2 rounded-2xl border border-[#39FF14]/45 bg-[radial-gradient(ellipse_at_20%_0%,rgba(57,255,20,0.2),rgba(57,255,20,0.05)_60%)] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_24px_rgba(57,255,20,0.18)]"
+                  className="mb-2 rounded-2xl border border-[#7DFF62]/45 bg-[radial-gradient(ellipse_at_20%_0%,rgba(57,255,20,0.2),rgba(57,255,20,0.05)_60%)] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_24px_rgba(57,255,20,0.18)]"
                 >
                   <div className="flex items-center gap-3">
                     <span className="relative shrink-0">
@@ -274,7 +274,7 @@ export default function WhoWinsSheet({
                             name={w.name}
                             avatarUrl={pictureOf(w.name)}
                             size={54}
-                            className="ring-2 ring-[#39FF14] shadow-[0_0_16px_rgba(57,255,20,0.45)]"
+                            className="ring-2 ring-[#7DFF62] shadow-[0_0_16px_rgba(57,255,20,0.45)]"
                           />
                         ))}
                       </span>
@@ -291,7 +291,7 @@ export default function WhoWinsSheet({
                       )}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[22px] font-black leading-tight text-[#39FF14]">{title}</p>
+                      <p className="text-[22px] font-black leading-tight text-[#7DFF62]">{title}</p>
                       <p className="text-[15px] font-bold leading-snug">{describeHand(winners[0].value)}</p>
                       {reason(verdict) && <p className="text-sm leading-snug text-white/70">{reason(verdict)}</p>}
                     </div>
@@ -375,13 +375,13 @@ export default function WhoWinsSheet({
                     onClick={() => change(addHand(draft, p.name))}
                     className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border py-1 pl-1.5 pr-2.5 text-sm font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_2px_0_rgba(0,0,0,0.45)] transition-colors active:translate-y-px ${
                       !target && draft.hands.length < 2
-                        ? "border-[#39FF14]/45 bg-[#39FF14]/10 text-white hover:bg-[#39FF14]/20"
+                        ? "border-[#7DFF62]/45 bg-[#7DFF62]/10 text-white hover:bg-[#7DFF62]/20"
                         : "border-white/10 bg-black/40 text-white/80 hover:border-white/25 hover:text-white"
                     }`}
                   >
                     <PlayerAvatar name={p.name} avatarUrl={p.avatar_url} size={28} />
                     {p.name}
-                    <Plus size={14} strokeWidth={3} aria-hidden className="text-[#39FF14]/80" />
+                    <Plus size={14} strokeWidth={3} aria-hidden className="text-[#7DFF62]/80" />
                   </button>
                 ))}
               </div>
@@ -432,7 +432,7 @@ export default function WhoWinsSheet({
             <NextHandButton onClick={clear} />
           ) : (
             <p className="flex h-[60px] items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-black/30 text-[15px] font-semibold text-white/75">
-              <ArrowUp size={18} strokeWidth={3} aria-hidden className="text-[#39FF14]" /> Tap a name
+              <ArrowUp size={18} strokeWidth={3} aria-hidden className="text-[#7DFF62]" /> Tap a name
             </p>
           )}
         </div>
@@ -475,7 +475,7 @@ function ShownRow({
       transition={{ type: "spring", damping: 24, stiffness: 320 }}
       className={`rounded-2xl border px-2.5 py-2 transition-[border-color,background-color] ${
         won
-          ? "border-[#39FF14]/50 bg-[#39FF14]/[0.07]"
+          ? "border-[#7DFF62]/50 bg-[#7DFF62]/[0.07]"
           : looking
             ? "border-white/30 bg-white/[0.06]"
             : "border-white/[0.08] bg-black/35"

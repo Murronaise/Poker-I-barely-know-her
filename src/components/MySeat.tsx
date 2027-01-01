@@ -2,7 +2,7 @@
 
 import Link from "@/lib/groups/nav";
 import type { ReactNode } from "react";
-import { BookOpen, Coins, Repeat, Spade, type LucideIcon } from "lucide-react";
+import { BookOpen, Coins, Repeat, Spade, type LucideIcon } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import type { SpectatorPlayer } from "@/lib/live-spectator";
 import { formatMoney } from "@/lib/money";
@@ -13,7 +13,7 @@ const PLAIN = "border-white/10 bg-black/40 text-white/85 hover:border-white/25 h
 
 function ToolButton({ icon: Icon, onClick, children }: { icon: LucideIcon; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={`${TOOL} border-[#39FF14]/35 bg-[#0b2411]/80 text-[#39FF14] hover:border-[#39FF14]/60`}>
+    <button type="button" onClick={onClick} className={`${TOOL} border-[#7DFF62]/35 bg-[#0b2411]/80 text-[#7DFF62] hover:border-[#7DFF62]/60`}>
       <Icon size={17} aria-hidden="true" className="shrink-0" /> {children}
     </button>
   );
@@ -67,7 +67,7 @@ export default function MySeat({
                 name={player.name}
                 avatarUrl={player.avatarUrl}
                 size={52}
-                className={`shrink-0 rounded-full border border-white/10 ring-2 ${player.status === "in" ? "ring-[#39FF14]/60" : "ring-white/15"}`}
+                className={`shrink-0 rounded-full border border-white/10 ring-2 ${player.status === "in" ? "ring-[#7DFF62]/60" : "ring-white/15"}`}
               />
               <div className="min-w-0">
                 <p className="text-xl font-black leading-tight tracking-tight tabular-nums">{words.headline}</p>
@@ -89,7 +89,7 @@ export default function MySeat({
           </ToolButton>
         )}
         <button type="button" onClick={onHandHelper} className={`${TOOL} ${PLAIN}`}>
-          <Spade size={17} aria-hidden="true" className="shrink-0 text-[#39FF14]" /> Hand helper
+          <Spade size={17} aria-hidden="true" className="shrink-0 text-[#7DFF62]" /> Hand helper
         </button>
         <Link href="/how-it-works#omaha-rules" className={`${TOOL} ${PLAIN}`}>
           <BookOpen size={17} aria-hidden="true" className="shrink-0 text-cyan-300" /> Omaha rules

@@ -5,7 +5,7 @@
 
 import { drawForGroup } from "@/lib/groups/settings-db";
 import Link from "@/lib/groups/nav";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import BackLink from "@/components/BackLink";
 import OwedBoard from "@/components/OwedBoard";
 import { fetchAliasMap } from "@/lib/aliases-db";
@@ -38,7 +38,7 @@ export default async function View({ groupId }: { groupId: string }) {
   const toWinnersPence = toWinners.reduce((sum, b) => sum + b.youOwePence, 0);
 
   return (
-    <main className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(14,17,23,1)_60%)] px-4 py-5 text-[#FAFAFA] md:min-h-0 md:overflow-auto md:px-6 xl:px-12">
+    <main className="relative flex-1 bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.06)_0%,_rgba(7,9,9,1)_60%)] px-4 py-5 text-[#FBF2E0] md:min-h-0 md:overflow-auto md:px-6 xl:px-12">
       <div className="mx-auto max-w-3xl">
         <BackLink fallbackHref="/admin" fallbackLabel="Admin" className="mb-6" />
         {boards.map((b, i) => (
@@ -55,7 +55,7 @@ export default async function View({ groupId }: { groupId: string }) {
         {toWinnersPence > 0 && (
           <Link
             href="/admin/payouts"
-            className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-[15px] font-bold transition-colors hover:border-[#39FF14]/40"
+            className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-[15px] font-bold transition-colors hover:border-[#7DFF62]/40"
           >
             <span className="min-w-0 flex-1">
               {toWinners.every((b) => isMe(b.banker)) ? "You owe winners" : "Winners are still owed"} <span className="tabular-nums text-red-400">{formatMoneyPence(toWinnersPence)}</span>

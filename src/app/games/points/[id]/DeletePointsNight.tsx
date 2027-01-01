@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/components/icons";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { deletePointsNight } from "@/lib/points-nights-db";

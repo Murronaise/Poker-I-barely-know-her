@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Camera, ChevronLeft, ChevronRight, Loader2, Trash2, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Loader2, Trash2, X } from "@/components/icons";
 import { toast } from "sonner";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { FULL_SIDE, MOST_PHOTOS, remakePicture, SMALL_SIDE, type NightPhoto } from "@/lib/night-photos";

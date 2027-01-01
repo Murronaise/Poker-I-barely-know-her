@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
-import { BadgeCheck, Edit2, Trash2, RotateCcw } from "lucide-react";
+import { BadgeCheck, Edit2, Trash2, RotateCcw } from "@/components/icons";
 import { clearGameSettlementDb, notifyGameSettled } from "@/lib/settlements-db";
 import { getLiveGameIdIfFresh } from "@/lib/live-game-store";
 import { softDeleteGame } from "@/lib/soft-delete-db";
@@ -111,7 +111,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
     <>
       <div className="flex items-center flex-wrap gap-2">
         {settled && (
-          <div className="inline-flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-lg bg-[#39FF14]/10 border border-[#39FF14]/30 text-[#39FF14] font-bold text-sm">
+          <div className="inline-flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-lg bg-[#7DFF62]/10 border border-[#7DFF62]/30 text-[#7DFF62] font-bold text-sm">
             <BadgeCheck size={14} />
             Settled
             {isAdmin && !isDeleted && (
@@ -138,7 +138,7 @@ export default function HistoryActions({ gameId, isAdmin, game, requiredPayers, 
                 }}
                 title="Mark everyone as not paid"
                 aria-label="Mark everyone as not paid"
-                className="ml-1 -my-1 inline-flex items-center justify-center w-11 h-11 rounded-md text-[#39FF14]/70 hover:text-white hover:bg-[#39FF14]/20 transition-colors"
+                className="ml-1 -my-1 inline-flex items-center justify-center w-11 h-11 rounded-md text-[#7DFF62]/70 hover:text-white hover:bg-[#7DFF62]/20 transition-colors"
               >
                 <RotateCcw size={16} />
               </button>

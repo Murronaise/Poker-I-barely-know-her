@@ -4,7 +4,7 @@
 // one, and a wait if the name you've picked has played before.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BellRing } from "lucide-react";
+import { BellRing } from "@/components/icons";
 import { toast } from "sonner";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getPushStatus, subscribeToPush } from "@/lib/web-push-client";
@@ -193,7 +193,7 @@ export default function JoinGroup({ code, door, signedIn, waiting, straightIn }:
       {(typing !== null || free.length === 0) && (
         <form className="rise-in mt-5 flex gap-2.5" onSubmit={(e) => { e.preventDefault(); asNew(); }}>
           <input autoFocus={typing !== null} value={typed} maxLength={PLAYER_NAME_MAX} onChange={(e) => { setTyping(e.target.value); setWrong(""); }} aria-label="Your name" placeholder="Your first name" autoComplete="given-name" className={`${BOX} min-w-0 flex-1`} />
-          <button type="submit" disabled={busy} className={`${SMALL} min-h-[50px] !border-0 !bg-[#39FF14] px-5 !text-[#04140a]`}>{busy ? "Joining…" : "Join"}</button>
+          <button type="submit" disabled={busy} className={`${SMALL} min-h-[50px] !border-0 !bg-[#7DFF62] px-5 !text-[#04140a]`}>{busy ? "Joining…" : "Join"}</button>
         </form>
       )}
       {wrong && <p role="alert" className="mt-3 text-[15px] font-bold leading-snug text-red-300">{wrong}</p>}

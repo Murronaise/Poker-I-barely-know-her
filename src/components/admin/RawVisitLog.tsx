@@ -7,7 +7,7 @@
 // and never dominates the page.
 
 import { useState } from "react";
-import { ChevronDown, ListTree } from "lucide-react";
+import { ChevronDown, ListTree } from "@/components/icons";
 import { clockTime, dayAndTime, gameDateKey } from "@/lib/format";
 
 export type RawVisitRow = {

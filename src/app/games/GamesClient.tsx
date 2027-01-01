@@ -15,7 +15,7 @@ import {
   Vote,
   FlaskConical,
   MapPin,
-} from "lucide-react";
+} from "@/components/icons";
 import EmptyNote from "@/components/EmptyNote";
 import { type HistoricalGame } from "@/lib/historical-games";
 import { setGameStoreCache } from "@/lib/game-store";
@@ -176,7 +176,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
 
   return (
     <main
-      className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(14,17,23,1)_60%)] text-[#FAFAFA] px-4 md:px-6 xl:px-12 py-5"
+      className="flex-1 flex flex-col md:min-h-0 md:overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
     >
       <SignedInUserProvider>
       {/* Resume banner for a game already live — same copy/styling as the
@@ -187,7 +187,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
           <div className="pb-4">
           <Link
             href={live.href}
-            className="group flex items-center gap-3 md:gap-4 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-4 md:py-5 transition-all shrink-0 border-red-500/40 bg-red-500/10 hover:border-red-500/70 hover:bg-red-500/15 hover:shadow-[0_0_24px_rgba(239,68,68,0.3)]"
+            className="group flex items-center gap-3 md:gap-4 rounded-2xl border backdrop-blur-xl px-4 md:px-5 py-4 md:py-5 transition-all shrink-0 border-red-500/40 bg-red-500/10 hover:border-red-500/70 hover:bg-red-500/15 hover:shadow-[0_0_24px_rgba(255,111,97,0.3)]"
           >
             <span className="relative flex h-3 w-3 shrink-0" aria-hidden>
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
@@ -260,10 +260,10 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
             ) : (
               <Link href="/games/create" className="w-full sm:w-auto">
                 <button className="w-full relative group overflow-hidden rounded-xl p-[1px]">
-                  <span className="absolute inset-0 bg-gradient-to-r from-[#39FF14] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
-                  <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#39FF14]/50 transition-colors">
-                    <Plus className="text-[#39FF14]" size={18} />
-                    <span className="font-bold text-base text-white group-hover:text-[#39FF14] transition-colors">
+                  <span className="absolute inset-0 bg-gradient-to-r from-[#7DFF62] to-cyan-400 rounded-xl opacity-70 group-hover:opacity-100 transition-opacity blur-sm"></span>
+                  <div className="relative bg-black/50 backdrop-blur-xl px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 border border-white/10 group-hover:border-[#7DFF62]/50 transition-colors">
+                    <Plus className="text-[#7DFF62]" size={18} />
+                    <span className="font-bold text-base text-white group-hover:text-[#7DFF62] transition-colors">
                       Start a new game
                     </span>
                   </div>
@@ -286,7 +286,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
       <div className="md:flex-1 md:min-h-0 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col md:overflow-hidden">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-5 py-3 border-b border-white/10 shrink-0 gap-3">
           <div className="flex items-center gap-3">
-            <History className="text-[#39FF14]" size={18} />
+            <History className="text-[#7DFF62]" size={18} />
             <h2 className="text-lg md:text-xl font-black tracking-tight">Past nights</h2>
           </div>
           <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
@@ -297,7 +297,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                 placeholder="Search date, player..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-base text-white placeholder-white/50 focus:outline-none focus:border-[#39FF14]/50 focus:ring-1 focus:ring-[#39FF14]/50 transition-all w-full sm:w-[200px]"
+                className="bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-base text-white placeholder-white/50 focus:outline-none focus:border-[#7DFF62]/50 focus:ring-1 focus:ring-[#7DFF62]/50 transition-all w-full sm:w-[200px]"
               />
             </div>
             <span className="hidden md:inline text-sm text-white/70 shrink-0">
@@ -327,12 +327,12 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
             // Deep-link target (?select=) gets a cyan ring + glow so it's
             // obvious which night the link pointed at.
             const cardHighlight = isSelected
-              ? "border-[#22d3ee]/80 shadow-[0_0_30px_rgba(34,211,238,0.25)] ring-2 ring-[#22d3ee]/40 bg-[#22d3ee]/[0.04]"
+              ? "border-[#E8C98F]/80 shadow-[0_0_30px_rgba(232,201,143,0.25)] ring-2 ring-[#E8C98F]/40 bg-[#E8C98F]/[0.04]"
               : latest
-                ? "border-[#39FF14]/25 bg-[linear-gradient(135deg,rgba(57,255,20,0.09),rgba(57,255,20,0.015)_55%,rgba(0,0,0,0.2))] hover:border-[#39FF14]/50 hover:shadow-[0_0_22px_rgba(57,255,20,0.18)]"
-                : "border-white/[0.06] bg-black/25 hover:border-[#39FF14]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]";
+                ? "border-[#7DFF62]/25 bg-[linear-gradient(135deg,rgba(57,255,20,0.09),rgba(57,255,20,0.015)_55%,rgba(0,0,0,0.2))] hover:border-[#7DFF62]/50 hover:shadow-[0_0_22px_rgba(57,255,20,0.18)]"
+                : "border-white/[0.06] bg-black/25 hover:border-[#7DFF62]/30 hover:bg-white/[0.04] hover:shadow-[0_0_18px_rgba(57,255,20,0.12)]";
             const unsettledPill = unsettled && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-xs font-black text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.25)]">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-500/45 bg-red-500/15 px-1.5 py-px text-xs font-black text-red-400 shadow-[0_0_10px_rgba(255,111,97,0.25)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.9)]" aria-hidden="true" />
                 Unsettled
               </span>
@@ -367,13 +367,13 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                           name={winner.name}
                           avatarUrl={avatarMap[winner.name]}
                           size={36}
-                          className="rounded-full border-2 border-yellow-400/50 shadow-[0_0_10px_rgba(250,204,21,0.2)]"
+                          className="rounded-full border-2 border-yellow-400/50 shadow-[0_0_10px_rgba(232,201,143,0.2)]"
                         />
                         <OffSeason>
                           <Crown
                             size={13}
                             fill="currentColor"
-                            className="absolute -top-1.5 -right-1 rotate-12 text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.7)]"
+                            className="absolute -top-1.5 -right-1 rotate-12 text-yellow-400 drop-shadow-[0_0_4px_rgba(232,201,143,0.7)]"
                           />
                         </OffSeason>
                       </div>
@@ -387,7 +387,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                         </div>
                         <p className="flex items-baseline gap-2 leading-tight">
                           <span className="text-lg font-black tabular-nums text-white">{formatCurrency(winner.cashOut)}</span>
-                          <span className={`whitespace-nowrap text-xs font-bold tabular-nums ${winner.net >= 0 ? "text-[#39FF14]" : "text-red-400"}`}>
+                          <span className={`whitespace-nowrap text-xs font-bold tabular-nums ${winner.net >= 0 ? "text-[#7DFF62]" : "text-red-400"}`}>
                             {formatCurrency(winner.net, true)}
                             <span className="max-[359px]:hidden"> profit</span>
                           </span>
@@ -407,7 +407,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                       <div className="mt-2 flex items-center gap-2 md:mt-0">
                         <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.07]">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#39FF14]/70 to-[#39FF14] shadow-[0_0_6px_rgba(57,255,20,0.6)]"
+                            className="h-full rounded-full bg-gradient-to-r from-[#7DFF62]/70 to-[#7DFF62] shadow-[0_0_6px_rgba(57,255,20,0.6)]"
                             style={{ width: `${sharePct}%` }}
                           />
                         </div>
@@ -456,7 +456,7 @@ export default function GamesClient({ initialGames, pointsNights, avatarMap, set
                   className="w-[54px] max-[359px]:w-[48px] pb-2.5 pr-2 pt-2 md:w-[104px] md:flex-row md:items-end md:justify-center md:gap-2.5 md:py-2.5"
                 />
 
-                <div className="hidden w-10 shrink-0 items-center justify-center border-l border-white/[0.05] text-white/50 transition-colors group-hover:text-[#39FF14] md:flex">
+                <div className="hidden w-10 shrink-0 items-center justify-center border-l border-white/[0.05] text-white/50 transition-colors group-hover:text-[#7DFF62] md:flex">
                   <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" />
                 </div>
               </Link>

@@ -17,7 +17,7 @@ import { askSite } from "@/lib/groups/ask-site";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/lib/groups/nav";
 import { motion } from "framer-motion";
-import { Bell, BellOff, BellRing, ChevronDown, Send, Smartphone } from "lucide-react";
+import { Bell, BellOff, BellRing, ChevronDown, Send, Smartphone } from "@/components/icons";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { subscribeToPush, unregisterThisBrowser } from "@/lib/web-push-client";
 import { usePushStatus } from "@/lib/use-push-status";
@@ -114,7 +114,7 @@ function NotificationTypeSwitches() {
                   aria-checked={on}
                   onClick={() => void toggle(column)}
                   disabled={saving !== null}
-                  className="w-full flex items-center justify-between gap-4 text-left bg-black/40 hover:bg-black/60 border border-white/10 hover:border-[#39FF14]/30 rounded-lg px-4 py-3 transition-colors disabled:cursor-wait"
+                  className="w-full flex items-center justify-between gap-4 text-left bg-black/40 hover:bg-black/60 border border-white/10 hover:border-[#7DFF62]/30 rounded-lg px-4 py-3 transition-colors disabled:cursor-wait"
                 >
                   <span className="min-w-0">
                     <span className="block text-sm font-bold text-white">{label}</span>
@@ -124,7 +124,7 @@ function NotificationTypeSwitches() {
                     aria-hidden
                     className={`relative shrink-0 w-11 h-6 rounded-full border transition-colors ${
                       on
-                        ? "bg-[#39FF14]/30 border-[#39FF14]/60 shadow-[0_0_12px_rgba(57,255,20,0.35)]"
+                        ? "bg-[#7DFF62]/30 border-[#7DFF62]/60 shadow-[0_0_12px_rgba(57,255,20,0.35)]"
                         : "bg-white/5 border-white/15"
                     }`}
                   >
@@ -132,7 +132,7 @@ function NotificationTypeSwitches() {
                       layout
                       transition={{ type: "spring", stiffness: 500, damping: 32 }}
                       className={`absolute top-0.5 size-[18px] rounded-full ${
-                        on ? "right-0.5 bg-[#39FF14]" : "left-0.5 bg-white/40"
+                        on ? "right-0.5 bg-[#7DFF62]" : "left-0.5 bg-white/40"
                       }`}
                     />
                   </span>
@@ -232,7 +232,7 @@ export default function NotificationSettings() {
   };
 
   const btn =
-    "bg-[#39FF14]/20 hover:bg-[#39FF14]/30 border border-[#39FF14]/50 text-[#39FF14] font-black text-[15px] min-h-12 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+    "bg-[#7DFF62]/20 hover:bg-[#7DFF62]/30 border border-[#7DFF62]/50 text-[#7DFF62] font-black text-[15px] min-h-12 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
   const ghostBtn =
     "bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 font-black text-[15px] min-h-12 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
 
@@ -246,13 +246,13 @@ export default function NotificationSettings() {
     >
       <div className="flex items-center gap-2 mb-1">
         {status === "on" ? (
-          <BellRing size={18} className="text-[#39FF14]" />
+          <BellRing size={18} className="text-[#7DFF62]" />
         ) : (
-          <Bell size={18} className="text-[#39FF14]" />
+          <Bell size={18} className="text-[#7DFF62]" />
         )}
         <h2 className="text-lg font-black tracking-tight">Notifications</h2>
         {status === "on" && (
-          <span className="ml-2 text-sm font-black text-[#39FF14] bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-full px-2 py-0.5">
+          <span className="ml-2 text-sm font-black text-[#7DFF62] bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded-full px-2 py-0.5">
             On
           </span>
         )}
@@ -267,7 +267,7 @@ export default function NotificationSettings() {
       {status === "needs-install" && (
         <div className="flex flex-col gap-4">
           <div className="flex items-start gap-3 bg-black/40 border border-white/10 rounded-lg px-4 py-3">
-            <Smartphone size={18} className="text-[#39FF14] shrink-0 mt-0.5" />
+            <Smartphone size={18} className="text-[#7DFF62] shrink-0 mt-0.5" />
             <p className="text-sm text-white/70">
               On iPhone, notifications only work once Poker Tracker is on your Home Screen. In Safari open the
               menu beside the address bar, tap <span className="font-bold text-white">Share</span>, then
@@ -327,10 +327,10 @@ export default function NotificationSettings() {
           className={
             shownMessage.kind === "error"
               ? "bg-red-400/10 border border-red-400/30 rounded-lg px-4 py-3 mt-4"
-              : "bg-[#39FF14]/10 border border-[#39FF14]/30 rounded-lg px-4 py-3 mt-4"
+              : "bg-[#7DFF62]/10 border border-[#7DFF62]/30 rounded-lg px-4 py-3 mt-4"
           }
         >
-          <p className={`text-sm font-semibold ${shownMessage.kind === "error" ? "text-red-400" : "text-[#39FF14]"}`}>
+          <p className={`text-sm font-semibold ${shownMessage.kind === "error" ? "text-red-400" : "text-[#7DFF62]"}`}>
             {shownMessage.text}
           </p>
         </div>

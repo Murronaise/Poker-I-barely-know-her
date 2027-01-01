@@ -3,7 +3,7 @@
 // "Start Game", used at the foot of the setup sheet and again right beside
 // "Same as last time", so a repeat of last game's setup is two taps.
 
-import { FlaskConical, Play } from "lucide-react";
+import { FlaskConical, Play } from "@/components/icons";
 
 export default function StartButton({
   disabled,
@@ -25,7 +25,7 @@ export default function StartButton({
           ? "bg-white/10 text-white/50 cursor-not-allowed"
           : test
             ? "bg-amber-400 text-black hover:bg-amber-300 shadow-[0_0_30px_rgba(251,191,36,0.4)]"
-            : "bg-[#39FF14] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
+            : "bg-[#7DFF62] text-black hover:bg-[#32e011] shadow-[0_0_30px_rgba(57,255,20,0.4)]"
       }`}
     >
       {test ? <FlaskConical size={18} aria-hidden="true" /> : <Play fill="currentColor" size={18} aria-hidden="true" />}
