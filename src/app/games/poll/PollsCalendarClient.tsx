@@ -1,7 +1,6 @@
 "use client";
 
 import { askSite, siteAddress } from "@/lib/groups/ask-site";
-import { SkeletonCard } from "@/components/Skeleton";
 import LoadErrorNotice from "@/components/LoadErrorNotice";
 import { askToConfirm } from "@/components/ConfirmDialog";
 import { readAll } from "@/lib/read-all";
@@ -9,12 +8,8 @@ import { readAll } from "@/lib/read-all";
 import { getSignedInUser } from "@/lib/supabase/current-user";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useRouter } from "@/lib/groups/nav";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-  Calendar as CalendarIcon, Lock, ShieldAlert, Send, Loader2,
-  X, Star, ChevronDown, Info,
-} from "@/components/icons";
-import PageTitle from "@/components/PageTitle";
+import { AnimatePresence, useReducedMotion } from "framer-motion";
+import { ChevronDown, ChevronRight, Loader2, Lock, Star } from "@/components/icons";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { lookupIsAdmin } from "@/lib/auth";
 import { Poll, PollOption, Rsvp, PollWithDetails, RsvpResponse, OptionTally, tallyPoll, overlayPendingVotes, planVoteChange, type PendingVote } from "@/lib/polls";
@@ -35,12 +30,18 @@ import {
   type SignedOutVote,
 } from "@/lib/signed-out-vote";
 import { VoteSheet } from "./VoteSheet";
-import { MonthGrid } from "./PollCalendarGrid";
-import { NextNights } from "./NextNights";
+import { MonthGrid, MY_MARKS } from "./PollCalendarGrid";
+import { WhosIn } from "./WhosIn";
+import { playableWeekends, type PlayableWeekend } from "@/lib/playable-weekends";
+import { Brass } from "@/components/icons";
+import { PLAIN, SHEET, STOP, VEIL, WORDS } from "@/components/vault/kit";
+import { Heading, ROW, RowEnd, RowWords } from "@/components/vault/Row";
+import css from "./polls.module.css";
 import { nightsTogether, stillToAnswer } from "./answers";
 import { AnswersSheet } from "./AnswersSheet";
 import { useDropOuts } from "./use-drop-outs";
 import { useHostAnswers, type SavedAnswers } from "./use-host-answers";
+import { settingsHere } from "@/lib/groups/settings";
 import { refreshNextGameSafely } from "@/lib/refresh-shared-data";
 import { plainError } from "@/lib/plain-error";
 
@@ -105,7 +106,6 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const pendingVotesRef = useRef(new Map<string, PendingVote>());
   // Bumped whenever a vote starts or an rsvp refetch begins; a refetch only applies if it is still the latest.
   const rsvpSeqRef = useRef(0);
-  const [pushConfirm, setPushConfirm] = useState<{ toSend: number; recentlySentAt: string | null } | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
   // Dates (YYYY-MM-DD) the admin has locked in via "Confirm this date".
   // Stored as push_sends "game-confirmed" rows (see /api/push/game-confirmed).
@@ -157,8 +157,10 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   useEffect(() => {
     if (!focusIso || loading || !pollsAggregated || scrolledToFocusRef.current) return;
     scrolledToFocusRef.current = true;
-    const el = document.getElementById(`day-${focusIso}`);
-    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    // A night the group would play is already at the top. Any other's in the calendar.
+    if (!playableWeekends(pollsAggregated.options, todayUk()).some((w) => w.nights.some((n) => n.game_date === focusIso))) {
+      document.getElementById(`day-${focusIso}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
     // A host's alert that someone's pulled out (&open=1) goes straight to who's in.
     const option = pollsAggregated.options.find((o) => o.game_date === focusIso);
     if (option && new URLSearchParams(window.location.search).get("open") === "1") {
@@ -768,37 +770,33 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     return { res, json };
   };
 
-  const startPushReminder = async () => {
+  const sendPushReminder = async () => {
     if (pushBusy) return;
     setPushBusy(true);
+    let failed = "Couldn't check who to remind.";
     try {
-      const { res, json } = await callVoteReminder({ dryRun: true });
-      if (!res.ok) throw new Error(json.error ?? "Couldn't check who to remind.");
-      if (json.toSend === 0) {
+      const check = await callVoteReminder({ dryRun: true });
+      if (!check.res.ok) throw new Error(check.json.error ?? failed);
+      const { toSend, recentlySentAt } = check.json;
+      if (toSend === 0) {
         toast.info("Everyone with the app has already voted.");
         return;
       }
-      setPushConfirm({ toSend: json.toSend, recentlySentAt: json.recentlySentAt ?? null });
-    } catch (err) {
-      toast.error(plainError(err, "Couldn't check who to remind."));
-    } finally {
-      setPushBusy(false);
-    }
-  };
-
-  const sendPushReminder = async () => {
-    const force = pushConfirm?.recentlySentAt != null;
-    setPushConfirm(null);
-    setPushBusy(true);
-    try {
-      const { res, json } = await callVoteReminder({ force });
-      if (!res.ok) throw new Error(json.error ?? "Couldn't send the reminder.");
+      const sure = await askToConfirm({
+        title: `Send a reminder to ${toSend} ${toSend === 1 ? "person who hasn't" : "people who haven't"} voted?`,
+        body: recentlySentAt ? "A reminder already went out in the last 12 hours. This sends another." : undefined,
+        confirmLabel: "Send",
+      });
+      if (!sure) return;
+      failed = "Couldn't send the reminder.";
+      const { res, json } = await callVoteReminder({ force: recentlySentAt != null });
+      if (!res.ok) throw new Error(json.error ?? failed);
       toast.success(
         `Reminder sent to ${json.sent} phone${json.sent === 1 ? "" : "s"}. ${json.skippedVoted} already voted, ${json.noApp} without the app.`,
       );
       if (json.errors?.length) toast.warning("Some of the alerts didn't get through, so tell people in the group chat too.");
     } catch (err) {
-      toast.error(plainError(err, "Couldn't send the reminder."));
+      toast.error(plainError(err, failed));
     } finally {
       setPushBusy(false);
     }
@@ -808,6 +806,13 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     finishLockIn(iso);
     setFreshLocks(pendingLockIns());
   }, []);
+
+  /** The bolt's dropped in. One answer for a night is saved at a time, so a quick change of mind waits its turn. */
+  const answerFor = async (option: PollOption, response: RsvpResponse) => {
+    if (!me) return logInToVote(option, response);
+    while (pendingVotesRef.current.has(option.id)) await new Promise((r) => setTimeout(r, 100));
+    await handleVote(option.id, response);
+  };
 
   /** Put answers a host has just saved for someone straight into the calendar. */
   const takeSavedAnswers = useCallback((saved: SavedAnswers) => {
@@ -838,244 +843,164 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   const isShort = hostId !== null && open !== undefined && confirmedDates.has(open.game_date) && open.game_date >= today && inCount < quorum;
   const dropOuts = useDropOuts(isShort ? open.game_date : null, openTally ? [openTally.voters.yes, openTally.voters.maybe].join("|") : "");
 
-  return (
-    <main
-      className="flex-1 md:overflow-auto bg-[radial-gradient(circle_at_top,_rgba(57,255,20,0.05)_0%,_rgba(7,9,9,1)_60%)] text-[#FBF2E0] px-4 md:px-6 xl:px-12 py-5"
-    >
+  const openNight = (option: PollOption) => setVoteSheet({ option, date: new Date(option.game_date + "T00:00:00") });
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
-        <PageTitle picture="top-polls" eyebrow="Game night planner" title="Polls" subtitle="Plan and vote on upcoming games" />
-        {iAmAdmin && pollsAggregated && (
-          <div className="self-start md:self-auto flex flex-wrap gap-2">
-            <button
-              onClick={shareReminder}
-              disabled={posterBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#25D366]/10 border border-white/10 hover:border-[#25D366]/40 text-white/70 hover:text-[#25D366] font-bold text-sm transition-all disabled:opacity-50"
-            >
-              {posterBusy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
-              {posterBusy ? "Making poster…" : "Remind on WhatsApp"}
+  /** Under the bolt. Hosts also get what they can do about this night and its weekend. */
+  const underBolt = (night: PollOption, weekend: PlayableWeekend, mine: RsvpResponse | null) => {
+    const left = answers.people ? stillToAnswer(answers.rowsFor(weekend.nights)) : null;
+    const on = confirmedDates.has(night.game_date);
+    const day = new Date(night.game_date + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    return (
+      <div className="px-5 pt-3">
+        <button type="button" className={ROW} onClick={() => openNight(night)}>
+          <Brass name="players" size={27} />
+          <RowWords title="Who's said what" detail={mine ? "Everyone's answers, or take yours back" : "Everyone's answers for this night"} />
+          <ChevronRight size={17} aria-hidden="true" className="shrink-0 text-white/60" />
+        </button>
+        {iAmAdmin && (
+          <section id="host" aria-label="For the host" className="scroll-mt-24 pt-6">
+            <Heading>For the host</Heading>
+            {hostId && (
+              <button type="button" className={ROW} onClick={() => openAnswers(weekend.nights[0])}>
+                <Brass name="message" size={27} />
+                <RowWords title="Add answers" detail="For anyone who's told you instead" />
+                <RowEnd tone={left ? "wait" : "go"}>{left === 0 ? "Everyone's answered" : left !== null && `${left} to answer`}</RowEnd>
+              </button>
+            )}
+            <button type="button" className={ROW} onClick={() => (on ? handleOpenCancelSheet(night) : void handleConfirmDate(night))}>
+              <Brass name={on ? "cross" : "lock"} size={27} />
+              <RowWords title={on ? "Cancel this night" : "Lock this night in"} detail={day} />
+              <RowEnd tone={on ? "owe" : "go"}>{on ? "Call it off" : "Lock it in"}</RowEnd>
             </button>
-            <button
-              onClick={startPushReminder}
-              disabled={pushBusy}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 hover:bg-[#7DFF62]/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] font-bold text-sm transition-all disabled:opacity-50"
-            >
-              <Send size={13} />
-              Send push reminder
-            </button>
+            {reminders}
+          </section>
+        )}
+      </div>
+    );
+  };
+
+  const reminders = (
+    <>
+      <button type="button" className={`${ROW} disabled:opacity-50`} onClick={shareReminder} disabled={posterBusy}>
+        <Brass name="share" size={27} />
+        <RowWords title="Remind on WhatsApp" detail={posterBusy ? "Making the poster…" : "A poster of the votes, for the group chat"} />
+        {posterBusy && <Loader2 size={17} className="shrink-0 animate-spin" aria-hidden="true" />}
+      </button>
+      <button type="button" className={`${ROW} disabled:opacity-50`} onClick={() => void sendPushReminder()} disabled={pushBusy}>
+        <Brass name="bell" size={27} />
+        <RowWords title="Send push reminder" detail="An alert to everyone who hasn't voted" />
+        {pushBusy && <Loader2 size={17} className="shrink-0 animate-spin" aria-hidden="true" />}
+      </button>
+    </>
+  );
+  const hasWeekend = useMemo(() => pollsAggregated !== null && playableWeekends(pollsAggregated.options, todayUk()).length > 0, [pollsAggregated]);
+
+  return (
+    <main className="flex-1 bg-[#070909] text-white md:overflow-auto">
+      <div className={`${css.hall} mx-auto max-w-[520px] pb-10`}>
+        <div className="flex min-h-14 items-center justify-between gap-3 px-5 pt-2">
+          <h1 className="text-[26px] font-bold leading-tight">Who&apos;s in?</h1>
+          {pollsAggregated && (
+            <div className="flex gap-4">
+              <a href="#dates" className={`${WORDS} !gap-1.5 !text-white`}><Brass name="dates" size={23} />Dates</a>
+              {iAmAdmin && <a href="#host" className={`${WORDS} !gap-1.5 !text-white`}><Brass name="host" size={23} />Host</a>}
+            </div>
+          )}
+        </div>
+
+        {missingYears.length > 0 && iAmAdmin && (
+          <div className="px-5 pb-3">
+            {missingYears.map((y) => (
+              <button key={y} type="button" onClick={() => handleInitialize(y)} disabled={initializing} className={`${ROW} disabled:opacity-50`}>
+                <Brass name="new" size={27} />
+                <RowWords title={`Nobody can vote on ${y} yet`} detail="Its dates need adding first" />
+                <RowEnd tone="wait">{initializing ? "Adding…" : `Add ${y}`}</RowEnd>
+              </button>
+            ))}
           </div>
+        )}
+
+        {loadFailed ? (
+          <LoadErrorNotice what="the calendar" onRetry={() => void loadData()} className="mx-5 mt-12" />
+        ) : loading ? (
+          <div role="status" aria-label="Loading the nights" className="space-y-1.5 px-1.5 pt-24">
+            {[0, 1, 2].map((i) => <div key={i} className="h-[96px] animate-pulse rounded-[4px] bg-white/5" />)}
+          </div>
+        ) : !pollsAggregated ? (
+          <div className="px-5 pt-16 text-center">
+            <Brass name="dates" size={64} className="mx-auto" />
+            <h2 className="mt-4 text-[22px] font-bold">No nights to show yet</h2>
+            <p className="mt-1 text-[15px] text-[#C9C4B8]">The next dates to vote on will turn up here.</p>
+          </div>
+        ) : (
+          <>
+            <WhosIn
+              poll={pollsAggregated}
+              tallies={tallies}
+              users={users}
+              myUserId={me?.id}
+              confirmedDates={confirmedDates}
+              quorum={quorum}
+              startOn={focusIso}
+              onOpenNight={openNight}
+              onAnswer={answerFor}
+            >
+              {underBolt}
+            </WhosIn>
+            {!hasWeekend && iAmAdmin && <section id="host" aria-label="For the host" className="px-5 pt-3">{reminders}</section>}
+
+            <section id="dates" aria-label="Full calendar" className="scroll-mt-16 px-5 pt-8">
+              <Heading>Full calendar</Heading>
+              <VoteKey />
+              {Array.from({ length: visibleMonths }).map((_, idx) => {
+                const mDate = new Date(baseDate);
+                mDate.setMonth(mDate.getMonth() + idx);
+                return (
+                  <MonthGrid
+                    key={mDate.toISOString()}
+                    year={mDate.getFullYear()}
+                    month={mDate.getMonth()}
+                    poll={pollsAggregated}
+                    tallies={tallies}
+                    myUserId={me?.id}
+                    onOpenDay={(option, date) => setVoteSheet({ option, date })}
+                    confirmedDates={confirmedDates}
+                    freshLocks={reduceMotion ? NO_DATES : freshLocks}
+                    onLockInShown={handleLockInShown}
+                    focusIso={focusIso}
+                    isCurrentMonth={idx === 0}
+                  />
+                );
+              })}
+              <button type="button" onClick={() => setVisibleMonths(visibleMonths < 6 ? 6 : DEFAULT_VISIBLE_MONTHS)} className={`${WORDS} mt-5 w-full justify-center`}>
+                <ChevronDown size={16} aria-hidden="true" className={visibleMonths < 6 ? "" : "rotate-180"} />
+                {visibleMonths < 6 ? `Show the next ${6 - visibleMonths} months too` : "Show fewer months"}
+              </button>
+            </section>
+          </>
         )}
       </div>
 
-      {pushConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={() => setPushConfirm(null)}>
-          <div
-            className="relative w-full max-w-sm bg-[#070909]/95 backdrop-blur-xl border border-[#7DFF62]/20 rounded-2xl p-4 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(57,255,20,0.08)]"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-label="Confirm push reminder"
-          >
-            <FoilEdge />
-            <p className="flex items-center gap-1.5 text-sm font-black text-[#7DFF62] mb-2">
-              <Send size={11} aria-hidden="true" />
-              Push reminder
-            </p>
-            <p className="font-bold mb-1">
-              Send a reminder to {pushConfirm.toSend} {pushConfirm.toSend === 1 ? "person" : "people"} who haven&apos;t voted?
-            </p>
-            {pushConfirm.recentlySentAt && (
-              <p className="text-amber-400/80 text-sm mb-1">
-                A reminder already went out in the last 12 hours. Sending again anyway.
-              </p>
-            )}
-            <div className="flex gap-2 mt-3">
-              <button
-                onClick={() => setPushConfirm(null)}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-sm"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={sendPushReminder}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-[#7DFF62]/15 hover:bg-[#7DFF62]/25 border border-[#7DFF62]/40 text-[#7DFF62] font-bold text-sm"
-              >
-                Send
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {cancelSheet && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3" onClick={() => !cancelBusy && setCancelSheet(null)}>
-          <div
-            className="relative w-full max-w-sm bg-[#070909]/95 backdrop-blur-xl border border-red-500/25 rounded-2xl p-4 shadow-[0_20px_60px_rgba(0,0,0,0.6),0_0_30px_rgba(255,111,97,0.08)]"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-label="Cancel this game night"
-          >
-            <FoilEdge tone="red" />
-            <p className="flex items-center gap-1.5 text-sm font-black text-red-400 mb-2">
-              <X size={11} aria-hidden="true" />
-              Call it off
+        <div className={VEIL} onClick={() => !cancelBusy && setCancelSheet(null)}>
+          <div className={SHEET} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Cancel this game night">
+            <h2 className="text-[22px] font-bold leading-tight">Cancel {formatDateLong(cancelSheet.game_date)}?</h2>
+            <p className="mt-2 text-[15px] leading-snug text-[#C9C4B8]">
+              This takes it off the calendar feed and stops tonight&apos;s reminder. Everyone&apos;s answers stay as they are.
             </p>
-            <p className="font-bold mb-1">Cancel {formatDateLong(cancelSheet.game_date)}?</p>
-            <p className="text-white/60 text-sm mb-3">
-              This takes it off the calendar feed and stops tonight&apos;s reminder. RSVPs stay as they are.
-            </p>
-            <label className="flex items-start gap-2.5 mb-1 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={cancelAlert}
-                onChange={(e) => setCancelAlert(e.target.checked)}
-                className="w-5 h-5 mt-0.5 rounded border-white/20 bg-black/40 accent-[#7DFF62] cursor-pointer shrink-0"
-              />
-              <span className="text-sm font-semibold text-white/80">
-                Also tell everyone — &quot;Game&apos;s off for {formatIsoDateShort(cancelSheet.game_date)}&quot;
-              </span>
+            <label className="my-3 flex min-h-11 cursor-pointer select-none items-center gap-3">
+              <input type="checkbox" checked={cancelAlert} onChange={(e) => setCancelAlert(e.target.checked)} className="size-6 shrink-0 cursor-pointer accent-[#7DFF62]" />
+              <span className="text-[15px] font-semibold">Also tell everyone &quot;Game&apos;s off for {formatIsoDateShort(cancelSheet.game_date)}&quot;</span>
             </label>
-            <div className="flex gap-2 mt-4">
-              <button
-                onClick={() => setCancelSheet(null)}
-                disabled={cancelBusy}
-                className="flex-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white/70 font-bold text-sm disabled:opacity-50"
-              >
-                Never mind
-              </button>
-              <button
-                onClick={handleCancelNight}
-                disabled={cancelBusy}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 font-bold text-sm disabled:opacity-50"
-              >
-                {cancelBusy && <Loader2 size={13} className="animate-spin" />}
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => setCancelSheet(null)} disabled={cancelBusy} className={PLAIN}>Never mind</button>
+              <button onClick={handleCancelNight} disabled={cancelBusy} className={STOP}>
+                {cancelBusy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
                 Cancel the night
               </button>
             </div>
           </div>
         </div>
-      )}
-
-      {missingYears.length > 0 && iAmAdmin && (
-        <div className="relative mb-8 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent border border-amber-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(234,179,8,0.1)] flex items-center justify-between flex-wrap gap-4">
-          <FoilEdge tone="amber" />
-          <div>
-            <h3 className="text-amber-400 font-bold mb-1 flex items-center gap-2">
-              <ShieldAlert size={18} />
-              One thing to sort out
-            </h3>
-            <p className="text-amber-400/70 text-sm font-semibold">
-              Nobody can vote on {missingYears.join(" and ")} until its dates are added.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            {missingYears.map(y => (
-              <button
-                key={y}
-                onClick={() => handleInitialize(y)}
-                disabled={initializing}
-                className="min-h-11 px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-400 font-black text-sm transition-colors disabled:opacity-50"
-              >
-                {initializing ? "Adding…" : `Add ${y}`}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {loadFailed ? (
-        <LoadErrorNotice what="the calendar" onRetry={() => void loadData()} className="max-w-2xl mx-auto mt-12" />
-      ) : loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonCard key={i} className="h-64" lines={5} />
-          ))}
-        </div>
-      ) : !pollsAggregated ? (
-        <div className="relative bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-12 text-center max-w-2xl mx-auto mt-12">
-          <FoilEdge />
-          <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#7DFF62]/10 to-cyan-400/10 border border-white/10 flex items-center justify-center">
-            <CalendarIcon className="text-white/50" size={40} />
-          </div>
-          <h2 className="text-2xl font-black tracking-tight mb-2">No nights to show yet</h2>
-          <p className="text-white/60 text-base mb-6">
-            The next dates to vote on will turn up here.
-          </p>
-        </div>
-      ) : (
-        <>
-          <NextNights
-            poll={pollsAggregated}
-            tallies={tallies}
-            users={users}
-            myUserId={me?.id}
-            confirmedDates={confirmedDates}
-            quorum={quorum}
-            onOpenNight={(option) => setVoteSheet({ option, date: new Date(option.game_date + "T00:00:00") })}
-            onAddAnswers={hostId ? openAnswers : undefined}
-            stillToAnswer={(nights) => (answers.people ? stillToAnswer(answers.rowsFor(nights)) : null)}
-          />
-
-          <h2 className="flex items-center gap-2 mb-3 text-lg md:text-xl font-black tracking-tight">
-            <CalendarIcon size={18} className="text-[#7DFF62]" aria-hidden="true" />
-            Full calendar
-          </h2>
-          <VoteLegend />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-            {Array.from({ length: visibleMonths }).map((_, idx) => {
-              const mDate = new Date(baseDate);
-              mDate.setMonth(mDate.getMonth() + idx);
-              return (
-                // Opacity-only stagger: no transform, so the ?date= scroll
-                // lands on the day's final position.
-                <motion.div
-                  key={mDate.toISOString()}
-                  initial={reduceMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.35, delay: Math.min(idx, 5) * 0.06 }}
-                >
-                <MonthGrid
-                  year={mDate.getFullYear()}
-                  month={mDate.getMonth()}
-                  poll={pollsAggregated}
-                  tallies={tallies}
-                  myUserId={me?.id}
-                  onOpenDay={(option, date) => setVoteSheet({ option, date })}
-                  confirmedDates={confirmedDates}
-                  freshLocks={reduceMotion ? NO_DATES : freshLocks}
-                  onLockInShown={handleLockInShown}
-                  focusIso={focusIso}
-                  isCurrentMonth={idx === 0}
-                />
-                </motion.div>
-              );
-            })}
-          </div>
-
-          <div className="flex justify-center mt-6">
-            {visibleMonths < 6 ? (
-              <button
-                type="button"
-                onClick={() => setVisibleMonths(6)}
-                className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#7DFF62]/40 text-white/70 hover:text-[#7DFF62] font-black text-sm transition-colors"
-              >
-                <ChevronDown size={14} aria-hidden="true" />
-                Show the next {6 - visibleMonths} months too
-              </button>
-            ) : (
-              DEFAULT_VISIBLE_MONTHS < 6 && (
-                <button
-                  type="button"
-                  onClick={() => setVisibleMonths(DEFAULT_VISIBLE_MONTHS)}
-                  className="inline-flex items-center gap-2 min-h-11 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/70 hover:text-white/70 font-black text-sm transition-colors"
-                >
-                  <ChevronDown size={14} aria-hidden="true" className="rotate-180" />
-                  Show fewer months
-                </button>
-              )
-            )}
-          </div>
-        </>
       )}
 
       <VoteSheet
@@ -1130,64 +1055,24 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
   );
 }
 
-// --- Foil edge: the thin lit strip along a card's top, same family as the
-// ticket cards on Home/Games. Static (no animation), so nothing to contain. ---
-const FOIL_TONES = {
-  green: "via-[#7DFF62]/70",
-  cyan: "via-cyan-300/60",
-  amber: "via-amber-300/70",
-  red: "via-red-400/70",
-} as const;
-
-function FoilEdge({ tone = "green" }: { tone?: keyof typeof FOIL_TONES }) {
+// What the marks on a day mean. The same marks as the days themselves, so it never comes down to a colour.
+function VoteKey() {
+  const Yes = MY_MARKS.yes.icon, Maybe = MY_MARKS.maybe.icon, No = MY_MARKS.no.icon;
+  const item = "inline-flex items-center gap-2";
   return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-0 inset-x-6 h-px bg-gradient-to-r from-transparent ${FOIL_TONES[tone]} to-transparent`}
-    />
-  );
-}
-
-// --- Legend: explains the day-cell colours (E10 — previously undocumented) ---
-function VoteLegend() {
-  return (
-    // Each swatch is a miniature of the real day tile, so the key reads at a glance.
-    <div className="mb-6 rounded-2xl bg-white/[0.03] border border-white/10 p-3 md:p-4">
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-bold text-white/60">
-        <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md bg-[#7DFF62] border border-[#7DFF62] shadow-[0_0_8px_rgba(57,255,20,0.5)] shrink-0" aria-hidden="true" />
-          You&apos;re in
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md bg-amber-400/15 border border-amber-400/60 shrink-0" aria-hidden="true" />
-          Maybe
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md bg-red-500/10 border border-red-500/50 bg-[linear-gradient(135deg,transparent_45%,rgba(255,111,97,0.45)_45%,rgba(255,111,97,0.45)_55%,transparent_55%)] shrink-0" aria-hidden="true" />
-          You said no
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md bg-white/[0.06] border border-white/15 shrink-0" aria-hidden="true" />
-          No response yet
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md border border-[#7DFF62]/60 bg-[#7DFF62]/10 flex items-center justify-center shrink-0" aria-hidden="true">
-            <Lock size={10} className="text-[#7DFF62]" />
-          </span>
-          Confirmed
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md border border-amber-400/40 bg-amber-400/10 flex items-center justify-center shrink-0" aria-hidden="true">
-            <Star size={10} className="text-amber-400 fill-amber-400" />
-          </span>
-          Bank holiday
-        </span>
-      </div>
-      <p className="mt-3 pt-2.5 border-t border-dashed border-white/10 flex items-center gap-1.5 text-sm text-white/65">
-        <Info size={12} className="text-cyan-300/70 shrink-0" aria-hidden="true" />
-        Tap a day to vote and see who&apos;s in. The green number is how many are in.
+    <>
+      <p className="text-[15px] leading-snug text-[#C9C4B8]">
+        {settingsHere().weeks === "every" ? "" : "We play the first or last weekend of the month. "}Tap a day to vote and see who&apos;s in.
       </p>
-    </div>
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[14.5px] font-semibold text-[#C9C4B8]">
+        <span className={item}><Yes size={15} strokeWidth={3.5} className={MY_MARKS.yes.colour} aria-hidden="true" />You&apos;re in</span>
+        <span className={item}><Maybe size={15} strokeWidth={3.5} className={MY_MARKS.maybe.colour} aria-hidden="true" />Maybe</span>
+        <span className={item}><No size={15} strokeWidth={3.5} className={MY_MARKS.no.colour} aria-hidden="true" />You said no</span>
+        <span className={item}>No mark: no answer yet</span>
+        <span className={item}><Lock size={14} className="text-[#7DFF62]" aria-hidden="true" />Confirmed</span>
+        <span className={item}><Star size={14} aria-hidden="true" />Bank holiday</span>
+      </p>
+    </>
   );
 }
 
