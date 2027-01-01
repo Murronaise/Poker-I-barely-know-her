@@ -204,8 +204,8 @@ export default function LifetimeProfitChart({ players, games }: Props) {
 
   if (!isMounted) {
     content = (
-      <div className="w-full h-full flex items-center justify-center text-white/60 font-bold">
-        LOADING...
+      <div className="w-full h-full flex items-center justify-center text-[15px] text-[#C9C4B8]">
+        One moment…
       </div>
     );
   } else if (chartData.length === 0) {
