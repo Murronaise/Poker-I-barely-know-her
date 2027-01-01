@@ -204,7 +204,7 @@ export default function PhotoWheel({
 
         <div className="px-5">
           <div className="flex min-h-12 items-center justify-between gap-3">
-            <h2 className="min-w-0 break-words text-[32px] font-bold leading-none" aria-live="polite">
+            <h2 className="min-w-0 break-words pb-1 text-[32px] font-bold leading-none" aria-live="polite">
               {who.name}
             </h2>
             <label className="relative flex min-h-11 shrink-0 items-center gap-1.5 text-right text-[14.5px] leading-tight text-[#C9C4B8] focus-within:text-[#7DFF62]">

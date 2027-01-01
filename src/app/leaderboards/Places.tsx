@@ -20,12 +20,11 @@ export const boardPlaces = (rows: LeaderboardRow[]): Place[] =>
     value: r.value,
     detail: (
       <>
-        {nights(r.sessions)}, {r.winRate} won
-        {(r.trendDirection === "up" || r.trendDirection === "down") && (
-          <span className="whitespace-nowrap">
-            {r.trendDirection === "up" ? <ArrowUpRight size={15} className="ml-1.5 inline align-[-2px] text-[#7DFF62]" aria-label="going up" /> : <ArrowDownRight size={15} className="ml-1.5 inline align-[-2px] text-[#FF6F61]" aria-label="going down" />}
-          </span>
-        )}
+        {nights(r.sessions)},{" "}
+        <span className="whitespace-nowrap">
+          {r.winRate} won
+          {r.trendDirection === "up" ? <ArrowUpRight size={15} className="ml-1.5 inline align-[-2px] text-[#7DFF62]" aria-label="going up" /> : r.trendDirection === "down" ? <ArrowDownRight size={15} className="ml-1.5 inline align-[-2px] text-[#FF6F61]" aria-label="going down" /> : null}
+        </span>
       </>
     ),
   }));

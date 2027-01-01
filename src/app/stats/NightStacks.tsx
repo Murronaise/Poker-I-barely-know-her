@@ -25,7 +25,11 @@ export type ShelfNight = {
   won: number;
 };
 
-const money = (n: number) => formatMoney(n, { short: true });
+/** There's only room for a few figures under a stack. The exact amount is in the line below. */
+const money = (n: number) => {
+  if (n < 1000) return formatMoney(n < 100 ? n : Math.round(n), { short: true });
+  return `${formatMoney(Math.round(n / 100) / 10, { short: true }).replace(/(\.\d)0$/, "$1")}k`;
+};
 const LOOKS = [
   { key: "pot", label: "Pot", title: "The pot each night", of: (n: ShelfNight) => n.pot, say: money },
   { key: "winner", label: "Winner", title: "What the winner took", of: (n: ShelfNight) => n.won, say: money },

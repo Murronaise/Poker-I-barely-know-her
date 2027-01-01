@@ -223,7 +223,7 @@ export default function StatsClient({
                       <span className="w-5 shrink-0 text-center text-[17px] font-bold text-[#C9C4B8]">{i + 1}</span>
                       <PlayerAvatar name={p.name} avatarUrl={photoOf(p.name)} size={40} className="rounded-full" />
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline justify-between gap-3">
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                           <span className="min-w-0 break-words text-[17px] font-bold leading-tight">{p.name}</span>
                           <span className="shrink-0 text-[17px] font-bold">{formatCurrency(p.buyIn)}</span>
                         </span>

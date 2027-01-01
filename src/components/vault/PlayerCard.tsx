@@ -56,6 +56,10 @@ export default function PlayerCard({
   };
   const turns = back !== undefined;
 
+  // A word too long for the card is written smaller, so it's never broken in two.
+  const letters = Math.max(...name.split(/[\s-]+/).map((w) => w.length));
+  const long = letters > 10 ? { fontSize: `calc(${(330 / letters).toFixed(1)} * var(--u))` } : undefined;
+
   return (
     <div className={css.box}>
       <div className={css.space}>
@@ -89,7 +93,7 @@ export default function PlayerCard({
             <i className={css.foil} />
             <i className={css.gleam} />
             <div className={css.words}>
-              <b>{name}</b>
+              <b style={long}>{name}</b>
               <div>
                 <span>{line}</span>
                 {corner}
@@ -100,7 +104,7 @@ export default function PlayerCard({
             <div className={css.back} aria-hidden={!over}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a fixed little file */}
               <img src="/icons/icon-192.png" alt="" draggable={false} />
-              <b>{name}</b>
+              <b style={long}>{name}</b>
               {back}
               <i className={css.gleam} />
             </div>

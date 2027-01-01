@@ -342,7 +342,7 @@ function Comparison({ h2h, avatarMap }: { h2h: HeadToHead; avatarMap: Record<str
                         [b, g.bNet],
                       ].map(([name, net]) => (
                         <span key={name} className="mr-3 inline-block text-[14.5px]">
-                          {name} <b className={`font-bold ${tone(net as number)}`}>{signed(net as number)}</b>
+                          {name} <b className={`whitespace-nowrap font-bold ${tone(net as number)}`}>{signed(net as number)}</b>
                         </span>
                       ))}
                     </>
