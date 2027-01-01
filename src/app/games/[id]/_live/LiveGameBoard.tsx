@@ -1,7 +1,7 @@
 "use client";
 
 import { symbolHere, venueHere } from "@/lib/groups/settings";
-import { useCallback, useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
+import { useCallback, useState, useEffect, useRef, useMemo, useSyncExternalStore, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import Link from "@/lib/groups/nav";
@@ -1475,7 +1475,7 @@ export default function LiveGameBoard({
       </aside>
 
       {/* The players. A phone gets the table with everybody round it, a tablet or a computer gets the spreadsheet. */}
-      <div className="order-1 flex flex-col md:hidden">
+      <div className="order-1 flex flex-col md:hidden" style={rebuyAsks.length ? ({ "--live-rest": `${236 + 78 * Math.min(rebuyAsks.length, 2)}px` } as CSSProperties) : undefined}>
         <div className="flex min-h-11 items-center gap-2 pl-4 pr-2 pt-2">
           <h1 className={`whitespace-nowrap text-[19px] font-bold ${isTest ? "text-[#FF9F2E]" : ""}`}>{isTest ? "Test game" : "Tonight"}</h1>
           <LiveGameSaveIndicator status={syncStatus} onResolve={() => sync.reprompt()} />

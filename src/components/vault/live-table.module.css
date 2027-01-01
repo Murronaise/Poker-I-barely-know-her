@@ -70,3 +70,5 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 100%; max-width: 188px; }
   .seat { transform: scale(0.9); }
 }
+/* Shorter still: a hat would sit on the name above it. */
+@container table (max-height: 440px) { .face > * + span[aria-hidden] { display: none; } }

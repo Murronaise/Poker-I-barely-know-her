@@ -159,7 +159,7 @@ export default function PhoneTable({
       <AnimatePresence>
         {boxesFor && (
           <ToolSheet
-            key={boxesFor.name}
+            key="boxes" // the same sheet for everybody, so "Next" doesn't take the cursor out of the box
             title={boxesFor.name}
             onClose={() => setOther(null)}
             dock={
@@ -182,6 +182,10 @@ export default function PhoneTable({
                 setOther({ name, field });
               }}
               sentId={sent[boxesFor.name]}
+              onRebuy={(amount) => {
+                handlers.rebuyPlayer(boxesFor.name, amount);
+                setOther(null); // so Undo can be seen
+              }}
               onCheckCount={(id) => {
                 setOther(null);
                 onCheckCount(id);
@@ -203,6 +207,7 @@ function PlayerBoxes({
   next,
   onNext,
   sentId,
+  onRebuy,
   onCheckCount,
 }: {
   player: PlayerState;
@@ -214,6 +219,7 @@ function PlayerBoxes({
   next: string | null;
   onNext: (name: string, field: DraftField) => void;
   sentId?: string;
+  onRebuy: (amount: number) => void;
   onCheckCount: (id: string) => void;
 }) {
   const box = (field: DraftField, label: string, value: number | null, onBlur?: (name: string) => void) => (
@@ -239,8 +245,8 @@ function PlayerBoxes({
           onKeyDown={(e) => {
             if (e.key !== "Enter") return;
             e.preventDefault();
+            e.currentTarget.blur(); // finishes this player's amount first
             if (next) onNext(next, field);
-            else e.currentTarget.blur();
           }}
           placeholder={field === "cashOut" ? "Still in" : "0"}
           className={`${FIELD} pl-7! pr-2! placeholder:text-[15px] placeholder:font-semibold placeholder:text-white/50`}
@@ -275,7 +281,7 @@ function PlayerBoxes({
       <p className={`${LABEL} mt-5`}>Rebuy a different amount</p>
       <div className="grid grid-cols-3 gap-2">
         {amounts.map((amount) => (
-          <button key={amount} type="button" onClick={() => handlers.rebuyPlayer(p.name, amount)} aria-label={`${p.name} rebuys ${short(amount)}`} className={`${CHOICE} ${CHOICE_OFF}`}>
+          <button key={amount} type="button" onClick={() => onRebuy(amount)} aria-label={`${p.name} rebuys ${short(amount)}`} className={`${CHOICE} ${CHOICE_OFF}`}>
             {short(amount)}
           </button>
         ))}

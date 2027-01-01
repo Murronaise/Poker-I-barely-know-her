@@ -807,10 +807,14 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
     setFreshLocks(pendingLockIns());
   }, []);
 
-  /** The bolt's dropped in. One answer for a night is saved at a time, so a quick change of mind waits its turn. */
+  /** The bolt's dropped in. One answer for a night is saved at a time, so a quick change of mind waits its turn, and only the last one counts. */
+  const latestAnswer = useRef(new Map<string, object>());
   const answerFor = async (option: PollOption, response: RsvpResponse) => {
     if (!me) return logInToVote(option, response);
+    const mine = {};
+    latestAnswer.current.set(option.id, mine);
     while (pendingVotesRef.current.has(option.id)) await new Promise((r) => setTimeout(r, 100));
+    if (latestAnswer.current.get(option.id) !== mine) return;
     await handleVote(option.id, response);
   };
 

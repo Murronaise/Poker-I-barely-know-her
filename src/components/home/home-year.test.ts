@@ -21,6 +21,10 @@ describe("yearOnHome", () => {
     expect(table[2].after).toEqual([0, -20, -20]);
     expect(leadAfter(table, 2) + leadGap(table, 2)).toBe("Ann leads by 40");
   });
+  it("counts a name typed with different capitals as one person", () => {
+    const { table } = yearOnHome([night("1 May 2026", { kai: 1 }), night("4 Dec 2026", { Kai: 2 })], new Date("2026-12-10T12:00:00Z"));
+    expect(table).toEqual([{ name: "Kai", net: 300, after: [0, 100, 300] }]);
+  });
   it("copes with no nights at all", () => {
     expect(yearOnHome([], new Date()).table).toEqual([]);
   });

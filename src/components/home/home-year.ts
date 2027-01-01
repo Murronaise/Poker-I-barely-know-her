@@ -4,8 +4,10 @@ import { gameDateKey, parseDurationMinutes } from "@/lib/format";
 import type { HistoricalGame } from "@/lib/historical-games";
 
 const pence = (pounds: number) => Math.round(pounds * 100);
+// The same person, however their name was typed that night.
+const same = (name: string) => name.trim().toLowerCase();
 const netOf = (g: HistoricalGame, name: string) => {
-  const p = g.players.find((x) => x.name === name);
+  const p = g.players.find((x) => same(x.name) === same(name));
   return p ? pence(p.cashOut) - pence(p.buyIn) : null;
 };
 
@@ -26,7 +28,7 @@ export function yearOnHome(games: HistoricalGame[], now: Date): YearOnHome {
     .filter((x) => x.key.startsWith(String(year)))
     .sort((a, b) => a.key.localeCompare(b.key))
     .map((x) => x.g);
-  const names = [...new Set(nights.flatMap((g) => g.players.map((p) => p.name)))];
+  const names = [...new Map(nights.flatMap((g) => g.players.map((p) => [same(p.name), p.name]))).values()];
   const table = names
     .map((name) => {
       const after = [0];
