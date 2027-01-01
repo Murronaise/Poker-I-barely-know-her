@@ -6,7 +6,9 @@
 .days { display: flex; align-items: center; padding: 0 6px; }
 .days > button { flex: none; display: grid; place-items: center; width: 44px; height: 48px; }
 .days > button:disabled { opacity: 0.2; }
-.days > div { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.days > div { flex: 1; min-width: 0; display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.days > div::-webkit-scrollbar { display: none; }
+.days > div > div { flex: 0 0 100%; min-width: 0; display: flex; justify-content: center; scroll-snap-align: start; scroll-snap-stop: always; }
 .day { flex: 0 1 112px; min-width: 0; min-height: 56px; padding: 2px 2px 5px; border-bottom: 3px solid #0000; color: #c9c4b8; font-size: clamp(14px, calc(17 * var(--u)), 19px); line-height: 1.2; font-weight: 700; white-space: nowrap; }
 .day small { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 500; }
 .day[aria-selected="true"] { border-color: #39ff14; color: #fbf2e0; }

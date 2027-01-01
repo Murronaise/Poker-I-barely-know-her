@@ -1,6 +1,6 @@
 "use client";
 
-import { ChipPile, pileHeight, type ChipColour } from "@/components/ChipStackShape";
+import { VaultPile, vaultHeight, type VaultChips } from "@/components/ChipStackShape";
 import type { CSSProperties, ReactNode } from "react";
 import { Picture, WORDS, photoSrc, spelled, type Photos } from "@/components/recap-story/slides";
 import StoryPlayer, { useStoryNav, type Slide } from "@/components/recap-story/StoryPlayer";
@@ -83,11 +83,11 @@ function NightsPage({ story }: { story: Story }) {
   );
 }
 
-function ChipStack({ chips, colour }: { chips: number; colour: ChipColour }) {
-  const height = chips > 0 ? Math.ceil(pileHeight(chips, 13)) : 0;
+function ChipStack({ chips, kind }: { chips: number; kind: VaultChips }) {
+  const height = chips > 0 ? Math.ceil(vaultHeight(chips, 88)) : 0;
   return (
     <svg width="96" height={height} viewBox={`0 0 96 ${height}`} aria-hidden="true">
-      <ChipPile x={2} y={height} width={92} thickness={13} count={chips} colour={colour} chipStyle={(i) => css({ "--i": i })} />
+      <VaultPile x={4} y={height} width={88} count={chips} kind={kind} chipStyle={(i) => css({ "--i": i })} />
     </svg>
   );
 }
@@ -102,9 +102,9 @@ function BestPage({ story }: { story: Story }) {
     <Page
       art={
         <div className={styles.stacks}>
-          <div><ChipStack chips={chips(best.buyIn)} colour="grey" />{pounds(best.buyIn)} in</div>
+          <div><ChipStack chips={chips(best.buyIn)} kind="plain" />{pounds(best.buyIn)} in</div>
           <div className={tone(best.net)}>
-            <ChipStack chips={chips(best.cashOut)} colour={isWin(best.net) ? "green" : "red"} />
+            <ChipStack chips={chips(best.cashOut)} kind={isWin(best.net) ? "win" : "lose"} />
             {pounds(best.cashOut)} out
           </div>
         </div>

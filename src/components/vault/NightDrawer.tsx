@@ -6,6 +6,7 @@
 import { useEffect, useRef } from "react";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
+import { doorOpening } from "./doors";
 import css from "./drawer.module.css";
 
 const WIDE = 390;
@@ -93,7 +94,7 @@ export default function NightDrawer({
       if (t < 1) frame = requestAnimationFrame(paint);
     };
     let gone = false;
-    void Promise.all([...win, ...lose].map((p) => p.decode().catch(() => {}))).then(() => {
+    void Promise.all([doorOpening(), ...[...win, ...lose].map((p) => p.decode().catch(() => {}))]).then(() => {
       if (!gone) frame = requestAnimationFrame(paint);
     });
     return () => {
@@ -105,7 +106,7 @@ export default function NightDrawer({
 
   return (
     <div className={css.wall}>
-      <div className={css.scene}>
+      <div className={css.scene} data-tin="">
         {/* eslint-disable-next-line @next/next/no-img-element -- it's the drawer itself, at its own size */}
         <img src="/vault/night/tin.webp" alt="" className={css.tin} fetchPriority="high" />
         <p className={css.pot}>

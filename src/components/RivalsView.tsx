@@ -8,7 +8,7 @@ import Link, { useRouter } from "@/lib/groups/nav";
 import { useEffect, useState, useTransition } from "react";
 import { Brass, ChevronDown, ChevronRight, Pause, Play } from "@/components/icons";
 import BackLink from "@/components/BackLink";
-import { ChipPile } from "@/components/ChipStackShape";
+import { VaultPile, vaultHeight } from "@/components/ChipStackShape";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import RivalryChart from "@/components/LazyRivalryChart";
 import ShareRivalryButton from "@/components/ShareRivalryButton";
@@ -168,9 +168,8 @@ function Rounds({ h2h: { a, b, games } }: { h2h: HeadToHead }) {
   const level = at - score.a - score.b;
   const most = Math.max(wins(games.length, aWon), wins(games.length, bWon), 1);
   const per = Math.ceil(most / MOST_CHIPS);
-  const thick = Math.min(9, 118 / Math.ceil(most / per));
   // Only as tall as the biggest stack gets, so a short rivalry isn't under a big gap.
-  const tall = Math.max(74, thick * Math.ceil(most / per) + 26);
+  const tall = Math.max(74, vaultHeight(Math.ceil(most / per), 54) + 20);
   const chips = (n: number) => (n ? Math.max(1, Math.round(n / per)) : 0);
 
   const now = games[at - 1];
@@ -182,8 +181,8 @@ function Rounds({ h2h: { a, b, games } }: { h2h: HeadToHead }) {
       <div className={css.score} role="img" aria-label={`Rounds won: ${a} ${score.a}, ${b} ${score.b}${level ? `, ${level} level` : ""}`}>
         <b className={score.a > score.b ? "text-[#7DFF62]" : undefined}>{score.a}</b>
         <svg viewBox={`0 0 150 ${tall}`}>
-          <ChipPile x={12} y={tall - 8} width={54} thickness={thick} count={chips(score.a)} colour="green" chipClass="chip-drop" />
-          <ChipPile x={84} y={tall - 8} width={54} thickness={thick} count={chips(score.b)} colour="green" start={3} chipClass="chip-drop" />
+          <VaultPile x={12} y={tall - 8} width={54} count={chips(score.a)} chipClass="chip-drop" />
+          <VaultPile x={84} y={tall - 8} width={54} count={chips(score.b)} start={3} chipClass="chip-drop" />
         </svg>
         <b className={score.b > score.a ? "text-[#7DFF62]" : undefined}>{score.b}</b>
       </div>

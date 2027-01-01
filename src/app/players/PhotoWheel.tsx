@@ -60,7 +60,7 @@ export default function PhotoWheel({
     setAt(i);
     lastSeen = players[i]?.name ?? null;
   };
-  /** `quietly`: the words wait until it stops. */
+  /** `quietly`: the words wait until the one it's stopping at is in front. */
   const spin = (to: number, ms = 420, quietly = false) => {
     cancelAnimationFrame(frame.current);
     const from = now.current;
@@ -75,7 +75,7 @@ export default function PhotoWheel({
       const q = Math.min(1, (t - start) / ms);
       const v = from + (to - from) * (1 - (1 - q) ** 3);
       put(v);
-      if (!quietly) settle(wrap(Math.round(v), N));
+      if (!quietly || Math.round(v) === Math.round(to)) settle(wrap(Math.round(v), N));
       if (q < 1) frame.current = requestAnimationFrame(step);
       else end();
     };

@@ -11,13 +11,13 @@
 // above the plot (CSS `chip-drop` keyframes in globals.css) so the chart must
 // not clip them, and Recharts' own bar animation would fight the drop.
 //
-// Every colour is one small picture holding eight chips side by side, each
-// turned differently, so a stack is one download however tall it is.
+// The blind clock's colours are each one small picture holding eight chips side
+// by side, turned differently, so a stack is one download however tall it is.
 // docs/handoff/chips says how they were made. A stack hanging below zero is the
 // same picture upside down: we see the underside of its lowest chip.
 //
-// ChipPile (a stack in any <svg>) and LoneChip (one on its own) draw the same
-// chips for the blind clock, the night tickets and the celebrations.
+// VaultPile is a stack of Home's chips in any <svg>. ChipPile is the small one
+// on the live table's blind clock.
 
 import type { CSSProperties } from "react";
 import { picture } from "@/lib/pictures";
@@ -57,13 +57,6 @@ function ChipCell(props: { sheet: string; cell: number; x: number; y: number; wi
 /** How tall a pile of `count` chips stands, rounded top and bottom included. */
 export function pileHeight(count: number, thickness: number): number {
   return (count + (2 * OVAL) / EDGE) * thickness;
-}
-
-/** How many chips, and how thick, fill `height` exactly. Never thinner than a chip can look. */
-export function fitPile(height: number, thickness: number): { count: number; thickness: number } {
-  const ovals = (2 * OVAL) / EDGE;
-  const count = Math.max(1, Math.round(height / thickness - ovals));
-  return { count, thickness: Math.max(thickness * 0.6, height / (count + ovals)) };
 }
 
 /**
@@ -115,21 +108,54 @@ export function ChipPile({
   );
 }
 
-const LONE_COLOURS = ["green", "red", "cyan", "neon", "gold", "blue", "purple", "grey"] as const;
-export type LoneChipColour = (typeof LONE_COLOURS)[number];
+// The vault's own chips, the same ones as Home's stacks: 260 by 120, with the chip itself from (20, 32) to (240, 92).
+const LIFT = 0.0755;
+const ONE = 60 / 220;
+const KINDS = { win: "win", lose: "lose", plain: "win" } as const;
+export type VaultChips = keyof typeof KINDS;
 
-/** A single chip centred on (`cx`, `cy`), for chips that fly about on their own. */
-export function LoneChip({ cx, cy, width, colour }: { cx: number; cy: number; width: number; colour: LoneChipColour }) {
-  const height = (width * CHIP_H) / CHIP_W;
+/** How tall a pile of these stands, for its width. */
+export const vaultHeight = (count: number, width: number) => width * (ONE + (count - 1) * LIFT);
+
+/** How many of them, and how far each lifts the next, to stand `height` tall. Never less than one chip. */
+export function fitVault(height: number, width: number): { count: number; lift: number } {
+  const over = Math.max(0, height - width * ONE);
+  const count = 1 + Math.round(over / (width * LIFT));
+  return { count, lift: count > 1 ? over / (count - 1) : 0 };
+}
+
+/** A pile of Home's chips in any <svg>, standing on `y` or hanging from it. `plain` is the same chip without its colour. */
+export function VaultPile({
+  x, y, width, count, lift = width * LIFT, kind = "win", hanging = false, start = 0, chipClass, chipStyle,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  count: number;
+  lift?: number;
+  kind?: VaultChips;
+  hanging?: boolean;
+  /** Any number: piles with different ones don't match chip for chip. */
+  start?: number;
+  chipClass?: string;
+  chipStyle?: (i: number) => CSSProperties;
+}) {
+  const s = width / 220;
   return (
-    <ChipCell
-      sheet={picture("chips-mix").src}
-      cell={LONE_COLOURS.indexOf(colour)}
-      x={cx - width / 2}
-      y={cy - height / 2}
-      width={width}
-      height={height}
-    />
+    <g transform={`translate(${x} ${y})${hanging ? " scale(1 -1)" : ""}`} style={kind === "plain" ? { filter: "grayscale(1)" } : undefined}>
+      {Array.from({ length: count }, (_, i) => (
+        <image
+          key={i}
+          href={`/vault/low-${KINDS[kind]}${(i * 7 + start) % 3}.webp`}
+          x={(Math.sin(start * 17 + i * 7.3) * 4.3 - 20) * s}
+          y={-92 * s - i * lift}
+          width={260 * s}
+          height={120 * s}
+          className={chipClass}
+          style={chipStyle?.(i)}
+        />
+      ))}
+    </g>
   );
 }
 
@@ -144,14 +170,7 @@ type ChipStackProps = {
   valueKey?: string;
   /** Field on the row that's unique per bar. */
   idKey?: string;
-  /** Override the colour for a row. Defaults to green for >= 0, red below. */
-  colour?: (payload: Record<string, unknown>) => ChipColour;
-  /** Height of one chip in px (wide bars add 2). Raise it to draw fewer chips
-   *  on crowded charts. */
-  chipThickness?: number;
 };
-
-const WIDE_BAR = 70;
 
 export function ChipStackShape(props: ChipStackProps) {
   const {
@@ -162,8 +181,6 @@ export function ChipStackShape(props: ChipStackProps) {
     payload,
     valueKey = "profit",
     idKey = "name",
-    colour,
-    chipThickness = 7,
   } = props;
   if (!payload || height === 0 || isNaN(height)) return null;
 
@@ -173,23 +190,22 @@ export function ChipStackShape(props: ChipStackProps) {
   const barHeight = Math.abs(height);
   const isPositive = Number(payload[valueKey] ?? 0) >= 0;
 
-  // Wide desktop bars need taller chips or they look like thin slats. Either
-  // way the pile ends exactly where the bar would.
-  const { count, thickness } = fitPile(barHeight, width >= WIDE_BAR ? chipThickness + 2 : chipThickness);
   // Narrow phone-width bars use a proportional gap so the chips stay chunky.
   const gap = Math.min(6, width * 0.12);
+  const wide = width - gap * 2;
+  // The pile ends exactly where the bar would.
+  const pile = fitVault(barHeight, wide);
   return (
-    <ChipPile
+    <VaultPile
       x={x + gap}
       y={isPositive ? top + barHeight : top}
-      width={width - gap * 2}
-      thickness={thickness}
-      count={count}
-      colour={colour ? colour(payload) : isPositive ? "green" : "red"}
+      width={wide}
+      {...pile}
+      kind={isPositive ? "win" : "lose"}
       hanging={!isPositive}
       start={String(payload[idKey] ?? "").length}
       chipClass={isPositive ? "chip-drop" : "chip-drop chip-drop-under"}
-      chipStyle={(i) => ({ animationDelay: `${i * 60}ms` })}
+      chipStyle={(i) => ({ animationDelay: `${(i / pile.count) * 1200}ms` })}
     />
   );
 }

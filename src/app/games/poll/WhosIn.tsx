@@ -2,7 +2,7 @@
 // time and a tap between its days. Everyone's answer, and the bolt for yours. Display only: PollsCalendarClient
 // does the saving, and a tap on a face hands the night back to it to open who said what.
 
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, HelpCircle, Lock, Star, X } from "@/components/icons";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
@@ -65,6 +65,25 @@ export function WhosIn({
   const chosen = nights.find((n) => n.id === picked) ?? nights.find((n) => n.game_date === startOn);
   const at = chosen ? weekends.findIndex((w) => w.nights.includes(chosen)) : 0;
   const weekend = weekends[at];
+
+  // The dates are a strip with a weekend to a screen. It's brought to the one on show, and sliding it picks another.
+  const strip = useRef<HTMLDivElement>(null);
+  /** The weekend the strip's being moved to by us, so the ones it passes aren't picked on the way. */
+  const heading = useRef<number | null>(null);
+  const settled = useRef(false);
+  const touched = useRef(false);
+  const resting = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const left = at * el.clientWidth;
+    const smooth = settled.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    settled.current = true;
+    if (Math.abs(el.scrollLeft - left) < 2) return;
+    heading.current = at;
+    el.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
+  }, [at]);
+
   if (!weekend) return null;
 
   const confirmedIn = (w: PlayableWeekend) => w.nights.find((n) => confirmedDates.has(n.game_date)) ?? null;
@@ -75,6 +94,27 @@ export function WhosIn({
     if (!next) return;
     setFrom(way);
     setPicked(next.id);
+  };
+  /** Some phones leave a quick swipe resting between two weekends, so once it's still it's taken the rest of the way. */
+  const rest = () => {
+    clearTimeout(resting.current);
+    resting.current = setTimeout(() => {
+      const el = strip.current;
+      if (!el || touched.current) return;
+      const left = Math.round(el.scrollLeft / el.clientWidth) * el.clientWidth;
+      if (Math.abs(el.scrollLeft - left) >= 2) el.scrollTo({ left, behavior: "smooth" });
+    }, 140);
+  };
+  const slid = () => {
+    rest();
+    const el = strip.current!;
+    const there = Math.round(el.scrollLeft / el.clientWidth);
+    if (Math.abs(el.scrollLeft - there * el.clientWidth) >= 2) return;
+    if (heading.current !== null) {
+      if (there === heading.current) heading.current = null;
+      return;
+    }
+    if (there !== at) show(opensOn(weekends[there]), there > at ? 1 : -1);
   };
   const turn = (way: 1 | -1) => weekends[at + way] && show(opensOn(weekends[at + way]), way);
 
@@ -89,7 +129,6 @@ export function WhosIn({
   const leaders = frontRunners(weekend.nights, tallies);
   const yes = tallies.get((confirmed ?? leaders[0])?.id ?? "")?.yes ?? 0;
   const month = weekend.monthLabel.split(" ")[0];
-  const many = weekend.nights.length > 3;
 
   return (
     <div className={css.scene}>
@@ -99,34 +138,38 @@ export function WhosIn({
 
       <div className={css.days}>
         <button type="button" onClick={() => turn(-1)} disabled={at === 0} aria-label="Earlier nights"><ChevronLeft size={24} aria-hidden="true" /></button>
-        <div role="tablist" aria-label="Nights">
-          {weekend.nights.map((n) => {
-            const date = dateOf(n.game_date);
-            const inFor = tallies.get(n.id)?.yes ?? 0;
-            const on = confirmedDates.has(n.game_date);
-            const my = myAnswer(n);
-            const Mark = my && MINE[my].icon;
-            const label = [
-              date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-              formatStartTime(n.start_time),
-              inFor > 0 ? `${inFor} in` : "nobody in yet",
-              my && MINE[my].text,
-              on && "confirmed",
-              n.is_bank_holiday && "bank holiday weekend",
-            ].filter(Boolean).join(", ");
-            return (
-              <button key={n.id} type="button" role="tab" aria-selected={n === night} aria-label={label} className={css.day} onClick={() => show(n, nights.indexOf(n) > nights.indexOf(night) ? 1 : -1)}>
-                {many ? date.toLocaleDateString("en-GB", { weekday: "short" }) : date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "")}
-                <small>{many ? date.getDate() : formatStartTime(n.start_time)}</small>
-                <small>
-                  {on && <Lock size={12} className="text-[#7DFF62]" aria-hidden="true" />}
-                  {n.is_bank_holiday && <Star size={12} aria-hidden="true" />}
-                  <span className={inFor >= quorum || on ? "text-[#7DFF62]" : undefined}>{inFor} in</span>
-                  {Mark && <Mark size={13} strokeWidth={3} className={SAID[my].colour} aria-hidden="true" />}
-                </small>
-              </button>
-            );
-          })}
+        <div ref={strip} role="tablist" aria-label="Nights" onTouchStart={() => { touched.current = true; heading.current = null; }} onTouchEnd={() => { touched.current = false; rest(); }} onTouchCancel={() => { touched.current = false; rest(); }} onScroll={slid}>
+          {weekends.map((w) => (
+            <div key={w.nights[0].id} role="presentation" inert={w !== weekend}>
+              {w.nights.map((n) => {
+                const date = dateOf(n.game_date);
+                const inFor = tallies.get(n.id)?.yes ?? 0;
+                const on = confirmedDates.has(n.game_date);
+                const my = myAnswer(n);
+                const Mark = my && MINE[my].icon;
+                const label = [
+                  date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+                  formatStartTime(n.start_time),
+                  inFor > 0 ? `${inFor} in` : "nobody in yet",
+                  my && MINE[my].text,
+                  on && "confirmed",
+                  n.is_bank_holiday && "bank holiday weekend",
+                ].filter(Boolean).join(", ");
+                return (
+                  <button key={n.id} type="button" role="tab" aria-selected={n === night} aria-label={label} className={css.day} onClick={() => show(n, nights.indexOf(n) > nights.indexOf(night) ? 1 : -1)}>
+                    {w.nights.length > 3 ? date.toLocaleDateString("en-GB", { weekday: "short" }) : date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "")}
+                    <small>{w.nights.length > 3 ? date.getDate() : formatStartTime(n.start_time)}</small>
+                    <small>
+                      {on && <Lock size={12} className="text-[#7DFF62]" aria-hidden="true" />}
+                      {n.is_bank_holiday && <Star size={12} aria-hidden="true" />}
+                      <span className={inFor >= quorum || on ? "text-[#7DFF62]" : undefined}>{inFor} in</span>
+                      {Mark && <Mark size={13} strokeWidth={3} className={SAID[my].colour} aria-hidden="true" />}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
         <button type="button" onClick={() => turn(1)} disabled={at === weekends.length - 1} aria-label="Later nights"><ChevronRight size={24} aria-hidden="true" /></button>
       </div>

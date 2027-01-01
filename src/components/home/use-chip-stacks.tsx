@@ -9,6 +9,7 @@ import { Play } from "lucide-react";
 import { formatMoneyPence } from "@/lib/money";
 import { formatGameDate } from "@/lib/format";
 import { leadAfter, leadGap, type YearOnHome } from "./home-year";
+import { doorOpening } from "@/components/vault/doors";
 import css from "./home.module.css";
 
 const WIDE = 390;
@@ -102,7 +103,7 @@ export function useChipStacks({ onHome, me, avatarMap }: { onHome: YearOnHome; m
       if (moving) frame = requestAnimationFrame(step);
     };
     let gone = false;
-    void Promise.all([...win, ...lose].map((i) => i.decode().catch(() => {}))).then(() => {
+    void Promise.all([doorOpening(), ...[...win, ...lose].map((i) => i.decode().catch(() => {}))]).then(() => {
       if (!gone) frame = requestAnimationFrame(step);
     });
     return () => {

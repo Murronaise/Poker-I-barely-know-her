@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { LoneChip } from "@/components/ChipStackShape";
+import { VaultPile } from "@/components/ChipStackShape";
 
 export const PAID_MOMENT_MS = 600;
 
@@ -94,7 +94,7 @@ export function PaidBurst() {
         transition={{ duration: 0.55, times: [0, 0.55, 1], ease: "easeOut" }}
       >
         <svg width="32" height="24" viewBox="0 0 32 24" className="overflow-visible">
-          <LoneChip cx={16} cy={12} width={32} colour="green" />
+          <VaultPile x={0} y={16.4} width={32} count={1} />
         </svg>
       </motion.span>
     </span>

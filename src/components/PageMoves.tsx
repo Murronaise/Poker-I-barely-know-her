@@ -37,7 +37,7 @@ const canMove = () =>
   CSS.supports("selector(:active-view-transition-type(a))");
 
 /** Will this page slide in, from the one on screen? */
-export const willSlide = (to: string) => shown !== null && slides(shown, to) && canMove();
+export const willSlide = (to: string) => shown !== null && slides(shown, to) && canMove() && !("door" in document.documentElement.dataset);
 
 /** A touch in the middle of a move takes it straight to the end, so the tap lands. */
 function finishMove() {

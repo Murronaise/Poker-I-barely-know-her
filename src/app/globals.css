@@ -426,8 +426,8 @@ html:has(#mobile-nav) { overflow-anchor: none; }
 
 /* Pages slide over one another on phones (components/PageMoves.tsx, which also
    sets data-move). `root` is the page. A page being opened comes in from the
-   right on top of the old one, and Back is the reverse. The tabs shift a little
-   and fade, and one page is gone before the next shows, so words never overlap. */
+   right on top of the old one, and Back is the reverse. The tabs turn you
+   round, as the five main pages are walls of one room. */
 @media (max-width: 767px) {
   /* These stay put while the pages move. */
   [data-still="top-bar"] { view-transition-name: top-bar; }
@@ -474,12 +474,14 @@ html:has(#mobile-nav) { overflow-anchor: none; }
 [data-move="left"]::view-transition-group(page-edge),
 [data-move="right"]::view-transition-group(page-edge) { display: none; }
 
-[data-move="right"] { --shift: 22%; }
-[data-move="left"] { --shift: -22%; }
+/* The five main pages are walls of the same room, so you turn to face the next one. You stand 700px from a wall
+   and turn about a point 250px behind you; --turn is from one wall to the next. */
+[data-move="right"] { --turn: -28deg; --room: 620ms cubic-bezier(0.45, 0.05, 0.25, 1) both; }
+[data-move="left"] { --turn: 28deg; --room: 620ms cubic-bezier(0.45, 0.05, 0.25, 1) both; }
 [data-move="left"]::view-transition-old(*),
-[data-move="right"]::view-transition-old(*) { animation: tab-out 260ms cubic-bezier(0.4, 0, 0.2, 1) both, tab-hide 260ms linear both; }
+[data-move="right"]::view-transition-old(*) { backface-visibility: hidden; transform-origin: 50% 46vh; animation: wall-out var(--room); }
 [data-move="left"]::view-transition-new(root),
-[data-move="right"]::view-transition-new(root) { animation: tab-in 260ms cubic-bezier(0.4, 0, 0.2, 1) both, tab-show 260ms linear both; }
+[data-move="right"]::view-transition-new(root) { backface-visibility: hidden; transform-origin: 50% 46vh; animation: wall-in var(--room); }
 
 @keyframes page-in { from { transform: translateX(100%); } }
 @keyframes page-out { to { transform: translateX(100%); } }
@@ -491,10 +493,14 @@ html:has(#mobile-nav) { overflow-anchor: none; }
 @keyframes edge-out { to { translate: 100vw; } }
 @keyframes edge-fade { 60% { opacity: 0.9; } to { opacity: 0; } }
 @keyframes edge-show { from { opacity: 0; } 15% { opacity: 1; } }
-@keyframes tab-in { from { transform: translateX(var(--shift)); } }
-@keyframes tab-out { to { transform: translateX(calc(-1 * var(--shift))); } }
-@keyframes tab-show { 0%, 27% { opacity: 0; } 85% { opacity: 1; } }
-@keyframes tab-hide { 35%, 100% { opacity: 0; } }
+@keyframes wall-in {
+  from { transform: perspective(700px) translateZ(950px) rotateY(var(--turn)) translateZ(-950px); filter: brightness(0.15); }
+  to { transform: perspective(700px) translateZ(950px) rotateY(0deg) translateZ(-950px); filter: brightness(1); }
+}
+@keyframes wall-out {
+  from { transform: perspective(700px) translateZ(950px) rotateY(0deg) translateZ(-950px); filter: brightness(1); }
+  to { transform: perspective(700px) translateZ(950px) rotateY(calc(-1 * var(--turn))) translateZ(-950px); filter: brightness(0.15); }
+}
 
 /* Slightly larger base text for better readability on all screen sizes */
 body {

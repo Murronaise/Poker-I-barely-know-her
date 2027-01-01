@@ -5,10 +5,16 @@
 // they're exactly the same, and in another one "/stats" means that group's.
 
 import NextLink from "next/link";
-import { usePathname as useNextPathname, useRouter as useNextRouter } from "next/navigation";
+import { usePathname as useRawPathname, useRouter as useNextRouter } from "next/navigation";
 import { useMemo, type ComponentProps } from "react";
 import { inGroup, withoutGroup } from "./address";
 import { useGroupOf } from "./last";
+
+/** Vercel draws Home as "/index", and the phone then had to throw the page away and draw it again. */
+const useNextPathname = () => {
+  const path = useRawPathname();
+  return path === "/index" ? "/" : path;
+};
 
 export default function Link({ href, ...rest }: ComponentProps<typeof NextLink>) {
   const code = useGroupOf(useNextPathname() ?? "/");

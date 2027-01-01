@@ -1,5 +1,8 @@
+"use client";
+
 // Nights as bank boxes, two to a row: the date on the brass plate, who won on the left, how much on the right.
 
+import { useEffect, useRef } from "react";
 import Link from "@/lib/groups/nav";
 import { nightPart } from "@/components/home/night-bits";
 import { gameDateKey } from "@/lib/format";
@@ -8,6 +11,7 @@ import type { HistoricalGame } from "@/lib/historical-games";
 import { formatMoney } from "@/lib/money";
 import { placings, pointsNightDate, type PointsNight } from "@/lib/points-night";
 import { nameList } from "@/lib/winner-words";
+import { openBox, readyBox } from "./box-door";
 import css from "./boxes.module.css";
 
 export type Night = { game: HistoricalGame } | { night: PointsNight };
@@ -29,8 +33,14 @@ type Marks = {
 
 export default function NightBoxes({ nights, ...marks }: { nights: readonly Night[] } & Marks) {
   const pairs = Array.from({ length: Math.ceil(nights.length / 2) }, (_, i) => nights.slice(i * 2, i * 2 + 2));
+  const wall = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const seen = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && readyBox(), { rootMargin: "300px" });
+    seen.observe(wall.current!);
+    return () => seen.disconnect();
+  }, []);
   return (
-    <div className={css.boxes}>
+    <div ref={wall} className={css.boxes}>
       {pairs.map((two) => (
         <div key={nightId(two[0])} className={css.pair}>
           {two.map((n, i) => (
@@ -61,6 +71,10 @@ function Box({ night, right, unsettled, newest, picked, years = true }: { night:
     <Link
       id={`game-${id}`}
       href={points ? `/games/points/${encodeURIComponent(id)}` : `/games/history/${id}`}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        openBox(e.currentTarget, { on: boxDate(key, years), who, amount });
+      }}
       className={css.box}
       data-right={right || undefined}
       data-two={two || undefined}

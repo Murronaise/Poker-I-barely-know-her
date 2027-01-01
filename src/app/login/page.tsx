@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { Brass } from "@/components/icons";
 import { WORDS } from "@/components/vault/kit";
+import { openLoginDoor, readyLoginDoor } from "@/components/vault/login-door";
 import { DoorLoading, DoorRoom, doorStyles as css } from "@/app/(auth)/_components/ClubDoor";
 import PasteLink from "@/components/invite/PasteLink";
 import { loginMessageFor } from "@/lib/login-messages";
@@ -96,7 +97,7 @@ export default function LoginPage() {
       // the manual `refresh()` — the Supabase auth listener already triggers
       // a re-render of server-component data on cookie change, and the
       // extra refresh occasionally double-renders the dashboard.
-      setLetIn(true);
+      if (!openLoginDoor()) setLetIn(true);
       router.replace(nextTarget(next));
     } catch (err) {
       const errorMsg = plainError(err, "That didn't work. Please try again.");
@@ -113,7 +114,7 @@ export default function LoginPage() {
   const waiting = vote ? `Log in to save your ${describeSignedOutVote(vote)}` : null;
   return (
     <DoorRoom backHref="/" backLabel="Back to Home" whole>
-      <form onSubmit={handleLogin} className={`${css.whole} ${letIn ? css.letIn : ""}`} noValidate>
+      <form onSubmit={handleLogin} onFocus={readyLoginDoor} className={`${css.whole} ${letIn ? css.letIn : ""}`} noValidate>
         <h1 className="sr-only">Log in to vote and see your nights</h1>
         {error ? (
           <p id="login-error" role="alert" className={`${css.say} text-red-400`}>{error}</p>

@@ -6,7 +6,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "@/lib/groups/nav";
 import { ChevronRight } from "@/components/icons";
-import { ChipPile, fitPile } from "@/components/ChipStackShape";
+import { VaultPile, fitVault } from "@/components/ChipStackShape";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import Seg from "@/components/vault/Seg";
 import { amountsUpTo } from "@/lib/chart-scale";
@@ -109,12 +109,12 @@ export default function NightStacks({ nights, photoOf }: { /** Oldest first. */ 
                 const v = of(n);
                 const [day, month, year] = formatGameDate(n.date).split(" ");
                 const drawn = i >= first - 2 && i <= first + ACROSS + 2;
-                const pile = v ? fitPile((v / top) * TALL, 7) : null;
+                const pile = v ? fitVault((v / top) * TALL, 40) : null;
                 return (
                   <button key={n.id} type="button" role="option" aria-selected={i === at} tabIndex={i === at ? 0 : -1} onClick={() => setAt(i)} className={css.night}>
                     {drawn && pile && (
                       <svg viewBox="0 0 54 300" aria-hidden="true">
-                        <ChipPile x={7} y={FEET} width={40} {...pile} colour="green" start={i} />
+                        <VaultPile x={7} y={FEET} width={40} {...pile} start={i} />
                       </svg>
                     )}
                     <span>
