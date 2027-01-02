@@ -15,17 +15,25 @@
 // back at it on /admin/test-games and delete it from there. Test rows are
 // skipped by fetchActiveLiveGame, so they never light up the LIVE badge.
 //
+// A game that was started as a real one can still be called a test when it ends:
+// endAsTest() stamps it the same way, and it takes the same route from there.
+//
 // No migration: `live_games` already exists and its RLS (admin-only writes)
 // covers these rows.
 
+import { toast } from "sonner";
+import { askToConfirm } from "@/components/ConfirmDialog";
+import { clearOfflineResumeGameId } from "./offline-resume";
 import { makeSureLoggedIn } from "./really-gone";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
+  clearLiveGameId,
+  clearLiveGameState,
   isLiveGameSnapshot,
   migrateLiveGameSnapshot,
   type LiveGameSnapshot,
 } from "./live-game-store";
-import { notifyLiveGamesChanged } from "./live-games-db";
+import { notifyLiveGamesChanged, type LiveGameSyncController } from "./live-games-db";
 
 /** Query-string flag the create form adds to the live URL. */
 export const TEST_GAME_PARAM = "test";
@@ -37,14 +45,52 @@ export type TestGameRow = {
   state: LiveGameSnapshot;
 };
 
-/** Snapshot for a test game that has just reached the results screen. */
+/** Snapshot for a test game that has just ended. Its clock stops, so nobody's told about blinds going up. */
 export function markTestGameEnded(snapshot: LiveGameSnapshot): LiveGameSnapshot {
   const now = Date.now();
+  const { timer } = snapshot;
+  const remainingMs = timer.endsAt ? Math.max(0, timer.endsAt - now) : timer.remainingMs;
   return {
     ...snapshot,
+    timer: { ...timer, isRunning: false, endsAt: null, remainingMs },
     updatedAt: Math.max(now, (snapshot.updatedAt ?? 0) + 1),
     meta: { ...snapshot.meta, test: true, testEndedAt: now },
   };
+}
+
+/**
+ * "It was a test": end a game that was started as a real one without saving a
+ * night. Asks first. True once the cloud copy says it's a test, and the table
+ * can be left. Otherwise it's still a real game and nothing has changed.
+ */
+export async function endAsTest(sync: LiveGameSyncController, gameId: string, snapshot: LiveGameSnapshot): Promise<boolean> {
+  const sure = await askToConfirm({
+    title: "Was this a test?",
+    body: "It ends now and nothing gets saved: no results, stats or money owed. You can look back at it in Test games.",
+    confirmLabel: "It was a test",
+    tone: "danger",
+  });
+  if (!sure) return false;
+  const id = toast.loading("Ending the test");
+  const ended = markTestGameEnded(snapshot);
+  sync.update(ended);
+  const settled = await Promise.race([
+    sync.prepareFinalize(),
+    new Promise<"unreachable">((done) => setTimeout(() => done("unreachable"), 20_000)),
+  ]);
+  // Looked up, not assumed: a change made at the table meanwhile would have gone over the top of it.
+  if (settled === "ok" && sync.getSharedSnapshot()?.meta?.testEndedAt) {
+    clearLiveGameId();
+    clearOfflineResumeGameId();
+    clearLiveGameState(gameId);
+    notifyLiveGamesChanged();
+    toast.success("Ended as a test. Nothing was saved.", { id });
+    return true;
+  }
+  sync.update({ ...snapshot, updatedAt: Math.max(Date.now(), (ended.updatedAt ?? 0) + 1) });
+  sync.resume();
+  toast.error(settled === "conflict" ? "Not ended yet. Choose what to keep, then try again." : "Couldn't end it as a test. Check your signal and try again.", { id });
+  return false;
 }
 
 /** Every test game in `live_games`, newest first. Throws on error. */

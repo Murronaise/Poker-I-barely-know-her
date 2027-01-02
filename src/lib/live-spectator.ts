@@ -103,6 +103,12 @@ export function useLiveGameFeed(gameId: string): SpectatorFeed {
     let inFlight = false;
 
     const publish = (row: LiveGameRemoteRow) => {
+      // The host called it a test, so it's over, but its row stays for them to look back at.
+      if (row.state.meta?.testEndedAt) {
+        latest = null;
+        setFeed({ status: "missing" });
+        return;
+      }
       // Ignore out-of-order deliveries (poll answer landing after a newer
       // Realtime event).
       if (latest && row.updatedAtMs < latest.updatedAtMs) {

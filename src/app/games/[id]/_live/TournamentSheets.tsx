@@ -145,6 +145,7 @@ export function TournamentMoreSheet({
   left,
   shareEachPence,
   onShare,
+  onTest,
   children,
   onClose,
 }: {
@@ -158,6 +159,8 @@ export function TournamentMoreSheet({
   left: number;
   shareEachPence: number;
   onShare: () => void;
+  /** "It was a test": a tournament has no End game button, so it's here as well as on the results. */
+  onTest?: () => void;
   children?: ReactNode;
   onClose: () => void;
 }) {
@@ -225,6 +228,15 @@ export function TournamentMoreSheet({
             <span className="text-sm text-white/70">Splits the prizes between the {left} left</span>
           </span>
         </button>
+        {onTest && (
+          <button type="button" onClick={onTest} className={ROW}>
+            <Brass name="flask" size={28} />
+            <span>
+              <b className="block">It was a test</b>
+              <span className="text-sm text-white/70">Ends it now, with nothing saved</span>
+            </span>
+          </button>
+        )}
         {children}
       </div>
     </Sheet>

@@ -7,7 +7,7 @@
 
 import { venueHere } from "@/lib/groups/settings";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "@/lib/groups/nav";
+import Link, { useRouter } from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { ChevronLeft } from "@/components/icons";
@@ -28,7 +28,7 @@ import { posterVersion } from "@/lib/poster-version";
 import { playSound, preloadGameSounds } from "@/lib/sound-pack";
 import { supabase } from "@/lib/supabase";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { markTestGameEnded, TEST_GAME_PARAM } from "@/lib/test-games";
+import { endAsTest, markTestGameEnded, TEST_GAME_PARAM } from "@/lib/test-games";
 import {
   anteAt,
   averageStack,
@@ -81,6 +81,7 @@ export default function TournamentBoard({
   sync: LiveGameSyncController;
 }) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const syncStatus = useSyncExternalStore(sync.subscribe, sync.getStatus, sync.getStatus);
   useWakeLock();
 
@@ -351,6 +352,15 @@ export default function TournamentBoard({
 
   useBackOnline(saveState === "failed", save);
 
+  // Not once a save's been tried: that night might be in history.
+  const wasATest = async () => {
+    if (savingRef.current || !lastSnapshotRef.current) return;
+    savingRef.current = true;
+    if (await endAsTest(sync, gameId, lastSnapshotRef.current)) router.replace("/"); // so Back doesn't open the table again
+    else savingRef.current = false;
+  };
+  const canBeTest = !isTest && saveState === "not-yet";
+
   /** "bought back in 2 times, topped up" */
   const noteFor = (name: string) => {
     const again = entriesOf(cup, name) - 1;
@@ -405,6 +415,11 @@ export default function TournamentBoard({
                   Not finished
                 </button>
               </div>
+              {canBeTest && (
+                <button type="button" onClick={() => void wasATest()} className={`${QUIET} mt-2.5 min-h-[3.4rem] w-full text-base`}>
+                  It was a test, don&apos;t save it
+                </button>
+              )}
             </>
           )}
         </TournamentWinner>
@@ -552,6 +567,7 @@ export default function TournamentBoard({
             left={left.length}
             shareEachPence={Math.floor(sharedNow / left.length)}
             onShare={share}
+            onTest={canBeTest ? () => void wasATest() : undefined}
             onClose={() => setShowMore(false)}
           />
         )}

@@ -3,6 +3,15 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.240",
+    date: "January 2, 2027",
+    summary: "Say a game was a test when you end it",
+    items: [
+      { type: "feature", category: "Live table", text: "End game has an It was a test button for the host. It ends the game without counting the chips, and nothing is saved: no results, stats or money owed" },
+      { type: "improvement", category: "Live table", text: "It works for points nights and tournaments too. In a tournament it's under More. You can look back at the game in Test games" },
+    ],
+  },
+  {
     version: "2.12.239",
     date: "January 2, 2027",
     summary: "A sharper clock on the TV",

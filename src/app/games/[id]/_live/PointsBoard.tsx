@@ -7,7 +7,7 @@
 
 import { venueHere } from "@/lib/groups/settings";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "@/lib/groups/nav";
+import Link, { useRouter } from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -40,7 +40,7 @@ import { isPointsNightSaved, savePointsNight } from "@/lib/points-nights-db";
 import { playSound, preloadGameSounds } from "@/lib/sound-pack";
 import { supabase } from "@/lib/supabase";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { markTestGameEnded, TEST_GAME_PARAM } from "@/lib/test-games";
+import { endAsTest, markTestGameEnded, TEST_GAME_PARAM } from "@/lib/test-games";
 import type { TableLook } from "@/lib/table-looks";
 import { useWearLook } from "@/lib/use-festive";
 import { useBackOnline } from "@/lib/use-back-online";
@@ -80,6 +80,7 @@ export default function PointsBoard({
   sync: LiveGameSyncController;
 }) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const syncStatus = useSyncExternalStore(sync.subscribe, sync.getStatus, sync.getStatus);
   useWakeLock();
   useWearLook(LOOK);
@@ -327,6 +328,15 @@ export default function PointsBoard({
 
   useBackOnline(saveState === "failed", save);
 
+  // Not once a save's been tried: that night might be in history.
+  const wasATest = async () => {
+    if (saving.current || !lastSnapshot.current) return;
+    saving.current = true;
+    if (await endAsTest(sync, gameId, lastSnapshot.current)) router.replace("/"); // so Back doesn't open the table again
+    else saving.current = false;
+  };
+  const canBeTest = !isTest && saveState === "not-yet";
+
   if (counted) {
     const rows = placings(finishPoints(points, seats, counted), points.chips);
     const top = rows.filter((r) => r.place === 1).map((r) => r.name);
@@ -370,6 +380,11 @@ export default function PointsBoard({
                   }} disabled={saveState === "saving"} className={QUIET}>
                   Back to the table
                 </button>
+                {canBeTest && (
+                  <button type="button" onClick={() => void wasATest()} className={QUIET}>
+                    It was a test, don&apos;t save it
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -457,7 +472,7 @@ export default function PointsBoard({
           />
         )}
         {sheet === "add" && <PointsAddSheet key="add" known={known.filter((k) => !names.includes(k.name))} stack={points.chips} onAdd={addPlayer} onClose={() => setSheet(null)} />}
-        {sheet === "count" && <PointsCountSheet key="count" players={seats.filter((s) => left.includes(s.name))} total={total} onDone={finish} onClose={() => setSheet(null)} />}
+        {sheet === "count" && <PointsCountSheet key="count" players={seats.filter((s) => left.includes(s.name))} total={total} onDone={finish} onTest={canBeTest ? () => void wasATest() : undefined} onClose={() => setSheet(null)} />}
         {sheet === "more" && <PointsMoreSheet key="more" onPick={setSheet} onClose={() => setSheet(null)} />}
         {sheet === "shot-clock" && <ShotClockSheet key="shot" onClose={() => setSheet(null)} />}
         {sheet === "scan" && <ScanCodeSheet key="scan" gameId={gameId} onClose={() => setSheet(null)} />}

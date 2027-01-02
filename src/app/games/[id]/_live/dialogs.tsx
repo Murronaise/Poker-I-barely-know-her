@@ -328,12 +328,15 @@ export function EndGameConfirmDialog({
   pot,
   results,
   onConfirm,
+  onTest,
   onClose,
 }: {
   playerCount: number;
   pot: number;
   results: { name: string; net: number }[];
   onConfirm: () => void;
+  /** "It was a test": end it with nothing saved. Left out where that can't be said. */
+  onTest?: () => void;
   onClose: () => void;
 }) {
   // Top and bottom are the two worth a last look before it's saved. Several can
@@ -392,6 +395,15 @@ export function EndGameConfirmDialog({
           End game
         </button>
       </div>
+      {onTest && (
+        <button
+          type="button"
+          onClick={onTest}
+          className="mt-2.5 w-full min-h-12 rounded-full border border-white/20 bg-black/30 text-white/80 font-bold text-[15px] hover:text-white hover:border-white/35 active:translate-y-px transition-colors"
+        >
+          It was a test, don&apos;t save it
+        </button>
+      )}
     </LiveGameDialog>
   );
 }

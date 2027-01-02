@@ -13,7 +13,7 @@ export default async function View({ groupId }: { groupId: string }) {
       back={["/admin", "Host tools"]}
       icon="flask"
       title="Test games"
-      lead="Practice games, started with &quot;Test game&quot; ticked. They never count towards anything."
+      lead="Games started with &quot;Test game&quot; ticked, or called a test at the end. They never count towards anything."
     >
         <PreGameCheck />
 

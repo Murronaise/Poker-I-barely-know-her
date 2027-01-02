@@ -4,6 +4,7 @@ import { symbolHere, venueHere } from "@/lib/groups/settings";
 import { useCallback, useState, useEffect, useRef, useMemo, useSyncExternalStore, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/lib/groups/nav";
 import Link from "@/lib/groups/nav";
 import {
   Play,
@@ -45,7 +46,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isGameSaved, playedAtFromEvents, saveFinalizedGame } from "@/lib/games-db";
 import { notifyPersonalBests } from "@/lib/personal-best-client";
 import { clearGameStoreCache } from "@/lib/game-store";
-import { TEST_GAME_PARAM, markTestGameEnded } from "@/lib/test-games";
+import { TEST_GAME_PARAM, endAsTest, markTestGameEnded } from "@/lib/test-games";
 import { addPlayerBuyInText, resolveDefaultBuyIn, startingRoster } from "@/lib/live-buyin";
 import { checkGuestName } from "@/lib/guests";
 import TestGameBanner from "@/components/TestGameBanner";
@@ -132,6 +133,7 @@ export default function LiveGameBoard({
   sync: LiveGameSyncController;
 }) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const syncStatus = useSyncExternalStore(sync.subscribe, sync.getStatus, sync.getStatus);
 
   const playersQuery = searchParams.getAll("players");
@@ -1221,6 +1223,15 @@ export default function LiveGameBoard({
     })();
   };
 
+  // "It was a test", on the count-up and on End game's question. Not once this night has been saved, or might have been.
+  const wasATest = async () => {
+    if (finalizingRef.current || !lastSnapshotRef.current) return;
+    finalizingRef.current = true;
+    if (await endAsTest(sync, gameId, lastSnapshotRef.current)) router.replace("/"); // so Back doesn't open the table again
+    else finalizingRef.current = false;
+  };
+  const onTest = isTest || reopened || saveState !== "saving" ? undefined : () => void wasATest();
+
   // fillPct/lowTime/expired/onBreak come from useBlindScheduleTimer above.
 
   // ===================== Player row handlers (stable bundle) =====================
@@ -1715,6 +1726,7 @@ export default function LiveGameBoard({
             setShowEndGameConfirm(false);
             finalizeGame();
           }}
+          onTest={onTest}
           onClose={() => setShowEndGameConfirm(false)}
         />
       )}
@@ -1729,6 +1741,7 @@ export default function LiveGameBoard({
             onReview={setReviewRequestId}
             onSplit={() => setShowChipMismatchSheet(true)}
             onDone={calculateResults}
+            onTest={onTest}
             onClose={() => setShowCountUp(false)}
           />
         )}

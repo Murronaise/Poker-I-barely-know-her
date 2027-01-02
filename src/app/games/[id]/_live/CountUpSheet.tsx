@@ -57,6 +57,7 @@ export default function CountUpSheet({
   onReview,
   onSplit,
   onDone,
+  onTest,
   onClose,
 }: {
   players: PlayerState[];
@@ -68,6 +69,8 @@ export default function CountUpSheet({
   /** Everyone's in, it doesn't match, and nobody can find why. */
   onSplit: () => void;
   onDone: () => void;
+  /** "It was a test": end it with nobody counted and nothing saved. Left out where that can't be said. */
+  onTest?: () => void;
   onClose: () => void;
 }) {
   const reduceMotion = !!useReducedMotion();
@@ -120,10 +123,20 @@ export default function CountUpSheet({
         className="relative isolate w-full md:max-w-md max-h-[97%] flex flex-col overflow-hidden bg-[linear-gradient(#1b1f22,#0c0e10_120px)] rounded-t-[20px] md:rounded-[20px] shadow-[0_0_0_1px_#59636b,0_20px_60px_#000]"
       >
         <div className="shrink-0 px-4 pt-3 pb-3 border-b border-white/[0.08]">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="count-up-title" className="text-[19px] font-bold">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 id="count-up-title" className="min-w-0 flex-1 text-[19px] font-bold leading-tight">
               Count everyone up
             </h2>
+            {/* Up here, so it's in view with ten players listed and with the keyboard up. */}
+            {onTest && (
+              <button
+                type="button"
+                onClick={onTest}
+                className="min-h-11 shrink-0 rounded-full border border-white/25 bg-black/30 px-3.5 text-sm font-bold text-white/80 hover:text-white hover:border-white/40 active:translate-y-px transition-colors"
+              >
+                It was a test
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}

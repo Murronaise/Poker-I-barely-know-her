@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { askToConfirm } from "@/components/ConfirmDialog";
 import type { LiveGameSnapshot } from "./live-game-store";
+import { endAsTest } from "./test-games";
 import {
   LiveGameSyncController,
   isMissingSaveLiveGameRpc,
@@ -8,6 +10,8 @@ import {
   sendLiveGameKeepalive,
   type CloudLoadResult,
 } from "./live-games-db";
+
+vi.mock("@/components/ConfirmDialog", () => ({ askToConfirm: vi.fn(async () => true) }));
 
 // Mirrors games-db.test.ts's own test for isMissingSaveGameRpc — same two
 // "function missing" codes, same reasoning (see save_live_game_cas's own
@@ -213,6 +217,62 @@ describe("prepareFinalize (End Game)", () => {
     sync.update(snap(2000, 40));
     expect(await sync.prepareFinalize()).toBe("ok");
     expect(cloud.row?.version).toBe(3);
+  });
+});
+
+describe("endAsTest (It was a test)", () => {
+  const start = (row = rowFrom(DEVICE, 1000, 1)) => {
+    const cloud = fakeCloud(row);
+    const sync = new LiveGameSyncController({ client: cloud.client, gameId: "g1", deviceId: DEVICE });
+    sync.setBaseline({ known: true, remoteMs: 1000, remoteVersion: 1 });
+    const now = Date.now();
+    const game = snap(now, null);
+    game.timer = { ...game.timer, isRunning: true, endsAt: now + 60_000 };
+    sync.update(game);
+    return { cloud, sync, game };
+  };
+  beforeEach(() => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("marks the cloud copy as an ended test, with its clock stopped", async () => {
+    const { cloud, sync, game } = start();
+    vi.mocked(askToConfirm).mockResolvedValueOnce(true);
+    expect(await endAsTest(sync, "g1", game)).toBe(true);
+    expect(cloud.row?.state.meta).toMatchObject({ test: true, testEndedAt: expect.any(Number) });
+    expect(cloud.row?.state.timer).toMatchObject({ isRunning: false, endsAt: null });
+    // Nothing from the table can turn it back into a real game.
+    sync.update(snap(Date.now() + 5000, 10));
+    await sync.pauseAndFlush();
+    expect(cloud.row?.state.meta?.test).toBe(true);
+  });
+
+  it("does nothing if they think better of it", async () => {
+    const { cloud, sync, game } = start();
+    vi.mocked(askToConfirm).mockResolvedValueOnce(false);
+    expect(await endAsTest(sync, "g1", game)).toBe(false);
+    expect(cloud.saves).toBe(0);
+  });
+
+  it("stays a real game when there's no signal, and is saved as one afterwards", async () => {
+    const { cloud, sync, game } = start();
+    vi.mocked(askToConfirm).mockResolvedValueOnce(true);
+    cloud.offline = true;
+    expect(await endAsTest(sync, "g1", game)).toBe(false);
+    cloud.offline = false;
+    expect(await sync.prepareFinalize()).toBe("ok");
+    expect(cloud.row?.state.meta?.test).toBeUndefined();
+  });
+
+  it("stays a real game when another phone has changed it", async () => {
+    const { cloud, sync, game } = start(rowFrom(OTHER, 3000, 2, 60));
+    vi.mocked(askToConfirm).mockResolvedValueOnce(true);
+    expect(await endAsTest(sync, "g1", game)).toBe(false);
+    expect(cloud.row?.state.meta?.test).toBeUndefined();
+    expect(sync.getLocalSnapshot()?.meta?.test).toBeUndefined();
   });
 });
 

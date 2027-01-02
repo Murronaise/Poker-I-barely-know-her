@@ -111,6 +111,7 @@ export function PointsCountSheet({
   players,
   total,
   onDone,
+  onTest,
   onClose,
 }: {
   /** Everyone still in. */
@@ -118,6 +119,8 @@ export function PointsCountSheet({
   /** Every chip on the table. */
   total: number;
   onDone: (chips: Record<string, number>) => void;
+  /** "It was a test": end it with nothing counted and nothing saved. Left out if it was started as one. */
+  onTest?: () => void;
   onClose: () => void;
 }) {
   const [typed, setTyped] = useState<Record<string, string>>({});
@@ -173,6 +176,11 @@ export function PointsCountSheet({
       >
         See who won
       </button>
+      {onTest && (
+        <button type="button" onClick={onTest} className="mt-2.5 min-h-12 w-full rounded-full border border-white/20 bg-black/30 px-4 text-[15px] font-bold text-white/80 transition-colors hover:border-white/35 hover:text-white">
+          It was a test, don&apos;t save it
+        </button>
+      )}
     </ToolSheet>
   );
 }
