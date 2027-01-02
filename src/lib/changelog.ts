@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.231",
+    date: "January 2, 2027",
+    summary: "Leaderboards stays put when you drag",
+    items: [
+      { type: "fix", category: "Leaderboards", text: "Dragging sideways no longer pulls the whole screen with it. Drag the trophy to turn it, or swipe the list below for the next board" },
+    ],
+  },
+  {
     version: "2.12.230",
     date: "January 2, 2027",
     summary: "Guides in four groups, and six new ones",

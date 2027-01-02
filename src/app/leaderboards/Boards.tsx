@@ -1,8 +1,8 @@
 "use client";
 
 // The boards on the Leaderboards page. They all arrive together, so changing
-// board never waits for the server: pick one from the strip, swipe the board
-// sideways, or use the two buttons under it. Seasons still come from the server.
+// board never waits for the server: pick one from the list, swipe the places
+// sideways, or use the two arrows. A finger on the object only turns it. Seasons still come from the server.
 // The address keeps up, so a board can be shared or reloaded, but Back leaves
 // the page rather than going through everything you looked at.
 
@@ -93,9 +93,11 @@ function FlipBoard({ boards, season, seasons, aliasPairs, avatarMap, taglineMap,
     for (const step of [-1, 1]) new Image().src = onStand(boards[(at + step + boards.length) % boards.length].slug);
   }, [at, boards]);
 
-  const letGo = (_: unknown, { offset, velocity }: PanInfo) => {
+  // Nothing follows the finger: the next board slides in once it lets go.
+  const sideways = ({ offset }: PanInfo) => Math.abs(offset.x) > 12 && Math.abs(offset.x) > Math.abs(offset.y);
+  const letGo = (_: unknown, info: PanInfo) => {
     setTimeout(() => (swiped.current = false), 0);
-    if (Math.abs(offset.x) > 70 || Math.abs(velocity.x) > 450) turn(offset.x < 0 ? 1 : -1);
+    if (sideways(info) && (Math.abs(info.offset.x) > 70 || Math.abs(info.velocity.x) > 450)) turn(info.offset.x < 0 ? 1 : -1);
   };
 
   const places = isRichList && season ? seasonPlaces(season) : boardPlaces(board.rows);
@@ -120,22 +122,20 @@ function FlipBoard({ boards, season, seasons, aliasPairs, avatarMap, taglineMap,
   return (
     <div className="relative mx-auto flex w-full max-w-[520px] flex-1 flex-col">
       <div ref={top} className="absolute inset-x-0 -top-16 md:top-0" />
+      <TrophyStage src={onStand(board.slug)} tall>
+        {beside(-1)}
+        {beside(1)}
+      </TrophyStage>
+
       <motion.div
-        drag="x"
-        dragDirectionLock
-        dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.3}
-        onDragStart={() => (swiped.current = true)}
-        onDragEnd={letGo}
+        onPan={(_, info) => {
+          if (sideways(info)) swiped.current = true;
+        }}
+        onPanEnd={letGo}
         // A swipe that ends on a player isn't a tap on them.
         onClickCapture={(e) => swiped.current && (e.preventDefault(), e.stopPropagation())}
         className="[touch-action:pan-y]"
       >
-        <TrophyStage src={onStand(board.slug)} tall>
-          {beside(-1)}
-          {beside(1)}
-        </TrophyStage>
-
         <div className="flex items-start px-2 pt-2 text-center">
           {arrow(-1)}
           <div className="min-w-0 flex-1" aria-live="polite">
