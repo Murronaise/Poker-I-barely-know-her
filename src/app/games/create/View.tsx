@@ -40,6 +40,7 @@ import TournamentStep, { TOURNAMENT_BOXES, USUAL_TOURNAMENT, type TournamentPart
 import { encodeTournamentParam, entryPence, levelsForNight } from "@/lib/tournament";
 import {
   buildScheduleLevels,
+  nextBlinds,
   defaultCustomLevels,
   encodeScheduleParam,
   type BlindLevel,
@@ -687,6 +688,7 @@ export default function CreateGamePage() {
             }}
             amounts={[defaultBuyIn]}
             players={selectedPlayers.length || 8}
+            blinds={{ sb: smallBlind, next: nextBlinds(scheduleLevels ? { levels: scheduleLevels, index: 0 } : undefined, smallBlind, bigBlind) }}
             onClose={() => setHandOutSet(null)}
           />
         )}

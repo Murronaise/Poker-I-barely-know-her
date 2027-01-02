@@ -96,7 +96,7 @@ import { latestOpenBust, planCorrection, type CorrectionKind } from "./correctio
 import ResultsScreen, { NoPlayersScreen, type ResultsSaveState } from "./ResultsScreen";
 import { AddPlayerDialog, AdvanceLevelDialog, EndGameConfirmDialog, ShortcutsDialog } from "./dialogs";
 import { formatMoney, typedNumber } from "@/lib/money";
-import { nextLevelText } from "@/lib/blind-schedule";
+import { nextBlinds, nextLevelText } from "@/lib/blind-schedule";
 import { useBlindScheduleTimer } from "./useBlindScheduleTimer";
 import { ChipStackTimer } from "@/components/ChipStackTimer";
 import DealAnimation from "./DealAnimation";
@@ -1893,6 +1893,7 @@ export default function LiveGameBoard({
             }}
             amounts={[rebuyPresets[1], rebuyPresets[0], rebuyPresets[2]]}
             players={players.length}
+            blinds={{ sb: smallBlind, next: nextBlinds(schedule, smallBlind, bigBlind) }}
             onClose={() => setShowHandOut(false)}
           />
         )}

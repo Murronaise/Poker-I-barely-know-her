@@ -425,6 +425,12 @@ export function decodeScheduleParam(param: string | null | undefined): BlindLeve
   }
 }
 
+/** The blinds after this level, past any break. Without a schedule it's the double that "next level" applies. */
+export function nextBlinds(schedule: Pick<BlindScheduleState, "levels" | "index"> | undefined, sb: number, bb: number): { sb: number; bb: number } {
+  if (!schedule) return { sb: roundBlind(sb * 2), bb: roundBlind(bb * 2) };
+  return levelAt(schedule.levels, nextPlayingIndex(schedule.levels, schedule.index));
+}
+
 /**
  * Text for the "Next:" line under the blinds (host and spectator boards).
  * With a schedule it previews the scheduled next level or break; without

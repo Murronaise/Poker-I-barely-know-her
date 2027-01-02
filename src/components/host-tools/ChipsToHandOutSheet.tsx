@@ -12,7 +12,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, ChevronDown, X } from "@/components/icons";
 import { DOCK, PILL, PILL_OFF, PILL_ON, SHEET } from "@/app/games/[id]/_live/cardSheet";
 import type { ChipDenom } from "@/lib/chip-count";
-import { chipsToHandOut, loadChipsOwned, rememberChipsOwned, type ChipMap } from "@/lib/chips-to-hand-out";
+import { chipsToHandOut, loadChipsOwned, rememberChipsOwned, type ChipMap, type HandOutBlinds } from "@/lib/chips-to-hand-out";
 import { formatMoney, formatMoneyPence } from "@/lib/money";
 import ChipRows, { ChipSwatch } from "@/components/ChipRows";
 import { ChipSetEditor } from "./ChipCounter";
@@ -22,6 +22,7 @@ export default function ChipsToHandOutSheet({
   onChipSetChange,
   amounts,
   players,
+  blinds,
   onClose,
 }: {
   chipSet: ChipDenom[];
@@ -29,13 +30,14 @@ export default function ChipsToHandOutSheet({
   /** Pounds to choose from, the usual buy-in first. */
   amounts: number[];
   players: number;
+  blinds: HandOutBlinds;
   onClose: () => void;
 }) {
   const reduceMotion = !!useReducedMotion();
   const [pounds, setPounds] = useState(amounts[0]);
   const [owned, setOwned] = useState<ChipMap>(loadChipsOwned);
   const [open, setOpen] = useState<"values" | "owned" | null>(null);
-  const { chips, shortPence } = chipsToHandOut(chipSet, Math.round(pounds * 100), players, owned);
+  const { chips, shortPence } = chipsToHandOut(chipSet, Math.round(pounds * 100), players, owned, blinds);
   const total = chips.reduce((sum, c) => sum + c.count, 0);
 
   useEffect(() => {

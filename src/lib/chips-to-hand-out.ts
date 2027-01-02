@@ -19,6 +19,23 @@ export type HandOut = {
 const SMALL = 10;
 const MIDDLE = 8;
 
+/** The blinds now and the ones they go up to next (the same again if they stay put), in pounds. */
+export type HandOutBlinds = { sb: number; next: { sb: number; bb: number } };
+
+/**
+ * How many of each chip to start with. Blinds use up small chips, and faster once they go up, so the colour that'll
+ * pay them next gets enough for about ten big blinds, and the smallest gets a few more while it still pays them.
+ */
+function wanted(denoms: ChipDenom[], blinds?: HandOutBlinds): number[] {
+  const plain = denoms.map((_, i) => (i < 2 ? SMALL : MIDDLE));
+  if (!blinds) return plain;
+  const pays = denoms.reduce((best, d, i) => (d.pence <= Math.round(blinds.next.sb * 100) ? i : best), -1);
+  return plain.map((n, i) => {
+    if (i === pays) return Math.min(20, Math.max(n, Math.ceil((1000 * blinds.next.bb) / denoms[i].pence)));
+    return i === 0 && Math.round(blinds.sb * 100) < 2 * denoms[0].pence ? 15 : n;
+  });
+}
+
 /**
  * The most of `pence` these chips can make with the fewest of them.
  * Counts the money in the largest step every chip divides into.
@@ -59,8 +76,9 @@ function fewest(denoms: ChipDenom[], left: number[], pence: number): number[] {
 /**
  * `owned` is how many of each chip there are altogether; a colour left out is
  * taken as plenty. Everyone gets the same, so each can have an equal share.
+ * Without `blinds` it goes by the buy-in alone.
  */
-export function chipsToHandOut(set: ChipDenom[], buyInPence: number, players: number, owned: ChipMap = {}): HandOut {
+export function chipsToHandOut(set: ChipDenom[], buyInPence: number, players: number, owned: ChipMap = {}, blinds?: HandOutBlinds): HandOut {
   const denoms = set.filter((d) => d.pence > 0 && d.pence <= buyInPence).sort((a, b) => a.pence - b.pence);
   if (!Number.isFinite(buyInPence) || buyInPence <= 0 || denoms.length === 0) {
     return { chips: [], shortPence: Math.max(0, buyInPence || 0) };
@@ -71,10 +89,11 @@ export function chipsToHandOut(set: ChipDenom[], buyInPence: number, players: nu
   );
 
   // Small change first, never spending more than half of what's left on one colour.
+  const start = wanted(denoms, blinds);
   let left = buyInPence;
   const base = denoms.map((d, i) => {
     if (i === denoms.length - 1) return 0;
-    const n = Math.min(most[i], i < 2 ? SMALL : MIDDLE, Math.floor(left / 2 / d.pence));
+    const n = Math.min(most[i], start[i], Math.floor(left / 2 / d.pence));
     left -= n * d.pence;
     return n;
   });
