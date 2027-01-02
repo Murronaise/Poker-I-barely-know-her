@@ -3,6 +3,15 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.242",
+    date: "January 2, 2027",
+    summary: "The hand helper counts a full table",
+    items: [
+      { type: "fix", category: "Live table", text: "The hand helper works out your chance against up to 10 others. It used to stop at 8, so ten at the table came out wrong" },
+      { type: "fix", category: "Live table", text: "New hand keeps the number of other players you've set, until you change it" },
+    ],
+  },
+  {
     version: "2.12.241",
     date: "January 2, 2027",
     summary: "Buttons that work again while you follow a game",

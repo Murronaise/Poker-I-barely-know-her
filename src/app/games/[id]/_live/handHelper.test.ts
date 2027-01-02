@@ -114,7 +114,7 @@ describe("switching game and starting again", () => {
     expect(ranks(omaha.hole)).toEqual([9, 8, null, null]);
   });
 
-  it("clears the cards for the next hand but keeps the game and the cover", () => {
+  it("clears the cards for the next hand but keeps the game, the cover and the number of others", () => {
     const s = nextHand({ ...switchVariant(deal(createHandHelperDraft(), ...own)), covered: true, opponents: 2 });
     expect(s).toEqual({
       variant: "holdem",
@@ -123,7 +123,7 @@ describe("switching game and starting again", () => {
       aside: [],
       arranged: false,
       order: [],
-      opponents: null,
+      opponents: 2,
       covered: true,
     });
   });
@@ -165,7 +165,11 @@ describe("the words and numbers around it", () => {
     const s = createHandHelperDraft();
     expect(opponentsIn(s, 7)).toBe(6);
     expect(opponentsIn(s, 1)).toBe(1);
-    expect(opponentsIn(s, 12)).toBe(8);
+    expect(opponentsIn(s, 10)).toBe(9);
+    expect(opponentsIn(s, 12)).toBe(10);
     expect(opponentsIn({ ...s, opponents: 2 }, 7)).toBe(2);
+    // Ten in the game, six of them playing: it stays at five others, hand after hand.
+    expect(opponentsIn(nextHand(nextHand({ ...s, opponents: 5 })), 10)).toBe(5);
+    expect(opponentsIn(nextHand(s), 10)).toBe(9);
   });
 });

@@ -94,7 +94,8 @@ export function scoreHand(variant: Variant, hole: Card[], board: Card[]): number
 /** The type of hand a score from scoreHand is. */
 export const scoreType = typeOf;
 
-export const MAX_OPPONENTS = 8;
+/** As many as one pack can deal four cards each, with your four and the table's five. */
+export const MAX_OPPONENTS = 10;
 
 export type HandChance = { category: HandCategory; chance: number };
 

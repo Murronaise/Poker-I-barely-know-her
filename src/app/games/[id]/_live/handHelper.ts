@@ -46,9 +46,9 @@ export function createHandHelperDraft(): HandHelperState {
   };
 }
 
-/** Clears the cards and deals everyone back in. Keeps the game being played, and the cover. */
+/** Clears the cards. Keeps the game being played, the cover, and the number of others if it's been set: ten can be in the game with six of them playing. */
 export function nextHand(s: HandHelperState): HandHelperState {
-  return { ...createHandHelperDraft(), variant: s.variant, hole: emptyRow(HOLE_CARDS[s.variant]), covered: s.covered };
+  return { ...createHandHelperDraft(), variant: s.variant, hole: emptyRow(HOLE_CARDS[s.variant]), covered: s.covered, opponents: s.opponents };
 }
 
 export const cardsIn = (row: Row): Card[] => row.filter((c) => c !== null);
