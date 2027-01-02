@@ -2,13 +2,14 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cardKey, categoryName, describeHand, evaluate5, bestOmahaHand } from "@/lib/poker-hand";
 import { answerTo, QUESTIONS, RANKS } from "./hands";
-import { after, DEALT, LESSONS, stepsOf } from "./lessons";
+import { after, groupOf, GROUPS, LESSONS, stepsOf } from "./lessons";
 
 const keys = (list: { rank: number; suit: string }[]) => list.map((c) => `${c.rank}${c.suit}`);
 
 describe("the lessons", () => {
-  it("has thirteen on the table, each with its film and picture", () => {
-    expect(DEALT).toHaveLength(13);
+  it("has a film and a picture for each, and never one address for two things", () => {
+    const ids = [...GROUPS, ...LESSONS].map((x) => x.id);
+    expect(new Set(ids).size).toBe(ids.length);
     for (const l of LESSONS) for (const file of [`${l.clip}.mp4`, `${l.clip}.webp`, `play/${l.clip}.mp4`, `play/${l.clip}.webp`]) expect(existsSync(`public/vault/how/${file}`), file).toBe(true);
   });
 
@@ -20,15 +21,17 @@ describe("the lessons", () => {
     }
   });
 
-  it("keeps the one the live table links to", () => {
-    expect(LESSONS.map((l) => l.id)).toContain("omaha-rules");
+  it("keeps the ones the app links to, each in its own group", () => {
+    expect(groupOf("omaha-rules")?.title).toBe("Learn poker");
+    expect(groupOf("holdem")?.title).toBe("Learn poker");
+    expect(groupOf("host")?.title).toBe("Be the host");
+    expect(groupOf("nothing")).toBeUndefined();
   });
 
-  it("goes all the way round, and back onto the table from Hold'em", () => {
+  it("goes all the way round", () => {
     const seen = new Set<string>();
-    for (let l = DEALT[0]; !seen.has(l.id); l = after(l)) seen.add(l.id);
-    expect(seen.size).toBe(13);
-    expect(after(LESSONS[13]).id).toBe("ranks");
+    for (let l = LESSONS[0]; !seen.has(l.id); l = after(l)) seen.add(l.id);
+    expect(seen.size).toBe(LESSONS.length);
   });
 });
 

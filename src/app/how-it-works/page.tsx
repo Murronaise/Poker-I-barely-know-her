@@ -8,7 +8,7 @@ import OmahaScene from "./_night/OmahaScene";
 import RanksScene from "./_night/RanksScene";
 import s from "./_night/night.module.css";
 
-// Thirteen short lessons, dealt onto a card table. Each one is a film of it being done, a step and a line at a time.
+// Short guides in four groups, one suit each, dealt onto a card table. Each one is a film of it being done, a step and a line at a time.
 // What's here is behind "More about this": the finer points, the Omaha questions and the list of hands.
 // It's written for friends who've never opened the app, and as a reminder for regulars that a feature exists.
 //
@@ -115,6 +115,43 @@ const MORE: Record<string, ReactNode> = {
           "There are four rounds of betting: before any table cards, after the first three (the flop), after the fourth (the turn) and after the fifth (the river).",
           "Your four cards are yours alone. The five on the table are everyone’s.",
           "Hold’em is the one with two cards each, where you can use any five.",
+        ]}
+      />
+    </Part>
+  ),
+  holdem: (
+    <Part head="Good to know">
+      <More
+        about="Hold’em"
+        points={[
+          "There are four rounds of betting: once you have your two cards, after the first three on the table (the flop), after the fourth (the turn) and after the fifth (the river).",
+          "You can use both your cards, just one, or neither.",
+          "Omaha is the one with four cards each, where you have to use exactly two.",
+        ]}
+      />
+    </Part>
+  ),
+  betting: (
+    <Part head="Good to know">
+      <More
+        about="betting"
+        points={[
+          "The D is the dealer button. It moves round one place after every hand, so everybody takes a turn at the blinds.",
+          "If everybody else folds, you win the pot there and then. You don’t have to show your cards.",
+          "All in means putting in every chip you have left. You can’t be made to fold, but you can only win as much from each player as you put in.",
+          "If you’re not sure, fold. It costs you nothing more.",
+        ]}
+      />
+    </Part>
+  ),
+  "side-pots": (
+    <Part head="Good to know">
+      <More
+        about="side pots"
+        points={[
+          "Tap Folded for anybody who put chips in and then threw their cards away. Their chips stay in the pots.",
+          "If nobody matched the last bit of a bet, it goes straight back to whoever bet it.",
+          "If two people tie, tap them both and it splits that pot between them.",
         ]}
       />
     </Part>

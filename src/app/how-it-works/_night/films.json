@@ -94,5 +94,40 @@
     [8.75, "Your hand is the best five of all seven. The green edges show which."],
     [13.53, "One card of your own is enough. With four hearts on the table, one more makes a flush."],
     [19.18, "If the best five are all on the table, everybody has them and the pot is shared."]
+  ] },
+  "bet": { "secs": 34.96, "steps": [
+    [0, "The two players after the dealer put money in first. Those are the blinds."],
+    [5.18, "Call matches the bet. Raise makes it bigger. Fold throws your cards away."],
+    [12.97, "Once everybody left has put in the same, the bets go in the middle and three cards come down."],
+    [18.92, "Nobody’s bet yet? You can check, which means stay in for nothing."],
+    [23.54, "It goes round again after the fourth card, and after the last one."],
+    [29.9, "Then whoever’s left shows their cards, and the best hand takes the pot."]
+  ] },
+  "pots": { "secs": 20.29, "steps": [
+    [0, "Somebody all in, and the others still betting? Tap More, then Side pots."],
+    [5.1, "Put in what each of them bet on the hand. It works out the pots."],
+    [9.68, "Jess only had £10, so Jess can only win £10 from each player. That’s the main pot."],
+    [15.11, "Tap who won each pot, and it says who to push the chips to."]
+  ] },
+  "food": { "secs": 13.42, "steps": [
+    [0, "Tap Food along the bottom, and type in the bill."],
+    [4.33, "Tap anybody who didn’t eat. The rest share it evenly."],
+    [8.37, "Put it on the table. Everybody’s share is added in when you settle up."]
+  ] },
+  "fix": { "secs": 13.96, "steps": [
+    [0, "Tapped the wrong thing? Tap More, then Fix a mistake."],
+    [5.15, "Every tap is on the list. Tap the one that’s wrong."],
+    [9.08, "Change the amount, or take it off. The totals put themselves right."]
+  ] },
+  "bomb": { "secs": 16.54, "steps": [
+    [0, "Want to liven things up? Tap More, then Bomb pots."],
+    [4.66, "Say how often, and tap Start."],
+    [9.4, "The table says when. Everybody puts in the same, and nobody bets until three cards are down."]
+  ] },
+  "points": { "secs": 18.54, "steps": [
+    [0, "Not playing for money? Start a new game, and tap Points."],
+    [4.34, "Everybody starts with the same chips, and nobody owes anybody."],
+    [8.79, "Somebody out of chips? Tap them, then say they’re out."],
+    [13.28, "The longer you last, the more points you get, and they count in the league."]
   ] }
 }

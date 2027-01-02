@@ -3,6 +3,15 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.230",
+    date: "January 2, 2027",
+    summary: "Guides in four groups, and six new ones",
+    items: [
+      { type: "improvement", category: "How it works", text: "The guides are in four groups: Learn poker, Your night, Be the host and Mix it up. Tap one and its guides are dealt onto the table" },
+      { type: "feature", category: "How it works", text: "New guides for how to bet, side pots, splitting the food, fixing a mistake, points nights and bomb pots. Hold'em has its own card on the table too" },
+    ],
+  },
+  {
     version: "2.12.229",
     date: "January 2, 2027",
     summary: "Lessons you tap through",

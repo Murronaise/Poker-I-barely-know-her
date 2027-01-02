@@ -1,4 +1,5 @@
-/* The How it works table: a picture 390 by 2151 with the lessons dealt onto it.
+/* The How it works table: one suit of guides dealt onto it. The picture is 390 by 2151, and only as much is used as the
+   suit needs: its top from .felt, its bottom end from .foot.
    Sizes are in --u, a 390th of its width, and never let the words go under 12px. */
 
 .table {
@@ -11,12 +12,26 @@
 .table > * {
   --u: calc(100cqw / 390);
 }
-.felt {
+.table::before {
+  content: "";
   display: block;
-  width: 100%;
-  max-width: none;
-  aspect-ratio: 390 / 2151;
+  height: calc(var(--tall) * 100cqw / 390);
+}
+.felt,
+.foot {
+  position: absolute;
+  inset: 0;
+  background: url(/vault/how/felt.webp) top / 100% auto no-repeat;
   filter: brightness(0.86);
+}
+.felt {
+  bottom: calc(150 * var(--u));
+}
+.foot {
+  top: auto;
+  height: calc(330 * var(--u));
+  background-position: bottom;
+  mask-image: linear-gradient(#0000, #000 calc(170 * var(--u)));
 }
 .top {
   position: absolute;
@@ -24,31 +39,77 @@
   padding: 12px 16px;
   background: linear-gradient(#000c, #0000);
 }
-.say {
+/* ---- The four suits, one for each group ---- */
+.suits {
   position: absolute;
-  left: calc(122 * var(--u));
-  top: calc(140 * var(--u));
-  width: calc(146 * var(--u));
-  text-align: center;
-  font-size: max(15px, calc(17 * var(--u)));
-  font-weight: 600;
-  line-height: 1.22;
-  text-shadow: 0 1px 4px #000a;
+  left: calc(27 * var(--u));
+  top: calc(128 * var(--u));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(8 * var(--u));
+  width: calc(336 * var(--u));
 }
-.say small {
+.suits button {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  min-width: 0;
+  height: max(46px, calc(54 * var(--u)));
+  padding: 0 calc(10 * var(--u));
+  border: 1.5px solid #ffffff38;
+  border-radius: calc(12 * var(--u));
+  background: #070909c4;
+  text-align: left;
+  transition: background 0.25s, color 0.25s;
+}
+.suits i {
+  flex: none;
+  width: calc(28 * var(--u));
+  text-align: center;
+  font-size: calc(33 * var(--u));
+  font-style: normal;
+  line-height: 1;
+}
+.suits button[data-red] i {
+  color: #ff6f61;
+}
+.suits b {
   display: block;
-  margin-top: 5px;
-  font-size: max(13px, calc(14 * var(--u)));
-  font-weight: 500;
-  color: #e8c98f;
+  font-size: max(14px, calc(16 * var(--u)));
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.suits small {
+  display: block;
+  font-size: max(12px, calc(13 * var(--u)));
+  line-height: 1.25;
+  color: #c9c4b8;
+  white-space: nowrap;
+}
+.suits button[aria-pressed="true"] {
+  border-color: #fbf2e0;
+  background: linear-gradient(168deg, #fbf2e0, #e4dac6);
+  color: #15171a;
+  box-shadow: 0 1.5px 0 #a89c84, 0 5px 12px #0009;
+}
+.suits button[aria-pressed="true"] small {
+  color: #15171acc;
+}
+.suits button[data-red][aria-pressed="true"] i {
+  color: #c81e3e;
+}
+.suits button:focus-visible {
+  outline: 3px solid #7dff62;
+  outline-offset: 2px;
 }
 .table .head {
   position: absolute;
-  left: calc(28 * var(--u));
-  top: calc(var(--y) * var(--u));
+  inset: calc(270 * var(--u)) 0 auto;
   translate: 0 -50%;
-  font-size: calc(20 * var(--u));
-  font-weight: 700;
+  text-align: center;
+  font-size: max(15px, calc(17 * var(--u)));
+  font-weight: 600;
   line-height: 1;
   color: #e8c98f;
   text-shadow: 0 1px 3px #000a;
@@ -140,6 +201,9 @@
   line-height: 0.85;
   text-decoration: none;
 }
+.words[data-red] i {
+  color: #c81e3e;
+}
 .words b {
   display: block;
   font-size: calc(15.5 * var(--u));
@@ -177,7 +241,7 @@
 @keyframes dealt {
   from {
     opacity: 0;
-    transform: translate(calc((308 - var(--x) - var(--w) / 2) * var(--u)), calc((175 - var(--y) - var(--h) / 2) * var(--u))) rotate(8deg) rotateY(95deg) scale(0.34);
+    transform: translate(calc((308 - var(--x) - var(--w) / 2) * var(--u)), calc((90 - var(--y) - var(--h) / 2) * var(--u))) rotate(8deg) rotateY(95deg) scale(0.34);
   }
   12% {
     opacity: 1;

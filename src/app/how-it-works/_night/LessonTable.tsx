@@ -1,31 +1,33 @@
 "use client";
 
-// One long card table with the lessons dealt onto it. The row you're looking at lights up and plays its clips. Tap a
-// card and it comes up off the table and opens the lesson (Lesson.tsx). The open lesson is the address's #, so links from the rest
+// A card table with one suit of guides dealt onto it. Each suit is a group: tap another and its cards are dealt instead.
+// The row you're looking at lights up and plays its clips. Tap a card and it comes up off the table and opens the lesson (Lesson.tsx). The open lesson is the address's #, so links from the rest
 // of the app can open one, and Back closes it.
 
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Check } from "@/components/icons";
 import Lesson from "./Lesson";
 import { calm } from "./fx";
-import { after, DEALT, LESSONS } from "./lessons";
+import { after, GROUPS, groupOf, LESSONS } from "./lessons";
 import { vars } from "./vars";
 import s from "./table.module.css";
 
 const INDEX = "A 2 3 4 5 6 7 8 9 10 J Q K".split(" ");
-/** Where things are on the 390 wide picture of the table. */
-const TOPS = [526, 746, 966, 1227, 1488, 1749];
+/** As text, or some phones draw the suits as emoji. */
+const AS_TEXT = "\uFE0E";
+/** Where things are, on a table 390 wide. */
+const ACE = { y: 292, h: 232 };
+const ROW = { y: 544, h: 220 };
 const LEAN = [-0.7, 0.5, 0.6, -0.5, -0.4, 0.8];
-const HEADS = [
-  { before: 1, at: 503, words: "For everyone" },
-  { before: 7, at: 1204, words: "For the host" },
-  { before: 9, at: 1465, words: "New to the game" },
-  { before: 11, at: 1726, words: "Something extra" },
-];
-const spot = (i: number) =>
+const spot = (i: number, of: number) =>
   i === 0
-    ? { "--x": 27, "--y": 228, "--w": 336, "--h": 244, "--r": "0deg" }
-    : { "--x": i % 2 ? 27 : 202, "--y": TOPS[(i - 1) >> 1], "--w": 161, "--h": 206, "--r": `${LEAN[i % 6]}deg` };
+    ? { "--x": 27, "--y": ACE.y, "--w": 336, "--h": ACE.h, "--r": "0deg" }
+    : {
+        // An odd one out sits in the middle.
+        "--x": i === of - 1 && i % 2 ? 114 : i % 2 ? 27 : 202,
+        "--y": ROW.y + ((i - 1) >> 1) * ROW.h, "--w": 161, "--h": 206, "--r": `${LEAN[i % 6]}deg`,
+      };
+const tall = (of: number) => ROW.y + Math.ceil((of - 1) / 2) * ROW.h + 126;
 
 const listen = (changed: () => void) => {
   window.addEventListener("hashchange", changed);
@@ -76,7 +78,16 @@ export default function LessonTable({ top, more, children }: { top: ReactNode; m
   const id = useSyncExternalStore(listen, openNow, () => "");
   const watched = useSyncExternalStore(listen, watchedNow, () => "").split(" ");
   const lesson = LESSONS.find((l) => l.id === id);
-  const seen = DEALT.filter((l) => watched.includes(l.id)).length;
+  const [picked, setPicked] = useState(GROUPS[0].id);
+  // A link to a guide brings its own suit to the table, and that stays when the guide is closed.
+  const linked = groupOf(id)?.id;
+  const [last, setLast] = useState(linked);
+  if (linked !== last) {
+    setLast(linked);
+    if (linked) setPicked(linked);
+  }
+  const group = groupOf(picked)!;
+  const seenOf = (g: typeof group) => g.lessons.filter((l) => watched.includes(l.id)).length;
 
   // Light the row nearest the middle of the screen and play it. Everything else waits in the dark.
   useEffect(() => {
@@ -91,7 +102,7 @@ export default function LessonTable({ top, more, children }: { top: ReactNode; m
         const at = card.getBoundingClientRect();
         return Math.abs(at.top + at.height / 2 - middle);
       });
-      const nearest = box.getBoundingClientRect().top > -40 ? 0 : away.indexOf(Math.min(...away));
+      const nearest = box.getBoundingClientRect().top > -120 ? 0 : away.indexOf(Math.min(...away));
       const row = Math.ceil(nearest / 2);
       if (row === lit) return;
       lit = row;
@@ -114,7 +125,7 @@ export default function LessonTable({ top, more, children }: { top: ReactNode; m
       window.removeEventListener("scroll", soon, { capture: true });
       window.removeEventListener("resize", soon);
     };
-  }, []);
+  }, [picked]);
 
   const close = () => {
     watch(id);
@@ -132,37 +143,40 @@ export default function LessonTable({ top, more, children }: { top: ReactNode; m
 
   return (
     <>
-      <div ref={table} className={s.table}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/vault/how/felt.webp" alt="" draggable={false} className={s.felt} />
+      <div ref={table} className={s.table} style={vars({ "--tall": tall(group.lessons.length) })}>
+        <i className={s.felt} aria-hidden="true" />
+        <i className={s.foot} aria-hidden="true" />
         <div className={s.top}>{top}</div>
-        <p className={s.say}>
-          Tap a card to see how it’s done.
-          <small>{seen === 0 ? "13 short lessons" : seen === DEALT.length ? "You’ve watched all 13" : `${seen} of 13 watched`}</small>
-        </p>
-        {DEALT.map((l, i) => {
-          const head = HEADS.find((h) => h.before === i);
-          const done = watched.includes(l.id);
-          return [
-            head && <h2 key={head.words} className={s.head} style={vars({ "--y": head.at })}>{head.words}</h2>,
-            <a key={l.id} href={`#${l.id}`} data-card={l.id} onClick={open} className={`${s.card} ${i ? "" : s.ace}`} style={vars({ ...spot(i), "--n": i })}>
-              <span className={s.face}>
-                <span className={s.clip}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/vault/how/${l.clip}.webp`} alt="" draggable={false} loading="lazy" />
-                  <video src={`/vault/how/${l.clip}.mp4`} muted playsInline preload="none" tabIndex={-1} aria-hidden="true" />
-                </span>
-                <span className={s.words}>
-                  <i aria-hidden="true">{INDEX[i]}<u>{"♠\uFE0E"}</u></i>
-                  <span>
-                    <b>{l.title}</b>
-                    <small>{done ? <><Check size={12} strokeWidth={4} aria-hidden="true" />Watched</> : l.who}</small>
-                  </span>
+        <div role="group" aria-label="Pick a group of guides" className={s.suits}>
+          {GROUPS.map((g) => (
+            <button key={g.id} type="button" aria-pressed={g === group} onClick={() => setPicked(g.id)} data-red={g.suit === "♥" || g.suit === "♦" || undefined}>
+              <i aria-hidden="true">{g.suit + AS_TEXT}</i>
+              <span>
+                <b>{g.title}</b>
+                <small>{seenOf(g) ? `${seenOf(g)} of ${g.lessons.length} watched` : `${g.lessons.length} guides`}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+        <h2 className={s.head} aria-live="polite">{group.about}</h2>
+        {group.lessons.map((l, i) => (
+          <a key={l.id} href={`#${l.id}`} data-card={l.id} onClick={open} className={`${s.card} ${i ? "" : s.ace}`} style={vars({ ...spot(i, group.lessons.length), "--n": i })}>
+            <span className={s.face}>
+              <span className={s.clip}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/vault/how/${l.clip}.webp`} alt="" draggable={false} loading="lazy" />
+                <video src={`/vault/how/${l.clip}.mp4`} muted playsInline preload="none" tabIndex={-1} aria-hidden="true" />
+              </span>
+              <span className={s.words} data-red={group.suit === "♥" || group.suit === "♦" || undefined}>
+                <i aria-hidden="true">{INDEX[i]}<u>{group.suit + AS_TEXT}</u></i>
+                <span>
+                  <b>{l.title}</b>
+                  <small>{watched.includes(l.id) ? <><Check size={12} strokeWidth={4} aria-hidden="true" />Watched</> : l.about}</small>
                 </span>
               </span>
-            </a>,
-          ];
-        })}
+            </span>
+          </a>
+        ))}
       </div>
       <div onClickCapture={(e) => { if ((e.target as Element).closest('a[href^="#"]')) open(); }}>{children}</div>
       {lesson && <Lesson key={lesson.id} lesson={lesson} more={more[lesson.id]} onClose={close} onNext={() => {
