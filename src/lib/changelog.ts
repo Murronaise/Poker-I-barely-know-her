@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.237",
+    date: "January 2, 2027",
+    summary: "Rounder starting chips",
+    items: [
+      { type: "improvement", category: "Live table", text: "Chips to hand out gives 10 white, 20 red and 10 green for the usual £25, with the rest in blue and black" },
+    ],
+  },
+  {
     version: "2.12.236",
     date: "January 2, 2027",
     summary: "Swap chips, and more small chips to start",

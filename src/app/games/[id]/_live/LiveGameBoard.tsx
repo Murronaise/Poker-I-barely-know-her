@@ -1893,7 +1893,7 @@ export default function LiveGameBoard({
             }}
             amounts={[rebuyPresets[1], rebuyPresets[0], rebuyPresets[2]]}
             players={players.length}
-            blinds={{ sb: smallBlind, next: nextBlinds(schedule, smallBlind, bigBlind) }}
+            blinds={nextBlinds(schedule, smallBlind, bigBlind)}
             onClose={() => setShowHandOut(false)}
           />
         )}

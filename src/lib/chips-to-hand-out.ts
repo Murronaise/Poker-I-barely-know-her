@@ -19,20 +19,20 @@ export type HandOut = {
 const SMALL = 10;
 const MIDDLE = 8;
 
-/** The blinds now and the ones they go up to next (the same again if they stay put), in pounds. */
-export type HandOutBlinds = { sb: number; next: { sb: number; bb: number } };
+/** The blinds they go up to next, in pounds. */
+export type HandOutBlinds = { sb: number; bb: number };
 
 /**
  * How many of each chip to start with. Blinds use up small chips, and faster once they go up, so the colour that'll
- * pay them next gets enough for about ten big blinds, and the smallest gets a few more while it still pays them.
+ * pay them next gets enough for about ten big blinds, and the one after it a couple more than usual.
  */
 function wanted(denoms: ChipDenom[], blinds?: HandOutBlinds): number[] {
   const plain = denoms.map((_, i) => (i < 2 ? SMALL : MIDDLE));
   if (!blinds) return plain;
-  const pays = denoms.reduce((best, d, i) => (d.pence <= Math.round(blinds.next.sb * 100) ? i : best), -1);
+  const pays = denoms.reduce((best, d, i) => (d.pence <= Math.round(blinds.sb * 100) ? i : best), -1);
   return plain.map((n, i) => {
-    if (i === pays) return Math.min(20, Math.max(n, Math.ceil((1000 * blinds.next.bb) / denoms[i].pence)));
-    return i === 0 && Math.round(blinds.sb * 100) < 2 * denoms[0].pence ? 15 : n;
+    if (i === pays) return Math.min(20, Math.max(n, Math.ceil((1000 * blinds.bb) / denoms[i].pence)));
+    return i === pays + 1 ? Math.max(n, SMALL) : n;
   });
 }
 

@@ -688,7 +688,7 @@ export default function CreateGamePage() {
             }}
             amounts={[defaultBuyIn]}
             players={selectedPlayers.length || 8}
-            blinds={{ sb: smallBlind, next: nextBlinds(scheduleLevels ? { levels: scheduleLevels, index: 0 } : undefined, smallBlind, bigBlind) }}
+            blinds={nextBlinds(scheduleLevels ? { levels: scheduleLevels, index: 0 } : undefined, smallBlind, bigBlind)}
             onClose={() => setHandOutSet(null)}
           />
         )}

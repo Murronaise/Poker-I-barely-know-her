@@ -49,17 +49,17 @@ describe("chipsToHandOut", () => {
 });
 
 describe("chipsToHandOut with the blinds", () => {
-  const usual = { sb: 0.1, next: { sb: 0.2, bb: 0.4 } };
-  it("gives the usual game enough whites and reds for when the blinds go up", () => {
+  const usual = { sb: 0.2, bb: 0.4 };
+  it("gives the usual game enough reds and greens for when the blinds go up", () => {
     const r = chipsToHandOut(DEFAULT_CHIP_SET, 2500, 8, {}, usual);
-    expect(counts(r)).toEqual({ white: 15, red: 20, green: 9, blue: 7, black: 4 });
+    expect(counts(r)).toEqual({ white: 10, red: 20, green: 10, blue: 7, black: 4 });
     expect(worth(r)).toBe(2500);
   });
   it("still adds up for every ordinary buy-in and every level", () => {
     const levels = buildScheduleLevels({ mode: "step", sb: 0.1, bb: 0.2, minutes: 60, capBb: 1 })!;
     expect(levels.length).toBeGreaterThan(3);
     levels.forEach((l, index) => {
-      const blinds = { sb: l.sb, next: nextBlinds({ levels, index }, l.sb, l.bb) };
+      const blinds = nextBlinds({ levels, index }, l.sb, l.bb);
       for (const pounds of [5, 10, 12.5, 20, 25, 50, 100]) {
         const r = chipsToHandOut(DEFAULT_CHIP_SET, pounds * 100, 8, {}, blinds);
         expect(worth(r)).toBe(pounds * 100);
@@ -73,6 +73,6 @@ describe("chipsToHandOut with the blinds", () => {
     expect(counts(r).white).toBeLessThanOrEqual(10);
     expect(counts(r).red).toBeLessThanOrEqual(10);
     expect(worth(r)).toBe(2500);
-    expect(counts(chipsToHandOut(DEFAULT_CHIP_SET, 2500, 8, {}, { sb: 0.4, next: { sb: 0.5, bb: 1 } }))).toMatchObject({ white: 10, red: 10, green: 20 });
+    expect(counts(chipsToHandOut(DEFAULT_CHIP_SET, 2500, 8, {}, { sb: 0.5, bb: 1 }))).toMatchObject({ white: 10, red: 10, green: 20 });
   });
 });
