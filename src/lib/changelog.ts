@@ -3,6 +3,15 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.233",
+    date: "January 2, 2027",
+    summary: "No more old-looking pages",
+    items: [
+      { type: "fix", category: "App", text: "Losing signal for a moment could show a page in the old style, kept on your phone from before. If you see \"New version available\", tap Refresh" },
+      { type: "fix", category: "App", text: "Icons and table pictures still show when there's no signal" },
+    ],
+  },
+  {
     version: "2.12.232",
     date: "January 2, 2027",
     summary: "Swipe through the trophies, and tap one to see it big",

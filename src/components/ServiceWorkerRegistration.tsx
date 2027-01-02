@@ -105,6 +105,7 @@ export default function ServiceWorkerRegistration() {
         const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
         if (cancelled) return;
         registration = reg;
+        reg.active?.postMessage({ type: "KEEP_OFFLINE", build: process.env.APP_BUILD });
         if (reg.waiting) promptUpdate();
         watchInstalling(reg.installing);
         reg.addEventListener("updatefound", onUpdateFound);

@@ -21,7 +21,9 @@
 //
 // Push notifications: see the push / notificationclick handlers below.
 
-const CACHE_VERSION = "poker-tracker-v7";
+const CACHE_VERSION = "poker-tracker-v8";
+// Which release the kept offline page came from (see keepOffline).
+const OFFLINE_BUILD = "/offline-build";
 // The host's "Start a game" and live table, for nights with no signal. Only made
 // when the page asks (KEEP_TABLE, src/lib/no-signal.ts), and wiped at log out.
 const TABLE_CACHE = "poker-table-v1";
@@ -37,6 +39,8 @@ const MAX_TABLE_FILES = 220;
 // With a copy to fall back on, one bar of signal isn't worth waiting on for longer.
 const TABLE_PATIENCE_MS = 6000;
 const OFFLINE_URL = "/offline";
+// Not the big ones: the turning trophies, the filmed lessons and the vault door.
+const SMALL_PICTURE = /^\/(?:icons\/brass|looks|vault(?!\/(?:turn|how|login)\/))\/.+\.(?:webp|png|svg)$/;
 const PRECACHE_URLS = ["/manifest.webmanifest", "/favicon.ico", "/pictures/scene-offline.webp"];
 
 // Build files (`/_next/static/...`) named in the offline page's HTML, both in
@@ -96,15 +100,33 @@ async function precache() {
   try {
     const res = await fetch(new Request(OFFLINE_URL, { cache: "reload" }));
     // A redirected response can't be used to answer a navigation.
-    if (!res.ok || res.redirected) return;
+    if (!res.ok || res.redirected) return false;
     const html = await res.clone().text();
+    const wanted = offlineAssetUrls(html);
+    // Its files first, so a good copy is never swapped for one with no styling.
+    const got = await Promise.all(wanted.map((url) => cache.add(url).then(() => true, () => false)));
+    const whole = got.every(Boolean);
+    if (!whole && (await cache.match(OFFLINE_URL))) return false;
     await cache.put(OFFLINE_URL, res);
-    await Promise.all(
-      offlineAssetUrls(html).map((url) => cache.add(url).catch(() => {})),
-    );
+    const old = (await cache.keys()).filter((req) => {
+      const at = new URL(req.url);
+      return at.pathname.startsWith("/_next/") && !wanted.includes(at.pathname + at.search);
+    });
+    await Promise.all(old.map((req) => cache.delete(req)));
+    return whole;
   } catch {
     // No offline screen this time; navigations fall back to the inline HTML.
+    return false;
   }
+}
+
+// Sent by every page load. This file rarely changes, so without it a phone went
+// on showing the offline page of whichever release it first saw.
+async function keepOffline(build) {
+  const cache = await caches.open(CACHE_VERSION);
+  const had = await cache.match(OFFLINE_BUILD);
+  if (had && (await had.text()) === build) return;
+  if (await precache()) await cache.put(OFFLINE_BUILD, new Response(build));
 }
 
 self.addEventListener("install", (event) => {
@@ -140,6 +162,7 @@ self.addEventListener("message", (event) => {
   if (data === "SKIP_WAITING" || (data && data.type === "SKIP_WAITING")) {
     self.skipWaiting();
   }
+  if (data && data.type === "KEEP_OFFLINE" && typeof data.build === "string") event.waitUntil(keepOffline(data.build));
   if (data && data.type === "FORGET_TABLE") {
     event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter(isTableCache).map((k) => caches.delete(k)))));
   }
@@ -246,6 +269,25 @@ self.addEventListener("fetch", (event) => {
   // Tiny precached shell assets: cache-first.
   if (PRECACHE_URLS.includes(url.pathname)) {
     event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+    return;
+  }
+
+  // The icons and the table's small pictures: the network, with a copy for when there's
+  // no signal, or the bar and a host's table show broken pictures.
+  // shortcut: only what this phone has already seen; list them in keepTable if one's ever missing.
+  if (SMALL_PICTURE.test(url.pathname)) {
+    event.respondWith(
+      fetch(req).then(
+        (res) => {
+          if (res.status === 200) {
+            const copy = res.clone();
+            event.waitUntil(caches.open(CACHE_VERSION).then((c) => c.put(url.pathname, copy)).catch(() => {}));
+          }
+          return res;
+        },
+        () => caches.match(url.pathname).then((hit) => hit || Response.error()),
+      ),
+    );
     return;
   }
 
