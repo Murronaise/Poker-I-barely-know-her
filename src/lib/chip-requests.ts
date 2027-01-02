@@ -135,6 +135,29 @@ export function applyExchangeToRow(
   return next;
 }
 
+/**
+ * What to give back for these chips: one of each bigger (or smaller) colour in turn, so it isn't all £2s, then
+ * change for whatever's left. Can come up short when the colours can't make the amount.
+ */
+export function suggestSwap(set: ChipDenom[], giving: ChipCountMap, bigger: boolean): ChipCountMap {
+  const big = set.filter((d) => d.pence > 0).sort((a, b) => b.pence - a.pence);
+  const given = big.filter((d) => giving[d.id] > 0).map((d) => d.pence);
+  if (given.length === 0) return {};
+  const others = big.filter((d) => !giving[d.id]);
+  const way = others.filter((d) => (bigger ? d.pence > Math.min(...given) : d.pence < Math.max(...given)));
+  const use = way.length > 0 ? way : others;
+  const out: ChipCountMap = {};
+  let left = stackPence(set, giving);
+  const add = (d: ChipDenom, n: number) => {
+    if (n > 0) out[d.id] = (out[d.id] ?? 0) + n;
+    left -= n * d.pence;
+  };
+  const rounds = use.length > 0 ? Math.floor(left / use.reduce((sum, d) => sum + d.pence, 0)) : 0;
+  for (const d of use) add(d, rounds);
+  for (const d of [...use, ...big]) add(d, Math.floor(left / d.pence));
+  return out;
+}
+
 /** "4 white, 20 red", in the chip set's own order. Empty map -> "". */
 export function describeChipBreakdown(set: ChipDenom[], map: ChipCountMap): string {
   return set

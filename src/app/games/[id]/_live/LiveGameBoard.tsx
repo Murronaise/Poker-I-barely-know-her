@@ -86,6 +86,7 @@ import { usePendingChipRequests, type ChipCountRequestRow } from "@/lib/chip-req
 import MoreMenu, { type TableTool } from "./MoreMenu";
 import { BombPotBanner, BombPotSheet, useBombPots } from "./BombPots";
 import FoodSplitSheet from "./FoodSplitSheet";
+import SwapChipsSheet from "./SwapChipsSheet";
 import ScanCodeSheet from "./ScanCodeSheet";
 import ShotClockSheet from "./ShotClockSheet";
 import TableLookSheet from "./TableLookSheet";
@@ -328,7 +329,7 @@ export default function LiveGameBoard({
   const [showSidePots, setShowSidePots] = useState(false);
   const [showHandOut, setShowHandOut] = useState(false);
   // The small tools: only one is ever open, and none of them keep a draft.
-  const [openTool, setOpenTool] = useState<"shot-clock" | "food" | "scan" | "bomb-pots" | null>(null);
+  const [openTool, setOpenTool] = useState<"shot-clock" | "food" | "swap" | "scan" | "bomb-pots" | null>(null);
   const closeTool = useCallback(() => setOpenTool(null), []);
   const bombs = useBombPots(gameId, !showResults);
   const [showdown, setShowdown] = useState<ShowdownState>(createShowdown);
@@ -1079,9 +1080,10 @@ export default function LiveGameBoard({
   // flag are deliberately left untouched.
   const applyChipRequestExchange = (playerName: string, giving: ChipCountMap, receiving: ChipCountMap) => {
     const set = chips?.set ?? loadRememberedChipSet();
-    const counts = { ...(chips?.counts ?? {}) };
-    counts[playerName] = applyExchangeToRow(counts[playerName], giving, receiving);
-    setChips({ set, counts });
+    // Only for somebody already counted: on its own, what they got back would look like their whole stack.
+    if (chips?.counts[playerName]) {
+      setChips({ set, counts: { ...chips.counts, [playerName]: applyExchangeToRow(chips.counts[playerName], giving, receiving) } });
+    }
     addEvent({
       type: "exchange",
       player: playerName,
@@ -1900,6 +1902,19 @@ export default function LiveGameBoard({
         {openTool === "shot-clock" && <ShotClockSheet key="shot-clock" onClose={closeTool} />}
         {openTool === "scan" && <ScanCodeSheet key="scan" gameId={gameId} onClose={closeTool} />}
         {openTool === "bomb-pots" && <BombPotSheet key="bomb-pots" bombs={bombs} onClose={closeTool} />}
+        {openTool === "swap" && (
+          <SwapChipsSheet
+            key="swap"
+            players={players.filter((p) => p.cashOut === null)}
+            set={chips?.set ?? loadRememberedChipSet()}
+            onSwap={(name, giving, receiving) => {
+              applyChipRequestExchange(name, giving, receiving);
+              toast.success(`Chips swapped for ${name}. They're worth the same as before.`);
+              closeTool();
+            }}
+            onClose={closeTool}
+          />
+        )}
         {openTool === "food" && (
           <FoodSplitSheet
             key="food"

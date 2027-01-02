@@ -316,7 +316,7 @@ export default function LiveSpectatorBoard({ gameId }: { gameId: string }) {
         <ActionBar
           actions={[
             ...((mine || finding) && !forPoints
-              ? [{ id: "count", icon: "count", label: "Count my chips", onClick: () => setShowChipRequest(true), opens: true }]
+              ? [{ id: "count", icon: "count", label: "Count or swap", onClick: () => setShowChipRequest(true), opens: true }]
               : []),
             { id: "helper", icon: "hand", label: "Hand helper", onClick: () => setShowHandHelper(true), opens: true },
             { id: "rules", icon: "rules", label: "Omaha rules", onClick: () => setShowRules(true), opens: true },

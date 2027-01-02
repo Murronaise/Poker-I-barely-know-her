@@ -10,7 +10,7 @@ import ToolSheet from "./ToolSheet";
 
 export type TableTool =
   | "helper" | "who-wins" | "side-pots" | "shot-clock" | "bomb-pots"
-  | "chips" | "hand-out"
+  | "chips" | "hand-out" | "swap"
   | "add" | "seats" | "scan" | "food" | "tv" | "look"
   | "fix" | "pretend-rebuy";
 
@@ -32,6 +32,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { tool: "chips", label: "Count chips", icon: "count" },
       { tool: "hand-out", label: "Hand out chips", icon: "handout" },
+      { tool: "swap", label: "Swap chips", icon: "swap" },
       { tool: "food", label: "Split the food", icon: "food" },
     ],
   },

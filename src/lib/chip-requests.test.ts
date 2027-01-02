@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyExchangeToRow,
+  suggestSwap,
   canSubmitExchange,
   canSubmitFinalCount,
   claimsMatch,
@@ -217,5 +218,25 @@ describe("rebuy requests", () => {
   it("only reads a sensible amount", () => {
     expect(parseClaim("rebuy", { amount: 2500 })).toEqual({ amount: 2500 });
     for (const amount of [0, -5, 12.5, "25", undefined]) expect(parseClaim("rebuy", { amount })).toBeNull();
+  });
+});
+
+describe("suggestSwap", () => {
+  const set = [10, 20, 50, 100, 200].map((pence) => ({ id: `c${pence}`, label: `${pence}`, color: "#fff", pence }));
+  const worth = (m: ChipCountMap) => set.reduce((sum, d) => sum + (m[d.id] ?? 0) * d.pence, 0);
+  it("always comes to the same, both ways", () => {
+    for (let a = 0; a <= 25; a++)
+      for (let b = 0; b <= 6; b++)
+        for (const giving of [{ c10: a, c100: b }, { c20: a, c200: b }, { c50: a, c10: b }] as ChipCountMap[])
+          for (const bigger of [true, false]) expect(worth(suggestSwap(set, giving, bigger))).toBe(worth(giving));
+  });
+  it("mixes the colours, and goes the way it's asked", () => {
+    expect(suggestSwap(set, { c10: 10 }, true)).toEqual({ c100: 1 });
+    expect(suggestSwap(set, { c10: 74 }, true)).toEqual({ c200: 2, c100: 2, c50: 2, c20: 2 });
+    expect(suggestSwap(set, { c200: 1 }, false)).toEqual({ c100: 1, c50: 1, c20: 2, c10: 1 });
+    expect(suggestSwap(set, {}, true)).toEqual({});
+  });
+  it("leaves what the colours can't make", () => {
+    expect(suggestSwap([set[1], set[2]], { c50: 1 }, false)).toEqual({ c20: 2 });
   });
 });

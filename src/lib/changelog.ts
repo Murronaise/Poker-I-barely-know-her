@@ -3,6 +3,15 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.236",
+    date: "January 2, 2027",
+    summary: "Swap chips from the host's table",
+    items: [
+      { type: "feature", category: "Live table", text: "Swap chips is under More for the host. Pick anybody at the table, yourself included, put in what they're handing over, and it suggests an even mix back" },
+      { type: "improvement", category: "Live table", text: "The button on a player's phone says Count or swap, so swapping chips isn't hidden" },
+    ],
+  },
+  {
     version: "2.12.235",
     date: "January 2, 2027",
     summary: "Money put right",

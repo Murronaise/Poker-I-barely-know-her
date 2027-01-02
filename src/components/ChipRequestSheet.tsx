@@ -193,7 +193,7 @@ export default function ChipRequestSheet({
 
   return (
     <ToolSheet
-      title={rebuyAmounts ? "Ask for a rebuy" : "Count your chips"}
+      title={rebuyAmounts ? "Ask for a rebuy" : "Count or swap chips"}
       onClose={onClose}
       dock={
         linked && composing ? (
