@@ -5,8 +5,9 @@ export const changelog: ChangelogEntry[] = [
   {
     version: "2.12.229",
     date: "January 2, 2027",
-    summary: "Cards show you they turn",
+    summary: "Lessons you tap through",
     items: [
+      { type: "improvement", category: "How it works", text: "Every lesson is now a film of a phone doing it, one step and one line at a time. It waits for your tap before it goes on, and the finer points are behind More about this" },
       { type: "improvement", category: "Players", text: "Your card, and everybody else's, rocks from side to side once when you open the page, so you can see it turns" },
     ],
   },

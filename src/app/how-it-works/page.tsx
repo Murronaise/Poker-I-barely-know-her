@@ -3,28 +3,22 @@ import Link from "@/lib/groups/nav";
 import { ArrowRight, Brass } from "@/components/icons";
 import BackLink from "@/components/BackLink";
 import Row, { ROW, RowWords } from "@/components/vault/Row";
-import BragScene from "./_night/BragScene";
 import LessonTable from "./_night/LessonTable";
-import { NightProvider } from "./_night/NightContext";
 import OmahaScene from "./_night/OmahaScene";
-import PhoneScene from "./_night/PhoneScene";
 import RanksScene from "./_night/RanksScene";
-import SettleScene from "./_night/SettleScene";
-import TableScene from "./_night/TableScene";
-import VoteScene from "./_night/VoteScene";
 import s from "./_night/night.module.css";
 
-// Thirteen short lessons, dealt onto a card table. Each one opens with a film of it being done and the steps in words.
-// Seven of them go on to something to try, from one made-up poker night, with the finer points folded away.
+// Thirteen short lessons, dealt onto a card table. Each one is a film of it being done, a step and a line at a time.
+// What's here is behind "More about this": the finer points, the Omaha questions and the list of hands.
 // It's written for friends who've never opened the app, and as a reminder for regulars that a feature exists.
 //
 // Every claim here should match what the app actually does; if a feature changes, change the words here and in
-// ./_night/lessons, and the pictures in ./_night.
+// ./_night/films.json, and film the lesson again.
 
-function Part({ when, children }: { when: string; children: ReactNode }) {
+function Part({ head, children }: { head: string; children: ReactNode }) {
   return (
     <section className={s.part}>
-      <p className={s.when}>{when}</p>
+      <p className={s.when}>{head}</p>
       {children}
     </section>
   );
@@ -52,14 +46,13 @@ function Go({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** What's under the steps of a lesson. */
+/** What's behind "More about this". */
 const MORE: Record<string, ReactNode> = {
   vote: (
-    <Part when="Tuesday">
+    <Part head="Good to know">
       <p>
         Say I’m in, Maybe or Can’t. Not logged in? Tap first, and it’s saved once you’ve logged in.
       </p>
-      <VoteScene />
       <p>Four people in for a night in the next week, and the app locks it in by itself the next morning.</p>
       <More
         about="voting"
@@ -76,12 +69,11 @@ const MORE: Record<string, ReactNode> = {
     </Part>
   ),
   table: (
-    <Part when="Friday, 7:30pm">
+    <Part head="Good to know">
       <p>
         The host runs the game from their phone. Buy-ins, rebuys and busts are a tap each, so nobody has to do
         sums at the end.
       </p>
-      <TableScene />
       <More
         about="the table"
         points={[
@@ -98,12 +90,11 @@ const MORE: Record<string, ReactNode> = {
     </Part>
   ),
   phone: (
-    <Part when="Friday, 9pm">
+    <Part head="Good to know">
       <p>
         Open the live game on your own phone. Look around as much as you like: only the host can change the
         game.
       </p>
-      <PhoneScene />
       <More
         about="your phone"
         points={[
@@ -116,7 +107,7 @@ const MORE: Record<string, ReactNode> = {
     </Part>
   ),
   "omaha-rules": (
-    <Part when="The one that causes arguments">
+    <Part head="The one that causes arguments">
       <OmahaScene />
       <More
         about="Omaha"
@@ -129,17 +120,16 @@ const MORE: Record<string, ReactNode> = {
     </Part>
   ),
   ranks: (
-    <Part when="Keep this one handy">
+    <Part head="Keep this one handy">
       <RanksScene />
     </Part>
   ),
   settle: (
-    <Part when="Friday, midnight">
+    <Part head="Good to know">
       <p>
         Everyone gets one number: what you took out, minus what you put in, minus your share of the food. You
         only ever pay the host, or get paid by them.
       </p>
-      <SettleScene />
       <More
         about="paying"
         points={[
@@ -153,12 +143,11 @@ const MORE: Record<string, ReactNode> = {
     </Part>
   ),
   brag: (
-    <Part when="Saturday">
+    <Part head="Good to know">
       <p>
         Every game feeds the leaderboards, your profile, your badges and the yearly awards night. Nobody types
         anything in twice.
       </p>
-      <BragScene />
       <More
         about="the leaderboards"
         points={[
@@ -187,27 +176,25 @@ export default function HowItWorksPage() {
   return (
     <main className="flex-1 md:min-h-0 md:overflow-auto">
       <div className={`${s.page} mx-auto max-w-[480px]`}>
-        <NightProvider>
-          <LessonTable
-            more={MORE}
-            top={
-              <>
-                <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-1" />
-                <h1>How it works</h1>
-              </>
-            }
-          >
-            <section aria-labelledby="quick-title" className="px-4 pt-2">
-              <h2 id="quick-title">Quick answers</h2>
-              <div className="mt-2">
-                <Ask icon="omaha" lesson="omaha-rules">Omaha rules</Ask>
-                <Ask icon="holdem" lesson="holdem">Hold’em rules</Ask>
-                <Ask icon="list" lesson="ranks">What beats what</Ask>
-                <Row icon="wallet" title="Who do I pay?" href="/account#balance" />
-              </div>
-            </section>
-          </LessonTable>
-        </NightProvider>
+        <LessonTable
+          more={MORE}
+          top={
+            <>
+              <BackLink fallbackHref="/" fallbackLabel="Home" className="mb-1" />
+              <h1>How it works</h1>
+            </>
+          }
+        >
+          <section aria-labelledby="quick-title" className="px-4 pt-2">
+            <h2 id="quick-title">Quick answers</h2>
+            <div className="mt-2">
+              <Ask icon="omaha" lesson="omaha-rules">Omaha rules</Ask>
+              <Ask icon="holdem" lesson="holdem">Hold’em rules</Ask>
+              <Ask icon="list" lesson="ranks">What beats what</Ask>
+              <Row icon="wallet" title="Who do I pay?" href="/account#balance" />
+            </div>
+          </section>
+        </LessonTable>
 
         <section aria-labelledby="tips-title" className="px-4 pb-8 pt-10">
           <h2 id="tips-title">Three things worth doing</h2>

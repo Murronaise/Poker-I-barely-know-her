@@ -2,7 +2,7 @@
 
 // The parts every picture is made of.
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { cardKey, rankLabel, suitSymbol, type Card } from "@/lib/poker-hand";
 import { calm } from "./fx";
 import { vars } from "./vars";
@@ -36,38 +36,6 @@ export function Hand({ cards, mark, from = 0 }: { cards: Card[]; mark?: (card: C
     </span>
   );
 }
-
-export function Stack({ chips, colour, gone = 0 }: { chips: number; colour: string; gone?: number }) {
-  return (
-    <span aria-hidden="true" className={s.stack} style={vars({ "--c": colour })}>
-      {Array.from({ length: chips }, (_, i) => (
-        <i key={i} className={i >= chips - gone ? s.gone : undefined} />
-      ))}
-    </span>
-  );
-}
-
-/** A number that rolls to its new value, picking up from wherever it had got to. */
-export function Rolling({ value, format }: { value: number; format: (n: number) => string }) {
-  const [shown, setShown] = useState(value);
-  const at = useRef(value);
-  useEffect(() => {
-    if (at.current === value) return;
-    const from = at.current;
-    const began = performance.now();
-    let frame = requestAnimationFrame(function step(now) {
-      const k = calm() ? 1 : Math.min(1, Math.max(0, now - began) / 550);
-      at.current = Math.round(from + (value - from) * (1 - (1 - k) ** 3));
-      setShown(at.current);
-      if (k < 1) frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [value]);
-  return <>{format(shown)}</>;
-}
-
-/** "+£12", "−£25". */
-export const gain = (n: number) => `${n < 0 ? "−" : n > 0 ? "+" : ""}£${Math.abs(n)}`;
 
 /**
  * The frame round a picture. `play` runs once, a moment after most of it is on

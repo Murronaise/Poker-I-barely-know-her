@@ -1,0 +1,246 @@
+/* One lesson: a phone playing it, one line of words, and back, pause and next. It always fits the screen. */
+.open {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(120% 60% at 50% 30%, #10200f, #070909 70%);
+}
+.open:focus {
+  outline: 0;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  height: 100%;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 20px max(6px, env(safe-area-inset-bottom));
+}
+.screen {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+}
+/* The film's own shape: 520 by 1128. */
+.phone {
+  display: block;
+  height: 100%;
+  aspect-ratio: 520 / 1128;
+  overflow: hidden;
+  border: 5px solid #15171a;
+  border-radius: 24px;
+  background: #070909;
+  box-shadow: 0 0 0 1.5px #4a5058, 0 0 40px #39ff1420, 0 18px 40px #000a;
+}
+.phone video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.screen:focus-visible {
+  outline: 0;
+}
+.screen:focus-visible .phone {
+  outline: 3px solid #7dff62;
+  outline-offset: 4px;
+}
+.bars {
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+}
+.bars i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #ffffff2e;
+}
+.bars i[data-now] {
+  background: #7dff6280;
+}
+.bars i[data-on] {
+  background: #7dff62;
+}
+.about {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #e8c98f;
+}
+.stage .about h2 {
+  font-size: 15px;
+}
+.say {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 78px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.keys {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+.keys button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1.5px solid #ffffff3d;
+  border-radius: 25px;
+}
+/* Asked for at 16, which gets the plain line drawing: the brass ones all look like a chip this small. */
+.sign {
+  width: 22px;
+  height: 22px;
+}
+.keys button:disabled {
+  opacity: 0.35;
+}
+.keys button[data-go] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  border-color: #7dff62;
+  font-size: 17px;
+  font-weight: 700;
+  transition: background 0.3s, color 0.3s;
+}
+.keys button[data-go] span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.keys button[data-ready] {
+  background: #7dff62;
+  color: #070909;
+}
+.more {
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #e8c98f;
+}
+.shut {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, calc(50vw - 232px));
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #070909d9;
+  color: #fbf2e0;
+}
+.read {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: max(10px, env(safe-area-inset-top)) max(20px, calc(50vw - 220px)) 32px;
+  background: #070909;
+}
+.read + .shut {
+  display: none;
+}
+.return {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  margin: 0 0 6px -6px;
+  font-weight: 600;
+  color: #7dff62;
+}
+.read ol {
+  counter-reset: step;
+  margin: 8px 0 20px;
+}
+.read ol li {
+  counter-increment: step;
+  position: relative;
+  padding: 11px 0 11px 42px;
+  border-bottom: 1px solid #fbf2e014;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.read ol li::before {
+  content: counter(step);
+  position: absolute;
+  left: 4px;
+  font-weight: 700;
+  color: #e8c98f;
+}
+@media (max-height: 700px) {
+  .say {
+    min-height: 70px;
+    font-size: 17px;
+  }
+  .bars {
+    margin-top: 10px;
+  }
+  .more {
+    min-height: 44px;
+  }
+}
+@media (max-width: 359px) {
+  .say {
+    min-height: 88px;
+    font-size: 16px;
+  }
+  .keys button[data-go] {
+    font-size: 15px;
+  }
+}
+/* A phone on its side: the film on the left, the words beside it. */
+@media (max-height: 480px) {
+  .stage {
+    display: grid;
+    grid-template: 1fr repeat(3, auto) 1fr / auto minmax(0, 1fr);
+    column-gap: 28px;
+    max-width: 760px;
+  }
+  .screen {
+    grid-row: 1 / -1;
+    height: calc(100dvh - 24px);
+  }
+  .bars {
+    align-self: end;
+    margin-right: 48px;
+  }
+  .more {
+    align-self: start;
+  }
+  .shut {
+    right: max(10px, calc(50vw - 372px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .keys button[data-go] {
+    transition: none;
+  }
+}

@@ -1,15 +1,15 @@
 "use client";
 
 // One long card table with the lessons dealt onto it. The row you're looking at lights up and plays its clips. Tap a
-// card and it comes up off the table and opens the lesson. The open lesson is the address's #, so links from the rest
+// card and it comes up off the table and opens the lesson (Lesson.tsx). The open lesson is the address's #, so links from the rest
 // of the app can open one, and Back closes it.
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { Check, Play, X } from "@/components/icons";
+import { Check } from "@/components/icons";
+import Lesson from "./Lesson";
 import { calm } from "./fx";
-import { after, DEALT, LESSONS, type Lesson } from "./lessons";
+import { after, DEALT, LESSONS } from "./lessons";
 import { vars } from "./vars";
-import n from "./night.module.css";
 import s from "./table.module.css";
 
 const INDEX = "A 2 3 4 5 6 7 8 9 10 J Q K".split(" ");
@@ -68,16 +68,6 @@ function play(video: HTMLVideoElement) {
   video.onplaying = () => { video.dataset.on = ""; };
   video.currentTime = 0;
   void video.play().catch(() => {});
-}
-
-function Clip({ lesson }: { lesson: Lesson }) {
-  return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/vault/how/${lesson.clip}.webp`} alt="" draggable={false} loading="lazy" />
-      <video src={`/vault/how/${lesson.clip}.mp4`} muted playsInline preload="none" tabIndex={-1} aria-hidden="true" />
-    </>
-  );
 }
 
 export default function LessonTable({ top, more, children }: { top: ReactNode; more: Record<string, ReactNode>; children: ReactNode }) {
@@ -157,7 +147,11 @@ export default function LessonTable({ top, more, children }: { top: ReactNode; m
             head && <h2 key={head.words} className={s.head} style={vars({ "--y": head.at })}>{head.words}</h2>,
             <a key={l.id} href={`#${l.id}`} data-card={l.id} onClick={open} className={`${s.card} ${i ? "" : s.ace}`} style={vars({ ...spot(i), "--n": i })}>
               <span className={s.face}>
-                <span className={s.clip}><Clip lesson={l} /></span>
+                <span className={s.clip}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/vault/how/${l.clip}.webp`} alt="" draggable={false} loading="lazy" />
+                  <video src={`/vault/how/${l.clip}.mp4`} muted playsInline preload="none" tabIndex={-1} aria-hidden="true" />
+                </span>
                 <span className={s.words}>
                   <i aria-hidden="true">{INDEX[i]}<u>{"♠\uFE0E"}</u></i>
                   <span>
@@ -171,56 +165,10 @@ export default function LessonTable({ top, more, children }: { top: ReactNode; m
         })}
       </div>
       <div onClickCapture={(e) => { if ((e.target as Element).closest('a[href^="#"]')) open(); }}>{children}</div>
-      {lesson && <Open key={lesson.id} lesson={lesson} more={more[lesson.id]} onClose={close} onNext={() => {
+      {lesson && <Lesson key={lesson.id} lesson={lesson} more={more[lesson.id]} onClose={close} onNext={() => {
             // In place of this one, so Back still goes to the table.
         window.location.replace(`#${after(lesson).id}`);
       }} />}
     </>
-  );
-}
-
-function Open({ lesson, more, onClose, onNext }: { lesson: Lesson; more?: ReactNode; onClose: () => void; onNext: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const box = dialog.current!;
-    const { overflow } = document.body.style;
-    const clip = box.querySelector<HTMLElement>("[data-clip]")!;
-    box.showModal();
-    document.body.style.overflow = "hidden";
-    play(clip.querySelector("video")!);
-    // Up off the table: the clip starts where its card is lying.
-    const from = document.querySelector(`[data-card="${lesson.id}"]`)?.getBoundingClientRect();
-    if (from && !calm() && from.bottom > 0 && from.top < window.innerHeight) {
-      const to = clip.getBoundingClientRect();
-      clip.animate(
-        [{ transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px, ${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})` }, { transform: "none" }],
-        { duration: 440, easing: "cubic-bezier(.3,.1,.2,1)" },
-      );
-    }
-    return () => {
-      document.body.style.overflow = overflow;
-      box.close();
-    };
-  }, [lesson.id]);
-
-  return (
-    <dialog ref={dialog} aria-labelledby="lesson-name" onCancel={(e) => { e.preventDefault(); onClose(); }} className={`${n.page} ${s.open}`}>
-      <div className={s.sheet}>
-        <div data-clip className={`${s.clip} ${s.big} ${lesson.clip === "night" ? s.wide : ""}`}>
-          <Clip lesson={lesson} />
-        </div>
-        <button type="button" onClick={onClose} aria-label="Back to the cards" className={s.shut}><X size={22} aria-hidden="true" /></button>
-        <div className={s.read}>
-          <div className={s.title}>
-            <h2 id="lesson-name">{lesson.title}</h2>
-            <button type="button" onClick={() => play(dialog.current!.querySelector("video")!)} className={s.again}><Play size={16} aria-hidden="true" />Play again</button>
-          </div>
-          <ol>{lesson.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-          {more}
-          <button type="button" onClick={onNext} className={s.next}>Next: {after(lesson).title}</button>
-        </div>
-      </div>
-    </dialog>
   );
 }

@@ -5,7 +5,6 @@
 import {
   bestHoldemHand,
   bestOmahaHand,
-  describeHand,
   HandCategory,
   type Card,
   type Suit,
@@ -61,9 +60,6 @@ export function answerTo({ own, table, about }: Question) {
   return { yes, best: best.cards, tempting: yes ? null : bestHoldemHand(own, table).cards };
 }
 
-/** What the Hand Helper is showing in the "Your phone" picture. */
-export const HELPER = { own: cards("10d 10s 4c 6h"), table: cards("10c 4h 2d") };
-export const helperSays = describeHand(bestOmahaHand(HELPER.own, HELPER.table));
 
 /** Best first. */
 export const RANKS: { name: string; is: string; category: HandCategory; cards: Card[] }[] = [

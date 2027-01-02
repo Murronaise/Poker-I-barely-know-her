@@ -26,25 +26,6 @@ function launch(layer: Element, colour: string, frames: Keyframe[], timing: Keyf
   chip.animate(frames, { fill: "both", ...timing }).onfinish = () => chip.remove();
 }
 
-export function flyChip(from: Element | null, to: Element | null, colour: string, delay = 0) {
-  const layer = to && layerFor(to);
-  if (!from || !layer || calm()) return;
-  const [ax, ay] = over(from, layer);
-  const [bx, by] = over(to, layer);
-  launch(
-    layer,
-    colour,
-    [
-      { transform: `translate(${ax}px,${ay}px) scale(.7)`, opacity: 0 },
-      { opacity: 1, offset: 0.12 },
-      { transform: `translate(${(ax + bx) / 2}px,${Math.min(ay, by) - 34}px) rotate(200deg)`, offset: 0.5 },
-      { transform: `translate(${bx}px,${by}px) rotate(380deg) scale(.8)`, opacity: 1, offset: 0.93 },
-      { transform: `translate(${bx}px,${by}px) rotate(380deg) scale(.5)`, opacity: 0 },
-    ],
-    { duration: 640, delay, easing: "cubic-bezier(.4,.1,.3,1)" },
-  );
-}
-
 export function burstChips(at: Element | null) {
   const layer = at && layerFor(at);
   if (!layer || calm()) return;
@@ -65,10 +46,4 @@ export function burstChips(at: Element | null) {
       { duration: 1100, easing: "cubic-bezier(.2,.7,.4,1)" },
     );
   }
-}
-
-/** A ring out from a button, when the page presses it for you. */
-export function pressed(button: Element | null) {
-  if (!button || calm()) return;
-  button.animate([{ boxShadow: "0 0 0 0 #fffc" }, { boxShadow: "0 0 0 16px #fff0" }], { duration: 600 });
 }

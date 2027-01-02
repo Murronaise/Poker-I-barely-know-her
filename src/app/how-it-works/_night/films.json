@@ -1,0 +1,98 @@
+{
+  "night": { "secs": 35.29, "steps": [
+    [0, "It starts with a vote. Everybody says which nights they can make."],
+    [4.41, "On the night, the host sits everyone down and deals them in."],
+    [9.44, "The clock runs in the middle. Every rebuy is a tap."],
+    [14.85, "At the end, you and the host both count your chips. It only goes through when the two match."],
+    [21.87, "Then the vault shows who won."],
+    [29.95, "Everyone who lost pays the host, and the host pays the winners."]
+  ] },
+  "polls": { "secs": 18.17, "steps": [
+    [0, "Each weekend has the days you play side by side."],
+    [4.33, "Tap your answer, and the bolt slides across to it."],
+    [8.22, "The ones who are in are lit up. Everybody else is darker, and it says what they said."],
+    [13.81, "Slide across to see the next weekend."]
+  ] },
+  "seat": { "secs": 15.83, "steps": [
+    [0, "This is the table from your own chair. The green line runs down with the clock."],
+    [5.07, "Out of chips? Ask for a rebuy, and the host says yes or not now."],
+    [10.64, "The Hand helper and the Omaha rules are along the bottom."]
+  ] },
+  "hand": { "secs": 22.54, "steps": [
+    [0, "Put your cards in and it works out your chance. Only you see them."],
+    [4.44, "Tap the next space when a card comes down."],
+    [11.08, "Set how many others are still in."],
+    [14.25, "Hide turns your cards over. Hold to look, or tap to show them."],
+    [18.74, "Scroll down to see what you could still make."]
+  ] },
+  "count": { "secs": 20.25, "steps": [
+    [0, "Put in how many you have of each colour. It adds them up for you."],
+    [7.1, "Send it. The host counts the same chips on their own phone."],
+    [15.23, "If you both get the same, you’re cashed out. If not, count them again."]
+  ] },
+  "settle": { "secs": 12.08, "steps": [
+    [0, "Green chips are what you won. Red chips are what you lost."],
+    [4.09, "You only ever pay the host, or get paid by them. Losers pay in first."],
+    [8.92, "Then the host pays the winners."]
+  ] },
+  "brag": { "secs": 26.62, "steps": [
+    [0, "Tap the arrows to go round the leaderboards, and drag the object to turn it."],
+    [5.25, "Spin round the players, and stop on whoever you like."],
+    [9.98, "Every player has a card. Tilt it, or tap to turn it over."],
+    [14.9, "Rivals puts two of you head to head."],
+    [22.41, "Every trophy says the night you won it."]
+  ] },
+  "setup": { "secs": 22.62, "steps": [
+    [0, "Tap Players to say who’s playing."],
+    [4.06, "Every setting is a box. Tap one and the choices come out."],
+    [8.75, "Pick a buy-in, and it tells you which chips to hand out."],
+    [12.98, "Done shuts the box."],
+    [16.03, "Shuffle the seats if you like, then tap Deal them in."]
+  ] },
+  "table": { "secs": 33.5, "steps": [
+    [0, "The clock, the blinds and the pot stay in the middle."],
+    [3.83, "Tap a player and their buttons come up. Rebuy adds another buy-in."],
+    [8.9, "An orange ring means they want more chips. Tap them to say yes or no."],
+    [13.73, "Out of chips? Tap Bust and their light goes out."],
+    [18.58, "Pause stops the clock for everybody."],
+    [23.41, "More has side pots, the shot clock, seats and fixing mistakes."],
+    [28.39, "End game is along the bottom. Everybody counts up, then you see who won."]
+  ] },
+  "omaha": { "secs": 23.83, "steps": [
+    [0, "You get four cards. The table gets five, and everyone shares those."],
+    [4.48, "Three come down first. You can bet after each time."],
+    [8.47, "Your hand is exactly two of yours and three from the table. The green edges show which."],
+    [14.14, "Here’s the catch. One heart of your own is not enough, even with four on the table."],
+    [19.62, "So this looks like a flush, but it’s only a high card."]
+  ] },
+  "beats": { "secs": 23.83, "steps": [
+    [0, "Two cards the same is a pair."],
+    [2.71, "Two pairs beat one."],
+    [5.11, "Three the same beats that."],
+    [7.85, "Five in a row is a straight."],
+    [10.69, "Five of one suit is a flush."],
+    [13.6, "Three and two together is a full house."],
+    [16.91, "Four the same beats nearly everything."],
+    [20.22, "And a straight in one suit beats the lot."]
+  ] },
+  "cup": { "secs": 29.46, "steps": [
+    [0, "Start a new game as usual, then tap Tournament."],
+    [3.54, "Say how long you want to play for, and it works out how fast the blinds go up."],
+    [9.91, "Everybody pays once and starts with the same chips."],
+    [13.85, "Somebody out of chips? Tap them, then Out, and say who knocked them out."],
+    [22.79, "The last one with chips wins."]
+  ] },
+  "keep": { "secs": 19.62, "steps": [
+    [0, "Not sure who won a hand? Tap More, then Who wins?"],
+    [5.3, "Put in the five cards on the table."],
+    [8.44, "Tap whoever’s showing, and put in their cards."],
+    [14.18, "It names the winner and says why. You can save a good one as Hand of the Night."]
+  ] },
+  "holdem": { "secs": 24.62, "steps": [
+    [0, "You get two cards. The table gets five, and everyone shares those."],
+    [4.79, "Three come down first. You can bet after each time."],
+    [8.75, "Your hand is the best five of all seven. The green edges show which."],
+    [13.53, "One card of your own is enough. With four hearts on the table, one more makes a flush."],
+    [19.18, "If the best five are all on the table, everybody has them and the pot is shared."]
+  ] }
+}
