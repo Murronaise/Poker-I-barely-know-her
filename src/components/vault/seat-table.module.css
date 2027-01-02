@@ -1,7 +1,8 @@
 /* The whole table fits above the buttons: on a short phone it gets smaller, and everybody stays round it. */
 .wrap { width: 100%; container-type: inline-size; }
 .scene { position: relative; height: clamp(400px, calc(100svh - var(--seat-rest, 250px)), calc(100cqw * 560 / 390)); aspect-ratio: 390 / 560; max-width: 100%; margin: 0 auto; container-type: size; container-name: seats; isolation: isolate; }
-.cloth { position: absolute; z-index: -1; left: 0; width: 100%; top: -20%; height: 150.9%; background: url(/vault/seat/green.webp) 0 0 / 100% 100% no-repeat; mask-image: linear-gradient(90deg, #0000, #000 9% 91%, #0000), linear-gradient(#000 78%, #0000 84%); mask-composite: intersect; }
+/* It reaches down behind the buttons, faded out, so taps have to go through it. */
+.cloth { position: absolute; z-index: -1; pointer-events: none; left: 0; width: 100%; top: -20%; height: 150.9%; background: url(/vault/seat/green.webp) 0 0 / 100% 100% no-repeat; mask-image: linear-gradient(90deg, #0000, #000 9% 91%, #0000), linear-gradient(#000 78%, #0000 84%); mask-composite: intersect; }
 :global([data-table-look="blue"]) .cloth { background-image: url(/vault/seat/blue.webp); }
 :global([data-table-look="red"]) .cloth { background-image: url(/vault/seat/red.webp); }
 :global([data-table-look="purple"]) .cloth { background-image: url(/vault/seat/purple.webp); }

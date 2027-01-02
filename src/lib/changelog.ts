@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.241",
+    date: "January 2, 2027",
+    summary: "Buttons that work again while you follow a game",
+    items: [
+      { type: "fix", category: "Live table", text: "Ask for a rebuy, Count or swap, Hand helper and Omaha rules can be tapped again on a player's phone" },
+    ],
+  },
+  {
     version: "2.12.240",
     date: "January 2, 2027",
     summary: "Say a game was a test when you end it",
