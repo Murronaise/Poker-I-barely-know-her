@@ -325,7 +325,7 @@ function BeatsSheet({ onClose }: { onClose: () => void }) {
 
 // ---- The table --------------------------------------------------------------
 
-const ROUNDS = ["Flop", "Flop", "Flop", "Turn", "River"];
+const ROUNDS = ["Flop 1", "Flop 2", "Flop 3", "Turn", "River"];
 
 /** The empty spaces, painted on the cloth. What's in one is turned to match its slant. */
 function Spaces({ state, shape, height, next }: { state: HandHelperState; shape: Shape; height: number; next: Space | null }) {

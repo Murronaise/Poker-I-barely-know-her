@@ -30,6 +30,7 @@
 .seat[data-out][aria-pressed="true"] .face { filter: brightness(0.65); box-shadow: 0 0 0 3.5px #7dff62; }
 .name { position: relative; max-width: 100%; margin-top: 3px; padding: 1px 5px 2px; border-radius: 9px; background: #070909d9; text-align: center; line-height: 1.2; }
 .name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
+.name b[data-long] { margin: 0 -3px; font-size: 12px; line-height: 17px; letter-spacing: -0.02em; }
 .name small { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; color: #c9c4b8; }
 .seat[data-asks] .name small { color: #ff9f2e; }
 

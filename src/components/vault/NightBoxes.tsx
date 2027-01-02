@@ -64,7 +64,7 @@ function Box({ night, right, unsettled, newest, picked, years = true }: { night:
     ? placings(night.night.players, night.night.startingChips).filter((p) => p.place === 1).map((p) => p.name)
     : table.filter((p) => Math.round(p.net * 100) === Math.round(best.net * 100)).map((p) => p.name);
   const level = !points && !!best && Math.round(best.net * 100) <= 0;
-  const who = level ? "All level" : names.length ? nameList(names) : points ? "Points night" : "No players";
+  const who = level ? "All level" : names.length ? `${nameList(names)} won` : points ? "Points night" : "No players";
   const amount = points ? "Points" : best ? formatMoney(best.net, { short: true }) : "";
   const two = owing || who.length * 9 + amount.length * 11 > ONE_LINE;
   return (
@@ -81,8 +81,8 @@ function Box({ night, right, unsettled, newest, picked, years = true }: { night:
       data-picked={picked === id || undefined}
       aria-label={
         points
-          ? `${boxDate(key)}: points night, won by ${who}`
-          : `${night.game.date}: ${level || !best ? who : `${who} won ${formatMoney(best.net)}${names.length > 1 ? " each" : ""}`}, from a ${formatMoney(night.game.totalPot)} pot${owing ? ", not settled yet" : ""}`
+          ? `${boxDate(key)}: points night, ${who}`
+          : `${night.game.date}: ${level || !best ? who : `${who} ${formatMoney(best.net)}${names.length > 1 ? " each" : ""}`}, from a ${formatMoney(night.game.totalPot)} pot${owing ? ", not settled yet" : ""}`
       }
     >
       <small>

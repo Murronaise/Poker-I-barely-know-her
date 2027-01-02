@@ -4,9 +4,9 @@
 
 import type { ReactNode } from "react";
 
-/** A choice you can tap, on or off. On has a green ring and a tick-dark ground, so it isn't only a colour. */
+/** A choice you can tap, on or off. On has a tick, so it isn't only a colour. */
 export const CHOICE = "inline-flex min-h-11 items-center justify-center rounded-[10px] px-3.5 text-[15px] font-bold transition-colors";
-export const CHOICE_ON = "bg-[#0b2411] text-[#7DFF62] shadow-[inset_0_0_0_2px_#7DFF62]";
+export const CHOICE_ON = "bg-[#0b2411] text-[#7DFF62] shadow-[inset_0_0_0_2px_#7DFF62] before:mr-1.5 before:inline-block before:h-3 before:w-1.5 before:shrink-0 before:-translate-y-0.5 before:rotate-45 before:border-b-[2.5px] before:border-r-[2.5px] before:border-current before:content-['']";
 export const CHOICE_OFF = "bg-black/50 text-white/85 shadow-[inset_0_0_0_1px_#59636b] hover:shadow-[inset_0_0_0_1px_#c9c4b8]";
 export const choice = (on: boolean) => `${CHOICE} ${on ? CHOICE_ON : CHOICE_OFF}`;
 

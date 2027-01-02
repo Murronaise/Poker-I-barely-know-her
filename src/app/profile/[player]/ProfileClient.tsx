@@ -346,7 +346,9 @@ export default function ProfileClient({
                   <Heading more={{ href: "/games", label: "Everybody's nights" }}>Recent nights</Heading>
                   {nights.slice(0, allNights ? undefined : RECENT).map((s) => (
                     <Link key={s.id} href={`/games/history/${s.id}`} className={ROW}>
-                      <span className="w-8 shrink-0 text-[15px] font-semibold text-[#C9C4B8]">{ordinal(s.place)}</span>
+                      <span className="w-9 shrink-0 text-[15px] font-semibold leading-tight text-[#C9C4B8]">
+                        {ordinal(s.place)} <span className="block whitespace-nowrap text-[13px]">of {s.of}</span>
+                      </span>
                       <RowWords
                         title={formatGameDate(s.date, { weekday: true })}
                         detail={

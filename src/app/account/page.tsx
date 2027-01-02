@@ -518,7 +518,7 @@ export default function AccountPage() {
 
           <section aria-label="Help" className="pt-9">
             <Heading>Help</Heading>
-            <Row icon="help" title="How it works" detail="Voting, the live table, settling up and the stats" href="/how-it-works" />
+            <Row icon="help" title="How it works" detail="The rules, what beats what, and how to use the app" href="/how-it-works" />
             <Row icon="new" title="What's new" detail="What's changed in the app lately" href="/changelog" />
             <Row icon="phone" title="Put it on your home screen" detail="So it opens like any other app" href="/install" />
           </section>

@@ -25,7 +25,7 @@ export default function ShareResultsButton({ gameId, version, className, short =
       }
     >
       <Share2 size={short ? 20 : 16} aria-hidden="true" />
-      {short ? <span className="max-[389px]:sr-only">{busy ? "Wait" : "Share"}</span> : busy ? "Preparing…" : "Share results"}
+      {short ? <span className="max-[359px]:sr-only">{busy ? "Wait" : "Share"}</span> : busy ? "Preparing…" : "Share results"}
     </button>
   );
 }

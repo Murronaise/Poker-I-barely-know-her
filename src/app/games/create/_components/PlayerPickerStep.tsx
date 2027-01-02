@@ -5,6 +5,7 @@
 import { CalendarCheck, CheckCheck, X } from "@/components/icons";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import { formatMoney } from "@/lib/money";
+import Link from "@/lib/groups/nav";
 import { choice } from "./parts";
 
 type PlayerStats = Record<string, { winRate: number; lastResult: number | null }>;
@@ -80,6 +81,12 @@ export default function PlayerPickerStep({
           );
         })}
       </div>
+      <p className="mt-6 text-[15px] text-[#C9C4B8]">
+        Somebody missing?{" "}
+        <Link href="/admin/invites" className="inline-flex min-h-11 items-center font-bold text-[#7DFF62] underline underline-offset-4">
+          Invite them
+        </Link>
+      </p>
     </>
   );
 }

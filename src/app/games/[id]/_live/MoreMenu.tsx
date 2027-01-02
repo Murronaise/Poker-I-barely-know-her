@@ -40,7 +40,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { tool: "add", label: "Add player", icon: "late" },
       { tool: "seats", label: "Draw seats", icon: "seat" },
-      { tool: "scan", label: "Code to scan", icon: "codes" },
+      { tool: "scan", label: "Code to follow on a phone", icon: "codes" },
       { tool: "tv", label: "Show on TV", icon: "tv" },
       { tool: "look", label: "Table look", icon: "look" },
       { tool: "fix", label: "Fix a mistake", icon: "fix" },

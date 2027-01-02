@@ -7,7 +7,7 @@ import { ROW, RowWords } from "@/components/vault/Row";
 import PlayerAvatar from "@/components/PlayerAvatar";
 import AchievementBurst from "@/components/AchievementBurst";
 import BadgePopup from "@/components/BadgePopup";
-import { trophyPicture } from "@/components/vault/trophies";
+import { inList, trophyPicture } from "@/components/vault/trophies";
 import { markCelebrated, uncelebrated, unlockKey } from "@/lib/achievement-celebrated";
 import type { HistoricalGame } from "@/lib/historical-games";
 import { newlyEarned, type Achievement, type NewlyEarned } from "@/lib/achievements";
@@ -210,7 +210,7 @@ export function EarnedThatNight({
                 className={ROW}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed file */}
-                <img src={trophyPicture(badge.picture)} alt="" width={56} height={56} loading="lazy" className="-my-1 shrink-0" />
+                <img src={trophyPicture(badge.picture)} alt="" style={inList(badge.picture)} width={56} height={56} loading="lazy" className="-my-1 shrink-0" />
                 <RowWords title={badge.name} detail={player} />
                 <PlayerAvatar name={player} avatarUrl={avatarMap[player]} size={36} festiveHat="none" className="shrink-0 rounded-full" />
               </button>

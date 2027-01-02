@@ -116,7 +116,7 @@ export default function PhoneTable({
         {!p ? (
           <>
             <button type="button" className={middle.pot} onClick={onMoney}>
-              Pot {short(inFor)}
+              Buy-ins {short(inFor)}
             </button>
             <p className={middle.note}>
               {stillIn} of {players.length} still in

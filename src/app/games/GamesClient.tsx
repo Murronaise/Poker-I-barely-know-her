@@ -255,7 +255,7 @@ function Games({ initialGames: games, pointsNights, avatarMap, aliasPairs, settl
             <>
               <h2 className="flex min-h-11 items-center text-[19px] font-bold leading-tight">For the host</h2>
               <button type="button" onClick={() => setAddingOld(true)} className={ROW}>
-                <Brass name="nights" size={27} />
+                <Brass name="oldnight" size={27} />
                 <RowWords title="Add an old night" detail="One you played before the app" />
               </button>
               <Row icon="flask" title="Test games" detail="Practise without changing anything real" href="/admin/test-games" />

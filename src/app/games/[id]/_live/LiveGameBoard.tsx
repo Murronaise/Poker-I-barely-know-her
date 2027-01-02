@@ -1937,7 +1937,7 @@ export default function LiveGameBoard({
           actions={[
             { id: "clock", icon: isRunning ? "break" : expired ? "nextblinds" : "resume", label: isRunning ? "Pause" : expired ? "Next level" : "Start", onClick: toggleTimer },
             { id: "add", icon: "late", label: "Late player", onClick: openAddPlayer, opens: true },
-            { id: "food", icon: "food", label: "Food", onClick: () => openFromMenu("food"), opens: true },
+            { id: "food", icon: "food", label: "Split food", onClick: () => openFromMenu("food"), opens: true },
             { id: "end", icon: "end", label: "End game", onClick: calculateResults, disabled: finalizing, opens: true },
             { id: "more", icon: "more", label: "More", onClick: () => setShowMore(true), opens: true },
           ]}

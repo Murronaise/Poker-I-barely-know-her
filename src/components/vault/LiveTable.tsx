@@ -79,7 +79,7 @@ export default function LiveTable({
             {/* The avatar MUST stay this button's first child (DealAnimation targets it). */}
             <PlayerAvatar name={s.name} avatarUrl={s.avatarUrl} size={seats.length > 8 ? 52 : 62} className={css.face} festiveHat={seats.length > 8 ? "none" : undefined} />
             <span className={css.name}>
-              <b>{s.name}</b>
+              <b data-long={s.name.length > 9 || undefined}>{s.name}</b>
               {s.tag && <small>{s.tag}</small>}
             </span>
           </button>

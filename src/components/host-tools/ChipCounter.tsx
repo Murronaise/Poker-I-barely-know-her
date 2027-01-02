@@ -289,7 +289,7 @@ export default function ChipCounter({
                 aria-pressed={on}
                 aria-label={`${p.name}, ${done ? "counted" : "not counted yet"}`}
                 onClick={() => setPicked(p.name)}
-                className="flex w-[4.25rem] flex-col items-center gap-1 rounded-xl py-1"
+                className="flex w-[5.3rem] flex-col items-center gap-1 rounded-xl py-1"
               >
                 <span className="relative">
                   <PlayerAvatar

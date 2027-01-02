@@ -24,7 +24,7 @@ export default function SetupTable({ players, avatarMap, onTakeOut }: { players:
             style={{ left: `calc(${seats[i].x} * var(--u))`, top: `calc(${seats[i].y} * var(--u) - ${size / 2}px)` }}
           >
             <PlayerAvatar name={player} avatarUrl={avatarMap[player]} size={size} className={css.face} />
-            <span>{player}</span>
+            <span data-long={player.length > 9 || undefined}>{player}</span>
           </button>
         ))}
         <div className={css.middle}>

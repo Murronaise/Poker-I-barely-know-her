@@ -386,6 +386,12 @@ export default function CreateGamePage() {
     pickByHand(
       selectedPlayers.includes(player) ? selectedPlayers.filter((p) => p !== player) : [...selectedPlayers, player],
     );
+  /** A tap on a face at the table. It's easy to do by accident, so it can be put back where it was. */
+  const takeOut = (player: string) => {
+    const before = selectedPlayers;
+    togglePlayer(player);
+    toast(`${player} taken out`, { id: "taken-out", action: { label: "Undo", onClick: () => pickByHand(before) } });
+  };
   const selectAll = () => pickByHand(availablePlayers);
   const clearAll = () => pickByHand([]);
 
@@ -592,7 +598,7 @@ export default function CreateGamePage() {
 
         <PlayingFor choices={choices} stakes={stakes} onStakes={setStakes} />
 
-        <SetupTable players={selectedPlayers} avatarMap={avatarMap} onTakeOut={togglePlayer} />
+        <SetupTable players={selectedPlayers} avatarMap={avatarMap} onTakeOut={takeOut} />
 
         <div className="px-5 pb-5">
           <button

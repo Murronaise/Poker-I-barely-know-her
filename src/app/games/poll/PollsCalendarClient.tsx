@@ -891,8 +891,8 @@ export default function PollsCalendarClient({ quorum }: { quorum: number }) {
         {posterBusy && <Loader2 size={17} className="shrink-0 animate-spin" aria-hidden="true" />}
       </button>
       <button type="button" className={`${ROW} disabled:opacity-50`} onClick={() => void sendPushReminder()} disabled={pushBusy}>
-        <Brass name="bell" size={27} />
-        <RowWords title="Send push reminder" detail="An alert to everyone who hasn't voted" />
+        <Brass name="alert" size={27} />
+        <RowWords title="Send a phone alert" detail="An alert to everyone who hasn't voted" />
         {pushBusy && <Loader2 size={17} className="shrink-0 animate-spin" aria-hidden="true" />}
       </button>
     </>

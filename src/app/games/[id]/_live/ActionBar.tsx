@@ -19,7 +19,7 @@ export default function ActionBar({ actions, children }: { actions: Action[]; /*
             onClick={a.onClick}
             disabled={a.disabled}
             aria-haspopup={a.opens ? "dialog" : undefined}
-            className="flex min-h-[62px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[14px] font-semibold leading-tight text-white transition-colors active:bg-white/10 disabled:opacity-50 max-[359px]:text-[13px]"
+            className="flex min-h-[62px] min-w-0 flex-auto flex-col items-center justify-center gap-1 rounded-xl text-[14px] font-semibold leading-tight text-white transition-colors active:bg-white/10 disabled:opacity-50 max-[359px]:text-[13px]"
           >
             <Brass name={a.icon} size={30} />
             <span className="whitespace-nowrap">{a.label}</span>

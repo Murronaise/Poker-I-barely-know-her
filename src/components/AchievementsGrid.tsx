@@ -9,7 +9,7 @@ import { AnimatePresence } from "framer-motion";
 import BadgePopup from "@/components/BadgePopup";
 import { ROW } from "@/components/vault/Row";
 import { WORDS } from "@/components/vault/kit";
-import { trophyPicture } from "@/components/vault/trophies";
+import { inList, trophyPicture } from "@/components/vault/trophies";
 import {
   achievementHolders,
   cabinetOrder,
@@ -84,7 +84,7 @@ export default function AchievementsGrid({
             <li key={b.id}>
               <button type="button" onClick={() => setOpen(b)} className={ROW}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed file */}
-                <img src={trophyPicture(b.picture)} alt="" width={52} height={52} loading="lazy" className="shrink-0 brightness-[0.6] saturate-50" />
+                <img src={trophyPicture(b.picture)} alt="" style={inList(b.picture)} width={52} height={52} loading="lazy" className="shrink-0 brightness-[0.6] saturate-50" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[17px] font-bold leading-tight">{b.name}</span>
                   <span className="mt-0.5 block text-[14.5px] leading-snug text-[#C9C4B8]">{b.description}</span>
