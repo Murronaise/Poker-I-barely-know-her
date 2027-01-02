@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.229",
+    date: "January 2, 2027",
+    summary: "Cards show you they turn",
+    items: [
+      { type: "improvement", category: "Players", text: "Your card, and everybody else's, rocks from side to side once when you open the page, so you can see it turns" },
+    ],
+  },
+  {
     version: "2.12.228",
     date: "January 2, 2027",
     summary: "Doors that open, trophies that turn",

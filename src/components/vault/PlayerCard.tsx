@@ -3,9 +3,18 @@
 // A player's card: their photo with what they've won, and their figures on the back. Drag it sideways to
 // tilt it, tap it to turn it over.
 
-import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import TallPhoto from "./TallPhoto";
+import { wobble } from "./wobble";
 import css from "./card.module.css";
+
+const lean = (card: HTMLElement | null, x: number, y: number) => {
+  const s = card?.style;
+  s?.setProperty("--ry", `${x * 32}deg`);
+  s?.setProperty("--rx", `${-y * 22}deg`);
+  s?.setProperty("--gx", `${50 + x * 60}%`);
+  s?.setProperty("--gy", `${50 + y * 60}%`);
+};
 
 export default function PlayerCard({
   name,
@@ -30,13 +39,16 @@ export default function PlayerCard({
   const from = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const [over, setOver] = useState(false);
 
-  const lean = (x: number, y: number) => {
-    const s = card.current?.style;
-    s?.setProperty("--ry", `${x * 32}deg`);
-    s?.setProperty("--rx", `${-y * 22}deg`);
-    s?.setProperty("--gx", `${50 + x * 60}%`);
-    s?.setProperty("--gy", `${50 + y * 60}%`);
-  };
+  const still = useRef<() => void>(undefined);
+  const turns = back !== undefined;
+
+  useEffect(() => {
+    const el = card.current;
+    if (!turns || !el) return;
+    still.current = wobble(el, (x) => lean(el, x * 0.7, 0));
+    return () => still.current?.();
+  }, [turns, name]);
+
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const f = from.current;
     if (!f) return;
@@ -45,17 +57,15 @@ export default function PlayerCard({
     if (!f.moved) return;
     e.currentTarget.dataset.held = "";
     const part = (v: number) => Math.max(-1, Math.min(1, v));
-    lean(part((e.clientX - f.x) / box.width), part((e.clientY - f.y) / box.height));
+    lean(card.current, part((e.clientX - f.x) / box.width), part((e.clientY - f.y) / box.height));
   };
   const letGo = (e: PointerEvent<HTMLDivElement>, tapped: boolean) => {
     const f = from.current;
     from.current = null;
     delete e.currentTarget.dataset.held;
-    lean(0, 0);
+    lean(card.current, 0, 0);
     if (f && tapped && !f.moved) setOver((v) => !v);
   };
-  const turns = back !== undefined;
-
   // A word too long for the card is written smaller, so it's never broken in two.
   const letters = Math.max(...name.split(/[\s-]+/).map((w) => w.length));
   const long = letters > 10 ? { fontSize: `calc(${(330 / letters).toFixed(1)} * var(--u))` } : undefined;
@@ -73,6 +83,7 @@ export default function PlayerCard({
             "aria-pressed": over,
             "aria-label": "The card. Press to turn it over",
             onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
+              still.current?.();
               from.current = { x: e.clientX, y: e.clientY, moved: false };
               e.currentTarget.setPointerCapture(e.pointerId);
             },
@@ -82,6 +93,7 @@ export default function PlayerCard({
             onKeyDown: (e: React.KeyboardEvent) => {
               if (e.key !== "Enter" && e.key !== " ") return;
               e.preventDefault();
+              still.current?.();
               setOver((v) => !v);
             },
           })}

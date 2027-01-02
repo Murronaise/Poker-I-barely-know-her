@@ -2,10 +2,11 @@
 
 // Your metal card. Drag to tilt it, tap to turn it over and see how people pay you.
 
-import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import Link from "@/lib/groups/nav";
 import { Brass } from "@/components/icons";
 import { optimizedAvatarSrc } from "@/components/PlayerAvatar";
+import { wobble } from "@/components/vault/wobble";
 import { formatMoneyPence } from "@/lib/money";
 import css from "./me.module.css";
 
@@ -17,6 +18,11 @@ const Logo = () => (
     <path className="fill-[#7DFF62] stroke-none" d="M50 32c-5 8-15 12-15 21 0 9 10 10 13 5-1 5-3 8-5 10h14c-2-2-4-5-5-10 3 5 13 4 13-5 0-9-10-13-15-21z" />
   </svg>
 );
+
+const tilt = (card: HTMLElement | null, x: number, y: number) => {
+  card?.style.setProperty("--ry", `${x}deg`);
+  card?.style.setProperty("--rx", `${y}deg`);
+};
 
 export default function MeCard({ name, avatarUrl, memberSince, photoHref, year, monzo, paypal }: {
   name: string;
@@ -33,10 +39,14 @@ export default function MeCard({ name, avatarUrl, memberSince, photoHref, year, 
   const from = useRef<{ x: number; y: number } | null>(null);
   const moved = useRef(false);
 
-  const tilt = (x: number, y: number) => {
-    card.current?.style.setProperty("--ry", `${x}deg`);
-    card.current?.style.setProperty("--rx", `${y}deg`);
-  };
+  const still = useRef<() => void>(undefined);
+
+  useEffect(() => {
+    const el = card.current!;
+    still.current = wobble(el, (x) => tilt(el, x * 20, 0));
+    return () => still.current?.();
+  }, []);
+
   const onMove = (e: PointerEvent) => {
     if (!from.current) return;
     const x = e.clientX - from.current.x;
@@ -44,12 +54,12 @@ export default function MeCard({ name, avatarUrl, memberSince, photoHref, year, 
     if (Math.hypot(x, y) > 6) moved.current = true;
     if (!moved.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     card.current?.setAttribute("data-held", "");
-    tilt(Math.max(-28, Math.min(28, x / 4)), Math.max(-18, Math.min(18, -y / 4)));
+    tilt(card.current, Math.max(-28, Math.min(28, x / 4)), Math.max(-18, Math.min(18, -y / 4)));
   };
   const letGo = () => {
     from.current = null;
     card.current?.removeAttribute("data-held");
-    tilt(0, 0);
+    tilt(card.current, 0, 0);
   };
   const big = (words: string, most: number) => ({ fontSize: `calc(${Math.min(most, Math.floor(262 / Math.max(1, words.length)))} * var(--u))` }) as CSSProperties;
 
@@ -67,11 +77,11 @@ export default function MeCard({ name, avatarUrl, memberSince, photoHref, year, 
             data-over={over || undefined}
             aria-pressed={over}
             aria-label={over ? "Your card, turned over. Tap to turn it back" : "Your card. Tap to see how people pay you"}
-            onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY }; moved.current = false; e.currentTarget.setPointerCapture(e.pointerId); }}
+            onPointerDown={(e) => { still.current?.(); from.current = { x: e.clientX, y: e.clientY }; moved.current = false; e.currentTarget.setPointerCapture(e.pointerId); }}
             onPointerMove={onMove}
             onPointerUp={letGo}
             onPointerCancel={letGo}
-            onClick={() => { if (!moved.current) setOver((o) => !o); moved.current = false; }}
+            onClick={() => { still.current?.(); if (!moved.current) setOver((o) => !o); moved.current = false; }}
           >
             <span className={css.side}>
               {avatarUrl ? (
