@@ -1,16 +1,17 @@
 "use client";
 
 // The boards on the Leaderboards page. They all arrive together, so changing
-// board never waits for the server: pick one from the list, swipe the places
-// sideways, or use the two arrows. A finger on the object only turns it. Seasons still come from the server.
+// board never waits for the server: pick one from the list, swipe sideways, or
+// use the two arrows. Tap the trophy to see it full screen. Seasons still come
+// from the server.
 // The address keeps up, so a board can be shared or reloaded, but Back leaves
 // the page rather than going through everything you looked at.
 
 import Link, { useRouter } from "@/lib/groups/nav";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
-import { Brass, ChevronLeft, ChevronRight } from "@/components/icons";
+import { Brass, ChevronLeft, ChevronRight, Maximize2 } from "@/components/icons";
 import BackLink from "@/components/BackLink";
 import EdgeFadeRow from "@/components/EdgeFadeRow";
 import StandingsReplayButton from "@/components/StandingsReplay";
@@ -25,6 +26,7 @@ import { MIN_NIGHTS_FOR_CHAMPION, type SeasonResult } from "@/lib/seasons";
 import type { ReplayNight } from "@/lib/standings-replay";
 import AllBoards from "./AllBoards";
 import Places, { boardPlaces, seasonPlaces } from "./Places";
+import TrophyFull from "./TrophyFull";
 
 /** The board you land on. */
 const RICH_LIST = "overall-leader";
@@ -73,6 +75,7 @@ function FlipBoard({ boards, season, seasons, aliasPairs, avatarMap, taglineMap,
   // Which side the next board comes in from: 1 from the right, -1 from the left, 0 on arrival.
   const [from, setFrom] = useState(0);
   const [listing, setListing] = useState(false);
+  const [full, setFull] = useState(false);
   const [waiting, startWaiting] = useTransition();
   const [seasonShown, showSeason] = useOptimistic(seasonId);
   const top = useRef<HTMLDivElement>(null);
@@ -100,9 +103,11 @@ function FlipBoard({ boards, season, seasons, aliasPairs, avatarMap, taglineMap,
     if (sideways(info) && (Math.abs(info.offset.x) > 70 || Math.abs(info.velocity.x) > 450)) turn(info.offset.x < 0 ? 1 : -1);
   };
 
+  const line = `${board.subtitle}${season ? ` ${label} only.` : ""}`;
   const places = isRichList && season ? seasonPlaces(season) : boardPlaces(board.rows);
   const beside = (step: 1 | -1) => (
     <button
+      key={boards[around(step)].slug}
       type="button"
       tabIndex={-1}
       aria-hidden="true"
@@ -122,11 +127,6 @@ function FlipBoard({ boards, season, seasons, aliasPairs, avatarMap, taglineMap,
   return (
     <div className="relative mx-auto flex w-full max-w-[520px] flex-1 flex-col">
       <div ref={top} className="absolute inset-x-0 -top-16 md:top-0" />
-      <TrophyStage src={onStand(board.slug)} tall>
-        {beside(-1)}
-        {beside(1)}
-      </TrophyStage>
-
       <motion.div
         onPan={(_, info) => {
           if (sideways(info)) swiped.current = true;
@@ -134,15 +134,25 @@ function FlipBoard({ boards, season, seasons, aliasPairs, avatarMap, taglineMap,
         onPanEnd={letGo}
         // A swipe that ends on a player isn't a tap on them.
         onClickCapture={(e) => swiped.current && (e.preventDefault(), e.stopPropagation())}
+        style={{ "--from": reduceMotion ? 0 : `${from * 90}px` } as CSSProperties}
         className="[touch-action:pan-y]"
       >
+        <TrophyStage src={onStand(board.slug)} tall fixed>
+          {beside(-1)}
+          {beside(1)}
+          <button key={`${board.slug} full`} type="button" onClick={() => setFull(true)} aria-label={`See the ${board.title} trophy full screen`} className="absolute inset-y-0 left-[24.4%] w-[51.2%] cursor-zoom-in">
+            <span className="absolute bottom-3 right-0 grid size-9 place-items-center rounded-full bg-black/60 text-[#E8C98F] shadow-[inset_0_0_0_1px_rgba(232,201,143,0.5)]">
+              <Maximize2 size={17} aria-hidden="true" />
+            </span>
+          </button>
+        </TrophyStage>
+
         <div className="flex items-start px-2 pt-2 text-center">
           {arrow(-1)}
           <div className="min-w-0 flex-1" aria-live="polite">
             <h2 className="text-[26px] font-bold leading-tight text-balance">{board.title}</h2>
             <p className="mt-1 text-[15px] leading-snug text-[#C9C4B8] text-pretty">
-              {board.subtitle}
-              {season ? ` ${label} only.` : ""}
+              {line}
             </p>
           </div>
           {arrow(1)}
@@ -225,6 +235,8 @@ function FlipBoard({ boards, season, seasons, aliasPairs, avatarMap, taglineMap,
         </nav>
         {isRichList && <StandingsReplayButton nights={nights} label={label} avatarMap={avatarMap} />}
       </div>
+
+      {full && <TrophyFull src={onStand(board.slug)} title={board.title} line={line} onClose={() => setFull(false)} />}
 
       {listing && (
         <AllBoards

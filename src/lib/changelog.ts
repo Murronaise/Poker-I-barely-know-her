@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.232",
+    date: "January 2, 2027",
+    summary: "Swipe through the trophies, and tap one to see it big",
+    items: [
+      { type: "improvement", category: "Leaderboards", text: "Swipe anywhere, trophy included, to go to the next board. Tap the trophy to see it full screen, and drag it there to turn it round" },
+    ],
+  },
+  {
     version: "2.12.231",
     date: "January 2, 2027",
     summary: "Leaderboards stays put when you drag",

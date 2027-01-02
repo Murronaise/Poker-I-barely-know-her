@@ -3,8 +3,20 @@
 .stage { --u: calc(100cqw / 390); position: relative; height: calc(226 * var(--u)); overflow: hidden; touch-action: pan-y; cursor: grab; background: #070909 url(/vault/stage.webp) 0 100% / 100% auto no-repeat; }
 .stage[data-tall] { height: calc(284 * var(--u)); }
 /* Each object was photographed on this stand, so its edges fade into it. */
-.stage > img, .stage > canvas { position: absolute; left: calc(95 * var(--u)); bottom: 0; width: calc(200 * var(--u)); height: calc(226 * var(--u)); -webkit-mask: linear-gradient(90deg, #0000, #000 7% 93%, #0000); mask: linear-gradient(90deg, #0000, #000 7% 93%, #0000); animation: on-show 0.3s ease-out both; }
+.stage > img, .stage > canvas { position: absolute; left: calc(95 * var(--u)); bottom: 0; width: calc(200 * var(--u)); height: calc(226 * var(--u)); -webkit-mask: linear-gradient(90deg, #0000, #000 7% 93%, #0000); mask: linear-gradient(90deg, #0000, #000 7% 93%, #0000); animation: on-show 0.3s ease-out both, slide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .stage[data-tall] > img, .stage[data-tall] > canvas { -webkit-mask-image: linear-gradient(90deg, #0000, #000 7% 93%, #0000), linear-gradient(#0000, #000 9%); mask-image: linear-gradient(90deg, #0000, #000 7% 93%, #0000), linear-gradient(#0000, #000 9%); -webkit-mask-composite: source-in; mask-composite: intersect; }
-.stage > canvas { animation: none; opacity: 0; pointer-events: none; }
+.stage > canvas { animation: slide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; opacity: 0; pointer-events: none; }
 .stage > canvas[data-on] { opacity: 1; }
 @keyframes on-show { from { opacity: 0; } }
+/* Swiped to: it comes in from the side --from says. */
+.stage[data-fixed] { cursor: default; }
+.stage[data-fixed] > button { animation: slide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes slide { from { translate: var(--from, 0) 0; } }
+/* The same stand, close up. */
+.stage[data-full] { --u: min(100cqw / 215, 58dvh / 262); width: min(100%, 390 * var(--u)); height: calc(262 * var(--u)); margin: auto; background-position: 50% 100%; background-size: calc(390 * var(--u)) auto; -webkit-mask: linear-gradient(#0000, #000 22%); mask: linear-gradient(#0000, #000 22%); }
+.stage[data-full] > img, .stage[data-full] > canvas { left: calc(50% - 100 * var(--u)); }
+.stage[data-full] { animation: closer 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: 50% 80%; }
+@media (min-width: 521px) { .stage[data-full] { -webkit-mask: linear-gradient(#0000, #000 22%), linear-gradient(90deg, #0000, #000 16% 84%, #0000); mask: linear-gradient(#0000, #000 22%), linear-gradient(90deg, #0000, #000 16% 84%, #0000); -webkit-mask-composite: source-in; mask-composite: intersect; } }
+@media (max-height: 480px) { .stage[data-full] { --u: calc(48dvh / 262); } }
+@keyframes closer { from { scale: 0.55; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .stage[data-full], .stage[data-fixed] > button, .stage > canvas { animation: none; } .stage > img { animation: on-show 0.3s ease-out both; } }

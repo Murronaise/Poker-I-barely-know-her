@@ -15,10 +15,10 @@ const MOVES = 6;
 const at = (i: number) => [(i % 12) % 4, Math.floor((i % 12) / 4)] as const;
 
 /**
- * Puts a turning trophy on the canvas. It goes round once by itself, then waits for a finger on `stand`.
+ * Puts a turning trophy on the canvas. It goes round once by itself, then waits for a finger on `stand`, if there is one.
  * `ready` is called once there's a picture to show. Returns how to put it away.
  */
-export function turntable(cv: HTMLCanvasElement, stand: HTMLElement, name: string, calm: boolean, ready: () => void): () => void {
+export function turntable(cv: HTMLCanvasElement, stand: HTMLElement | null, name: string, calm: boolean, ready: () => void): () => void {
   const off = new AbortController();
   const listen = { signal: off.signal };
   // Before asking for the chip: it draws to the size the canvas is then.
@@ -138,17 +138,17 @@ export function turntable(cv: HTMLCanvasElement, stand: HTMLElement, name: strin
   };
 
   let x0 = 0, from = 0, lastX = 0, lastT = 0;
-  stand.addEventListener("pointerdown", (e) => {
+  stand?.addEventListener("pointerdown", (e) => {
     if (e.button || (e.target as Element).closest("button,a")) return;
     x0 = lastX = e.clientX;
     from = goal;
     lastT = e.timeStamp;
     speed = 0;
     held = true;
-    stand.setPointerCapture(e.pointerId);
+    stand!.setPointerCapture(e.pointerId);
     go();
   }, listen);
-  stand.addEventListener("pointermove", (e) => {
+  stand?.addEventListener("pointermove", (e) => {
     if (!held) return;
     const dt = Math.max(1, e.timeStamp - lastT);
     speed = speed * 0.5 + (0.5 * (e.clientX - lastX) * 0.95) / dt;
@@ -162,8 +162,8 @@ export function turntable(cv: HTMLCanvasElement, stand: HTMLElement, name: strin
     if (calm || e.timeStamp - lastT > 90) speed = 0;
     go();
   };
-  stand.addEventListener("pointerup", letGo, listen);
-  stand.addEventListener("pointercancel", letGo, listen);
+  stand?.addEventListener("pointerup", letGo, listen);
+  stand?.addEventListener("pointercancel", letGo, listen);
   cv.addEventListener("webglcontextlost", (e) => e.preventDefault(), listen);
   cv.addEventListener("webglcontextrestored", () => { start(); draw(); }, listen);
 
