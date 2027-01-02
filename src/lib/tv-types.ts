@@ -54,6 +54,8 @@ export type TvGame = {
   lasts: string;
   /** "£325" */
   pot: string;
+  /** What goes under it: "in the pot", "in prizes", "chips in play". */
+  potIs: string;
   /** In the host's own order, which doesn't change as people go out. */
   players: TvPlayer[];
 };
@@ -62,14 +64,16 @@ export type TvGame = {
 export type TvNext = {
   show: "next";
   look: TvLook;
-  /** Small print on the cloth: "NEXT GAME". */
+  /** Over the clock: "Next game". */
   label: string;
-  /** The big word: "TONIGHT", "TOMORROW", "FRIDAY". */
+  /** The big word: "Tonight", "Tomorrow", "Friday". */
   word: string;
   /** Under it: "8 January, 7:30pm. 6 in." */
   line: string;
   /** Who's in. */
   people: TvPerson[];
+  /** When it starts, "19:30", once the night's locked in. The clock shows it. */
+  starts?: string;
   /** There's a game tonight, so a table could open any minute. */
   tonight: boolean;
 };
@@ -82,7 +86,7 @@ export type TvWinner = {
   look: TvLook;
   /** One person, or more if they tied. */
   winners: TvPerson[];
-  /** "TONY TAKES IT" */
+  /** "Tony won the night" */
   title: string;
   /** "+£140" */
   money: string;

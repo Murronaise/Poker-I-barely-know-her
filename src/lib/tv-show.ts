@@ -19,6 +19,7 @@ import { cardsOf, clothOf, parseTableLook, startingLook, type TableLook } from "
 import type { TvGame, TvLook, TvNext, TvPerson, TvPlayer, TvShow, TvWinner } from "./tv-types";
 import { placings, type PointsNight } from "./points-night";
 import { cupMoney, parseTournament, prizePool } from "./tournament";
+import { wonWords } from "./winner-words";
 import { pointsNightSavedSince, savedPointsNightIds } from "./points-nights-db";
 
 const HOUR = 3_600_000;
@@ -179,16 +180,9 @@ export function gameFromRow(row: LiveRow, avatars: Avatars, now: Date): TvGame |
     next,
     lasts: lastsText(Math.max(1, Math.round(length / 60))),
     pot: cup ? cupMoney(prizePool(cup, players.map((p) => p.name))) : words(pot / 100),
+    potIs: points ? "chips in play" : cup ? "in prizes" : "in the pot",
     players,
   };
-}
-
-const WAYS = ["THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN"];
-
-function winnersTitle(names: string[]): string {
-  const [first, second] = names.map((name) => name.toLocaleUpperCase("en-GB"));
-  if (names.length === 1) return `${first} TAKES IT`;
-  return names.length === 2 ? `${first} & ${second} SPLIT IT` : `A ${WAYS[names.length - 3] ?? names.length}-WAY SPLIT`;
 }
 
 /** The result of a points night. */
@@ -202,7 +196,7 @@ export function winnerFromPoints(night: PointsNight, avatars: Avatars): TvWinner
     id: night.id,
     look: { cloth: "purple", cards: "neon" },
     winners: top.map(person),
-    title: winnersTitle(top.map((p) => p.name)),
+    title: wonWords(top.map((p) => p.name)),
     // A guest has no points, so it's their chips.
     money: points === null ? `${chipCount(top[0].chips)} chips` : `${points} points${top.length > 1 ? " each" : ""}`,
     others: placed.filter((p) => p.place > 1).map(person),
@@ -225,7 +219,7 @@ export function winnerFromGame(game: HistoricalGame, avatars: Avatars, now: Date
     id: game.id,
     look: lookOf(startingLook(now, null)),
     winners: top.map((w) => person(w.name)),
-    title: winnersTitle(top.map((w) => w.name)),
+    title: wonWords(top.map((w) => w.name)),
     money: top.length === 1 ? won : `${won} each`,
     others: everyone.filter((p) => !names.has(p.name)).map((p) => person(p.name)),
   };
@@ -238,9 +232,9 @@ const sayDate = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
 
 function dayWord(iso: string, today: string): string {
-  if (iso === today) return "TONIGHT";
-  if (dayBefore(iso) === today) return "TOMORROW";
-  return sayDate(iso, { weekday: "long" }).toUpperCase();
+  if (iso === today) return "Tonight";
+  if (dayBefore(iso) === today) return "Tomorrow";
+  return sayDate(iso, { weekday: "long" });
 }
 
 /** The next night as the TV words it. `lateNight` = last night's locked-in game may still be coming. */
@@ -257,25 +251,27 @@ export function nextFromNight(next: NextGame, today: string, now: Date, lateNigh
     word,
     line,
     people: voters.map((v) => ({ name: v.name, photo: photoSrc(v.avatarUrl) })),
+    ...(next?.kind === "confirmed" && /^\d\d:\d\d/.test(next.startTime ?? "") ? { starts: next.startTime.slice(0, 5) } : {}),
     tonight: lateNight || (next?.kind === "confirmed" && next.dateIso === today),
   });
   const longDate = (iso: string) => sayDate(iso, { day: "numeric", month: "long" });
 
-  if (!next) return card("NEXT GAME", "SOON", "No nights picked yet.");
+  if (!next) return card("Next game", "Soon", "No nights picked yet.");
 
   if (next.kind === "confirmed") {
     const date = next.dateIso === today ? "" : longDate(next.dateIso);
     const when = [date, formatStartTime(next.startTime)].filter(Boolean).join(", ");
-    const who = next.yes > 0 ? `${next.yes} in.` : "Nobody in yet.";
-    return card("NEXT GAME", dayWord(next.dateIso, today), when ? `${when}. ${who}` : who, next.voters);
+    // How many are in is over their faces, so it's only said here when nobody is.
+    const who = next.yes > 0 ? "" : "Nobody in yet.";
+    return card("Next game", dayWord(next.dateIso, today), when && who ? `${when}. ${who}` : when || who, next.voters);
   }
 
   const leader = next.leader;
   if (leader && leader.nights.length === 1 && leader.yes > 0) {
     const iso = leader.nights[0].game_date;
-    return card("LOOKING LIKELY", dayWord(iso, today), `${longDate(iso)}. ${leader.yes} in so far.`, leader.voters);
+    return card("Looking likely", dayWord(iso, today), longDate(iso), leader.voters);
   }
-  return card("NEXT GAME", "YOU IN?", "Vote for a night in the app.", leader?.voters);
+  return card("Next game", "You in?", "Vote for a night in the app.", leader?.voters);
 }
 
 const ukHour = (now: Date) =>

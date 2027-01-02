@@ -1,5 +1,5 @@
-/* Share to TV, the big moments: a new game, someone out, the blinds, the winner. The timings are the approved film's, held
- * a little longer so there's time to look up. Old-style script, like the rest.
+/* Share to TV, the big moments: a new game, someone out, the blinds, the winner. They're held
+ * long enough for the table to look up. Old-style script, like the rest.
  *
  *   PokerTVMoments.play(screen, moment, live, done)
  *
@@ -23,7 +23,7 @@
       img.onload = img.onerror = one;
       img.src = url;
     });
-    ["600 20px PokerTV", "900 20px PokerTV", "20px 'PokerTV Ultra'"].forEach(function (font) {
+    ["600 20px PokerTV", "700 20px PokerTV"].forEach(function (font) {
       if (!document.fonts || !document.fonts.load) return;
       waiting++;
       document.fonts.load(font).then(one, one);
@@ -32,8 +32,8 @@
     one();
   }
 
-  /** "ANN’S OUT", but "JAMES IS OUT". */
-  function isOut(name) { return name.toUpperCase() + (/s$/i.test(name) ? " IS OUT" : "\u2019S OUT"); }
+  /** "Ann’s out", but "James is out". */
+  function isOut(name) { return name + (/s$/i.test(name) ? " is out" : "\u2019s out"); }
   /** The game as it is by now. If it's finished in the meantime, what comes next lays the table itself. */
   function backToGame(s, live, how) {
     var now = live();
@@ -41,62 +41,50 @@
     return function () { backToGame(s, live); };
   }
 
-  /** Someone's gone. Their card comes forward and gets stamped, then turns over and joins the pile. */
+  /** Someone's gone. Their photo comes out in front of the clock, goes dark and says so, then goes back to their seat. */
   function gone(s, m, live) {
-    var cash = m.play === "left", took = m.who.took, w = 392, card, mark, stamped;
-    // See-through over a photo, but not on a plain card, where the spade would show behind the letters.
-    var pad = m.who.photo ? "" : "0.94";
+    var cash = m.play === "left", took = m.who.took, W = 440, H = 530, X = tv.MID, Y = 434, card, from, before = { name: m.who.name, photo: m.who.photo, star: m.who.star, money: m.who.money, is: "in" };
 
     function left() {
       var last = m.game.players.filter(function (p) { return p.is === "in"; })[0];
-      return m.left === 1 ? "only " + last.name + " left" : m.left + " left";
+      return m.left === 1 ? "Only " + last.name + " left" : m.left + " left";
     }
     function say() {
       var now = live(), them, name = m.who.name;
       // It might be put right while it's up.
       if (cash && now.show.players) {
         them = now.show.players.filter(function (p) { return p.name === name && p.took; })[0];
-        if (them && them.took !== took) { took = mark.textContent = them.took; mark.style.fontSize = tv.stampSize(w, took) + "px"; }
+        if (them) took = them.took;
       }
-      s.say("gone" + m.key, [tv.mmss(Math.ceil(now.left / 1000)) + " LEFT", "", m.game.blinds.join(" / ")], [
-        tv.giant("title", cash ? name.toUpperCase() + " CASHES OUT" : isOut(name), 700, 250),
-        tv.under("line", cash ? "with " + took + ". " + left().replace(/^o/, "O") : left(), 930, 76)
-      ], 200);
+      s.say("gone" + m.key, { level: tv.mmss(Math.ceil(now.left / 1000)) + " left", big: cash ? name + " cashes out" : isOut(name), small: cash ? "with " + took + ". " + left() : left() });
     }
 
-    s.ready(cash ? "black" : "red");
-    s.bring("gone" + m.key, function (f) {
-      card = s.card(f.el, m.who, tv.loose(w));
-      s.backed(card);
-      if (cash) stamped = tv.stamp(w, took, "#ffcf52", "rgba(24,14,0," + (pad || 0.62) + ")");
-      else stamped = tv.stamp(w, "OUT", "#ff2a40", "rgba(10,2,4," + (pad || 0.55) + ")");
-      mark = tv.add(card.front, stamped, cash ? took : "OUT");
-      s.move(mark, "rotate(-14deg) scale(2)", 0);
-      s.put(card, 960, -700, w, 12);
-      f.leave = function () { return 360; };
-    });
-
     return {
-      wait: 200,
+      wait: 100,
       steps: [
         [0, function () {
-          s.people(m.game.players, s.aside(m.key), { ms: 450 });
-          s.room(cash ? "black" : "red", 0.6, 250);
-          s.shine(1, cash ? "gold" : "out");
-          s.put(card, 960, 38, w, -4, 500, "pop", 50);
+          tv.table(s, m.game);
+          from = s.seat(m.key);
+          s.dim(true);
+          s.shine(1, cash ? m.game.look.cloth : "out");
+          s.bring("gone" + m.key, function (f) { card = s.tile(f.el, before, W, H); });
+          s.put(card, from.x, from.y, from.w / W, 0, null, 0, 1);
+          tv.takeIn(card.el);
+          s.leave(m.key);
+          s.put(card, X, Y, 1, 550, "pop", 30);
           say();
           return say;
         }],
-        [700, function () { s.move(mark, "rotate(-14deg) scale(1)", 1, 160, "even"); }],
-        [4000, function () { s.turn(card, true, 400); }],
-        [4400, function () { s.stand(card, s.landing(), 600, "io"); }],
-        [4650, function () {
-          if (!live().more) return backToGame(s, live, { land: m.key, landing: 360 });
-          // Straight on to the next one, so the clock doesn't flash up in between and give them away.
-          s.people(m.game.players, s.aside(null), { land: m.key, landing: 360 });
+        [900, function () { s.tell(card, { name: m.who.name, photo: m.who.photo, is: m.play, took: took }); }],
+        [4000, function () { s.put(card, from.x, from.y, from.w / W, 600, "io"); }],
+        [4600, function () {
+          s.leave(null);
           s.clear();
+          // Straight on to the next one, so the clock doesn't come back in between and give them away.
+          if (live().more) return;
+          return backToGame(s, live);
         }],
-        [5350, null]
+        [5200, null]
       ]
     };
   }
@@ -110,10 +98,12 @@
         [0, function () {
           s.clear();
           s.lay(g.look);
-          s.room(g.look.cloth, 0.7, 500);
-          s.people(g.players, s.seats);
-          s.shine(1, g.look.cloth, 700);
-          s.say("deal" + g.id, [], [tv.giant("one", "SHUFFLE UP", 612, 240), tv.giant("two", "AND DEAL", 826, 240)], 250);
+          s.stand(true, 1);
+          s.time("");
+          s.dim(true);
+          tv.table(s, g, 300);
+          s.shine(1, g.look.cloth);
+          s.say("deal" + g.id, { level: "New game", giant: ["Shuffle up", "and deal"], big: g.blinds.join(" / "), small: "first blinds, " + g.lasts });
         }],
         [3200, function () { return backToGame(s, live); }],
         [3700, null]
@@ -128,66 +118,45 @@
       wait: 50,
       steps: [
         [0, function () {
-          s.room(g.look.cloth, 1, 150);
-          s.shine(1, g.look.cloth, 700);
-          s.say("up" + g.level, ["BLINDS UP"], [tv.giant("blinds", g.blinds.join(" / "), 620, 330, tv.GOLD), tv.under("lasts", g.lasts, 944, 68, tv.CREAM)]);
+          s.dim(true);
+          s.shine(1, g.look.cloth);
+          s.blink(3);
+          s.say("up" + g.level, { level: "Blinds up", giant: [g.blinds.join(" / ")], ink: tv.BRASS, big: "Level " + g.level, small: g.lasts + (g.next ? ", then " + g.next : ", the last blinds") });
         }],
-        [500, function () { s.room(g.look.cloth, 0.7, 1200, "io"); }],
-        [3400, function () { return backToGame(s, live); }],
-        [3900, null]
+        [3900, function () { return backToGame(s, live); }],
+        [4400, null]
       ]
     };
   }
 
   /** Somebody's night. This one stays up: nothing changes when it's over. */
-  function winner(s, m) {
-    var w = m.winner;
+  function winner(s, m) { return { wait: 100, steps: [[0, function () { tv.show(s, m.winner, 0); }], [1600, null]] }; }
+
+  /** A host's just tapped the five cards: they're swept away, the clock comes forward and up come the faces. */
+  function connected(s, m, live) {
     return {
-      wait: 250,
+      wait: 0,
       steps: [
-        [0, function () {
-          tv.show(s, w, 0, { fill: 700, words: 500 });
-          var f = s.bring(), money = s.say("winner" + w.id + w.title + w.money, [], tv.winnerWords(w)).money.el, last = 250 * (f.cards.length - 1);
-          f.cards.forEach(function (c) { s.put(c, c.x, -720, c.kind.w, c.lean - 15); });
-          f.chips.forEach(function (el) { s.move(el, "translate(0,50px) scale(0.72)", 0); });
-          s.move(money, null, 0);
-          tv.takeIn(f.el);
-          f.cards.forEach(function (c, i) { s.put(c, c.x, c.y, c.kind.w, c.lean, 550, "pop", 450 + i * 250); });
-          f.chips.forEach(function (el) { s.move(el, "translate(0,0) scale(1)", 1, 400, "pop", 780 + last); });
-          s.move(money, null, 1, 320, "out", 1300 + last);
+        [0, function () { s.clear(); }],
+        [650, function () {
+          var now = live();
+          tv.show(s, now.show, now.left, { wait: 350 });
+          return function () { backToGame(s, live); };
         }],
-        [2600, null]
+        [2200, null]
       ]
     };
-  }
-
-  /** A host's just tapped the five cards: the sign buzzes off, they're swept away, and up come the faces. */
-  function connected(s, m, live) {
-    var steps = [[0, 0.25], [60, 0.95], [140, 0.15], [190, 0.6], [300, 0]].map(function (one) {
-      return [one[0], function () { s.flicker("sign", one[1]); }];
-    });
-    steps.push([200, function () { s.clear(); }]);
-    steps.push([850, function () {
-      var now = live();
-      if (now.show.show === "winner") winner(s, { winner: now.show }).steps[0][1]();
-      else tv.show(s, now.show, now.left, { wait: 50, words: 700 });
-      return function () { backToGame(s, live); };
-    }]);
-    steps.push([2600, null]);
-    return { wait: 0, steps: steps };
   }
 
   var PLAYS = { out: gone, left: gone, deal: deal, up: up, winner: winner, connected: connected };
 
   /** The pictures a moment is about to need. With no moment, the ones for what's on. */
   function pictures(m, show) {
-    var look = (m.game || m.winner || show).look, room = show.show === "code" ? "sign" : look.cloth, on = m.game || m.winner || show;
-    var list = [tv.art("table-" + look.cloth + ".webp"), tv.art("room-" + room + ".jpg"), tv.art("back-" + look.cards + ".svg")];
-    var people = m.who ? [m.who] : on.players || on.people || on.winners;
-    if (m.play === "out") list.push(tv.art("room-red.jpg"));
-    if (m.play === "left") list.push(tv.art("room-black.jpg"));
-    if (m.play === "winner" || show.show === "winner") list.push(tv.art("chips.webp"));
-    return list.concat((people || []).map(function (p) { return p.photo; }));
+    var on = m.game || m.winner || show, list = [tv.art("table-" + on.look.cloth + ".webp")], time = on.show === "game" ? tv.figures(Math.ceil(on.clock.left / 1000)) : (on.starts || "").replace(":", "");
+    time.split("").forEach(function (n) { list.push(tv.art("tube" + n + (on.show === "game" && !on.clock.running ? "-held" : "") + ".webp")); });
+    if (on.show === "code") list.push(tv.art("back-" + on.look.cards + ".svg"));
+    if (on.show === "winner") list.push(tv.vault("win/cup-lit.webp"));
+    return list.concat((m.who ? [m.who] : on.players || on.people || on.winners || []).map(function (p) { return p.photo; }));
   }
 
   function play(s, m, live, done) {
@@ -206,7 +175,7 @@
   }
 
   /** What a game might need later on, fetched while there's nothing else to do. */
-  function forLater() { ready(["room-red.jpg", "room-black.jpg", "chips.webp"].map(tv.art), 60000, function () { /* it's only so they're there */ }); }
+  function forLater(s) { s.warm(); ready([tv.vault("win/cup-lit.webp")], 60000, function () { /* it's only so it's there */ }); }
 
   window.PokerTVMoments = { play: play, ready: ready, pictures: pictures, forLater: forLater };
 })(window);

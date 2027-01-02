@@ -3,6 +3,16 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.238",
+    date: "January 2, 2027",
+    summary: "The TV has the new look too",
+    items: [
+      { type: "improvement", category: "TV", text: "A TV connected with the five cards now has the glowing clock, with the blinds on the plate under it and everybody's faces beside it" },
+      { type: "improvement", category: "TV", text: "Somebody who's out stays in their place, goes dark and says Out. Cashing out early says what they took" },
+      { type: "improvement", category: "TV", text: "Between games the clock shows what time the next one starts, and the winner gets the gold cup with their photo over it" },
+    ],
+  },
+  {
     version: "2.12.237",
     date: "January 2, 2027",
     summary: "Rounder starting chips",

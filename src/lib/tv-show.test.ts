@@ -101,6 +101,7 @@ describe("a live game", () => {
       next: "60p / £1.20",
       lasts: "20 minutes",
       pot: "£100.30",
+      potIs: "in the pot",
       players: [
         { name: "Ann", photo: small(photo), money: "£50", is: "in" },
         { name: "Bob", photo: small(photo), money: "£25.10", is: "out" },
@@ -177,19 +178,19 @@ describe("the winner", () => {
   it("is the biggest profit, food aside", () => {
     expect(result([["Bob", -140], ["Ann", 140], ["Cat", 0]])).toMatchObject({
       id: "g1",
-      title: "ANN TAKES IT",
+      title: "Ann won the night",
       money: "+£140",
       winners: [{ name: "Ann", photo: small(photo) }],
       others: [{ name: "Bob" }, { name: "Cat" }],
     });
   });
   it("can be a guest", () => {
-    expect(result([["Ann", -10]], [["Gus", 10]])).toMatchObject({ title: "GUS TAKES IT", others: [{ name: "Ann" }] });
+    expect(result([["Ann", -10]], [["Gus", 10]])).toMatchObject({ title: "Gus won the night", others: [{ name: "Ann" }] });
   });
   it("is shared on a tie", () => {
-    expect(result([["Ann", 40], ["Bob", 40], ["Cat", -80]])).toMatchObject({ title: "ANN & BOB SPLIT IT", money: "+£40 each" });
-    expect(result([["A", 20], ["B", 20], ["C", 20], ["D", -60]])).toMatchObject({ title: "A THREE-WAY SPLIT", money: "+£20 each" });
-    expect(result([["A", 2.5], ["B", 2.5], ["C", 2.5], ["D", 2.5], ["E", -10]])?.title).toBe("A FOUR-WAY SPLIT");
+    expect(result([["Ann", 40], ["Bob", 40], ["Cat", -80]])).toMatchObject({ title: "Ann and Bob shared it", money: "+£40 each" });
+    expect(result([["A", 20], ["B", 20], ["C", 20], ["D", -60]])).toMatchObject({ title: "A, B and C shared it", money: "+£20 each" });
+    expect(result([["A", 2.5], ["B", 2.5], ["C", 2.5], ["D", 2.5], ["E", -10]])?.title).toBe("A, B, C and D shared it");
   });
   it("isn't anyone when nobody made a profit", () => {
     expect(result([["Ann", 0], ["Bob", 0]])).toBeNull();
@@ -222,21 +223,22 @@ describe("the next night", () => {
 
   it("words a locked-in night", () => {
     expect(card(confirmed("2027-01-08"))).toMatchObject({
-      label: "NEXT GAME",
-      word: "FRIDAY",
-      line: "8 January, 7:30pm. 6 in.",
+      label: "Next game",
+      word: "Friday",
+      line: "8 January, 7:30pm",
+      starts: "19:30",
       people: [{ name: "Ann", photo: small(photo) }],
       tonight: false,
     });
-    expect(card(confirmed("2027-01-08", 8), "2027-01-08")).toMatchObject({ word: "TONIGHT", line: "7:30pm. 8 in.", tonight: true });
-    expect(card(confirmed("2027-01-08", 0, ""), "2027-01-07")).toMatchObject({ word: "TOMORROW", line: "8 January. Nobody in yet." });
+    expect(card(confirmed("2027-01-08", 8), "2027-01-08")).toMatchObject({ word: "Tonight", line: "7:30pm", tonight: true });
+    expect(card(confirmed("2027-01-08", 0, ""), "2027-01-07")).toMatchObject({ word: "Tomorrow", line: "8 January. Nobody in yet." });
     expect(card(confirmed("2027-01-08", 0, ""), "2027-01-08").line).toBe("Nobody in yet.");
   });
   it("words a vote", () => {
-    expect(card(open(["2027-01-08"], 3))).toMatchObject({ label: "LOOKING LIKELY", word: "FRIDAY", line: "8 January. 3 in so far." });
+    expect(card(open(["2027-01-08"], 3))).toMatchObject({ label: "Looking likely", word: "Friday", line: "8 January" });
     for (const next of [open(["2027-01-08", "2027-01-09"], 3), open([], 0)])
-      expect(card(next)).toMatchObject({ label: "NEXT GAME", word: "YOU IN?", line: "Vote for a night in the app.", tonight: false });
-    expect(card(null)).toMatchObject({ word: "SOON", line: "No nights picked yet.", people: [] });
+      expect(card(next)).toMatchObject({ label: "Next game", word: "You in?", line: "Vote for a night in the app.", tonight: false });
+    expect(card(null)).toMatchObject({ word: "Soon", line: "No nights picked yet.", people: [] });
   });
 });
 
@@ -319,7 +321,7 @@ describe("what to show", () => {
 
   it("then the winner for two hours, under the same id", async () => {
     const tables = { live_games: [live()], games: [game("g1", 1.9)] };
-    expect(await show(tables)).toMatchObject({ show: "winner", id: "g1", title: "ANN TAKES IT", money: "+£10" });
+    expect(await show(tables)).toMatchObject({ show: "winner", id: "g1", title: "Ann won the night", money: "+£10" });
     expect(await show({ games: [game("g1", 2.1)] })).toMatchObject({ show: "next" });
   });
 
@@ -329,10 +331,10 @@ describe("what to show", () => {
       players: [{ name: "Ann", stacks: 1, chips: 2500 }, { name: "Bob", stacks: 1, chips: 500 }, { name: "Cat", stacks: 1, chips: 0, out: 1 }],
     });
     expect(await show({ live_games: [live()], points_nights: [points(0.1)] })).toMatchObject({
-      show: "winner", id: "g1", title: "ANN TAKES IT", money: "3 points", others: [{ name: "Bob" }, { name: "Cat" }],
+      show: "winner", id: "g1", title: "Ann won the night", money: "3 points", others: [{ name: "Bob" }, { name: "Cat" }],
     });
     cache.next = { ...calendar("2027-03-12"), lastPointsNight: "2027-03-12" };
-    expect(await show({ points_nights: [points(2.1)] })).toMatchObject({ show: "next", word: "SOON" });
+    expect(await show({ points_nights: [points(2.1)] })).toMatchObject({ show: "next", word: "Soon" });
   });
 
   it("never announces an old night that's only just been typed in, or a deleted game", async () => {
@@ -342,10 +344,10 @@ describe("what to show", () => {
 
   it("shows the next night when nobody came out ahead, with tonight gone", async () => {
     cache.next = calendar("2027-03-12");
-    expect(await show({})).toMatchObject({ word: "TONIGHT", tonight: true });
-    expect(await show({ games: [game("g1", 0.1, 2, 20)] })).toMatchObject({ show: "next", word: "SOON", tonight: false });
+    expect(await show({})).toMatchObject({ word: "Tonight", tonight: true });
+    expect(await show({ games: [game("g1", 0.1, 2, 20)] })).toMatchObject({ show: "next", word: "Soon", tonight: false });
     cache.shared.games = [{ date: "12 Mar 2027" }];
-    expect(await show({})).toMatchObject({ word: "SOON" });
+    expect(await show({})).toMatchObject({ word: "Soon" });
   });
 
   it("throws rather than guess", async () => {
@@ -358,17 +360,17 @@ describe("what to show", () => {
   it("goes by the UK day either side of midnight", async () => {
     // British Summer Time: 23:30 UTC on the 10th is already the 11th.
     cache.next = calendar("2027-06-11");
-    expect(await show({}, new Date("2027-06-10T22:30:00Z"))).toMatchObject({ word: "TOMORROW", tonight: false });
-    expect(await show({}, new Date("2027-06-10T23:30:00Z"))).toMatchObject({ word: "TONIGHT", tonight: true });
+    expect(await show({}, new Date("2027-06-10T22:30:00Z"))).toMatchObject({ word: "Tomorrow", tonight: false });
+    expect(await show({}, new Date("2027-06-10T23:30:00Z"))).toMatchObject({ word: "Tonight", tonight: true });
   });
 
   it("goes by the UK day either side of the clocks changing", async () => {
     cache.next = calendar("2027-03-28");
-    expect(await show({}, new Date("2027-03-27T23:30:00Z"))).toMatchObject({ word: "TOMORROW" });
-    expect(await show({}, new Date("2027-03-28T01:30:00Z"))).toMatchObject({ word: "TONIGHT" });
+    expect(await show({}, new Date("2027-03-27T23:30:00Z"))).toMatchObject({ word: "Tomorrow" });
+    expect(await show({}, new Date("2027-03-28T01:30:00Z"))).toMatchObject({ word: "Tonight" });
     cache.next = calendar("2027-11-01");
     // The clocks went back on 31 October, so 23:30 UTC is still the 31st.
-    expect(await show({}, new Date("2027-10-31T23:30:00Z"))).toMatchObject({ word: "TOMORROW" });
+    expect(await show({}, new Date("2027-10-31T23:30:00Z"))).toMatchObject({ word: "Tomorrow" });
   });
 
   it("still calls it tonight until 6am after a locked-in night", async () => {
@@ -379,7 +381,7 @@ describe("what to show", () => {
       push_sends: [{ kind: "game-confirmed", ref: "2027-06-11" }],
     };
     // 05:59 and 06:00 in London.
-    expect(await show(tables, new Date("2027-06-12T04:59:00Z"))).toMatchObject({ word: "FRIDAY", tonight: true });
+    expect(await show(tables, new Date("2027-06-12T04:59:00Z"))).toMatchObject({ word: "Friday", tonight: true });
     expect(await show(tables, new Date("2027-06-12T05:00:00Z"))).toMatchObject({ tonight: false });
     cache.shared.games = [{ date: "11 Jun 2027" }];
     expect(await show(tables, new Date("2027-06-12T00:30:00Z"))).toMatchObject({ tonight: false });

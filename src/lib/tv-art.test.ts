@@ -46,15 +46,16 @@ describe("an old TV can run it", () => {
 describe("the artwork", () => {
   it("is all there, with no spare files", () => {
     const cloths = [...Object.keys(FELTS), ...Object.keys(NIGHTS)];
-    const named = scripts.flatMap((name) => read(name).match(/[a-z0-9-]+\.(?:webp|jpg|png|svg|mp4|webm)(?=")/g) ?? []);
+    // Not the ones from public/vault, which the rest of the site uses too. Those are checked below.
+    const named = scripts.flatMap((name) => read(name).match(/(?<=")[a-z0-9-]+\.(?:webp|jpg|png|svg|mp4|webm)(?=")/g) ?? []);
     const wanted = [
-      ...cloths.flatMap((cloth) => [`table-${cloth}.webp`, `room-${cloth}.jpg`]),
+      ...cloths.map((cloth) => `table-${cloth}.webp`),
+      ...[..."0123456789"].flatMap((n) => [`tube${n}.webp`, `tube${n}-held.webp`]),
       ...[...Object.keys(BACKS), ...Object.keys(NIGHTS)].map((back) => `back-${back}.svg`),
-      ...(read("draw.js").match(/geist-\w+/g) ?? []).map((font) => `${font}.woff`),
+      ...(read("draw.js").match(/saira-[\w-]+/g) ?? []).map((font) => `${font}.woff`),
       ...named,
       ...scripts,
-      "room-sign.jpg",
-      "LICENSE-geist.txt",
+      "LICENSE-saira.txt",
     ];
     expect(readdirSync(folder).sort()).toEqual([...new Set(wanted)].sort());
   });
@@ -63,6 +64,12 @@ describe("the artwork", () => {
     const light = /var LIGHT = \{([^}]*)\}/.exec(read("draw.js"))?.[1] ?? "";
     // Christmas has fairy lights instead.
     for (const cloth of [...Object.keys(FELTS), ...Object.keys(NIGHTS)]) if (cloth !== "christmas") expect(light).toContain(`${cloth}: "`);
+  });
+
+  it("borrows only pictures the site has", () => {
+    const borrowed = scripts.flatMap((name) => [...read(name).matchAll(/vault\("([^"]+)"\)/g)].map((m) => m[1]));
+    expect(borrowed.length).toBeGreaterThan(0);
+    for (const file of borrowed) expect([file, existsSync(path.join(process.cwd(), "public", "vault", file))]).toEqual([file, true]);
   });
 
   it("only names pages and files that exist", () => {
@@ -97,6 +104,7 @@ const game = (who: Record<string, Is> = {}, over: Omit<Partial<TvGame>, "clock">
   next: "50p / £1",
   lasts: "20 minutes",
   pot: "£100",
+  potIs: "in the pot",
   ...over,
   clock: { left: 600_000, of: 1_200_000, running: true, break: false, ...over.clock },
   players: Object.entries({ Ann: "in", Bob: "in", Cat: "in", Dev: "in", ...who } as Record<string, Is>).map(([name, how]) => {
@@ -109,12 +117,12 @@ const winner = (over: Partial<TvWinner> = {}): TvWinner => ({
   id: "g1",
   look: LOOK,
   winners: [{ name: "Ann", photo: null }],
-  title: "ANN TAKES IT",
+  title: "Ann won the night",
   money: "+£75",
   others: [],
   ...over,
 });
-const friday = { show: "next", look: LOOK, label: "NEXT GAME", word: "FRIDAY", line: "8pm. 4 in.", people: [], tonight: false };
+const friday = { show: "next", look: LOOK, label: "Next game", word: "Friday", line: "8pm", people: [], tonight: false };
 const code: Partial<TvCode> = { show: "code", cards: ["K", "7", "4", "2", "A"], left: 600_000, look: LOOK };
 
 /** A TV that hears an answer every 2 seconds, and says what it would play. */

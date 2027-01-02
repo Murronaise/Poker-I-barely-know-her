@@ -4,9 +4,11 @@ A TV opens `/tv` in its own web browser and deals five spades. A host taps the s
 card, and from then on the TV follows every game: the clock, the blinds, the pot, who's in and who's out, then the winner, and
 the next night in between. It stays connected until a host presses **Forget this TV**.
 
-Toby approved the look on 23 December 2026 ("Build it"). A paused clock, a break, cashing out, a big crowd, counting up and no
-signal weren't in those pictures, and keep to the same style. The pictures, the film and how they were made are in
-`share-to-tv-design`, beside this project and outside it, because they have players' portraits in them. **Never move them in.**
+**The look changed on 2 January 2027, to match "Inside the vault"** (`src/components/TvBoard.tsx`, the TV link, is the other half: change the
+two together). The first look, a table with cards behind the rail, was missed when the rest of the site changed. One scene does
+everything: the four tubes hold numbers (time left, or when the next game starts), the plate under them holds words, and faces go
+down the side in the order they're sitting. Pictures with players in them are in `share-to-tv-design`, beside this project and
+outside it. **Never move them in.**
 
 ## The pieces
 
@@ -43,8 +45,10 @@ signal weren't in those pictures, and keep to the same style. The pictures, the 
 - A TV can sit on the page for weeks, so every answer carries the release (`src/lib/tv-version.ts`) and the page reloads
   itself when that changes.
 
-- **A new cloth or card back needs TV artwork:** `table-<name>.webp`, `room-<name>.jpg` and `back-<name>.svg` in
-  `public/tv-art`, and a colour in `LIGHT` in `draw.js`. `tv-art.test.ts` fails until they're there.
+- **A new cloth or card back needs TV artwork:** `table-<name>.webp` (the clock on that cloth) and `back-<name>.svg` in
+  `public/tv-art`, and a colour in `LIGHT` in `draw.js`. `tv-art.test.ts` fails until they're there. The clock pictures and the
+  tubes come from `../scenes/redo/tvcloth.py`, which needs only Python.
+- **The tubes have soft edges,** or a good TV in a dark room shows a box round them. `tube5-held.webp` is a 5 on a paused clock.
 - **Never call `live-game-store.ts` or `live-spectator.ts` from the server.** They're "use client", and doing it once took down
   /admin. `tv-show.ts` has small server versions.
 

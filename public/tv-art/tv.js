@@ -114,7 +114,7 @@
     var list = changes.watch(memory, answer, +new Date(), quietSince && now() - quietSince > 1800000 ? 90000 : 30000);
     var same = JSON.stringify(answer);
     if (same !== lastHeard || answer.show === "game") { lastHeard = same; quietSince = now(); }
-    if (answer.show === "game" && !(onScreen && onScreen.show === "game")) setTimeout(moments.forLater, 5000);
+    if (answer.show === "game" && !(onScreen && onScreen.show === "game")) setTimeout(function () { moments.forLater(screen); }, 5000);
     onScreen = memory.now;
     if (answer.show === "game" || answer.show === "code" || answer.tonight) { lastOn = now(); if (video.paused) stayAwake(); }
     setClock(answer);
@@ -298,7 +298,7 @@
     video.innerHTML = '<source src="' + tv.art("awake.webm") + '" type="video/webm"><source src="' + tv.art("awake.mp4") + '" type="video/mp4">';
     stage.appendChild(video);
     layTable();
-    sign = tv.add(stage, tv.box(96, 18, 400, 50, "z-index:9;opacity:0;font-size:32px;line-height:50px;color:rgba(255,250,235,0.62);" +
+    sign = tv.add(stage, tv.box(96, 18, 400, 50, "z-index:9;opacity:0;font-size:32px;line-height:50px;font-weight:700;color:" + tv.AMBER + ";" +
       "-webkit-transition:opacity .6s;transition:opacity .6s"), "No signal");
     fit();
 
