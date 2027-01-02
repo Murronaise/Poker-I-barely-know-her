@@ -104,7 +104,10 @@ function SplitEvenly({ players, onSplit }: Omit<Props, "onClose">) {
   const [text, setText] = useState("");
   const [out, setOut] = useState<string[]>([]);
   const already = players.reduce((sum, p) => sum + Math.round(p.foodSpend * 100), 0);
-  const [replace, setReplace] = useState(false);
+  const [picked, setReplace] = useState<boolean | null>(null);
+  // The same for everybody means this bill's already been split, so a new one is most likely a correction.
+  const down = players.map((p) => Math.round(p.foodSpend * 100)).filter((p) => p > 0);
+  const replace = picked ?? (down.length > 1 && Math.max(...down) - Math.min(...down) <= 1);
   const bill = penceFromText(text);
   const wrong = text !== "" && bill === null;
   const eaters = players.filter((p) => !out.includes(p.name));
@@ -183,6 +186,7 @@ function SplitEvenly({ players, onSplit }: Omit<Props, "onClose">) {
             <span className="block text-2xl font-bold tabular-nums text-[#7DFF62]">{formatMoneyPence(low)} each</span>
             <span className="text-sm text-white/70">
               {odd > 0 ? `The first ${odd === 1 ? "one pays" : `${odd} pay`} a penny more, so it comes out right.` : `Between ${eaters.length}.`}
+              {already > 0 && ` That makes ${formatMoneyPence(bill + (replace ? 0 : already))} of food tonight.`}
             </span>
           </>
         ) : (

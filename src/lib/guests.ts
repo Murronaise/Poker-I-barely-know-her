@@ -8,6 +8,7 @@
 // so they skip guests without knowing guests exist. Only the screens about one
 // game's own record call `withGuests()` to put them back.
 
+import { formatMoneyPence } from "./money";
 import type { HistoricalGame, HistoricalPlayer } from "./historical-games";
 
 /** Longest guest name the live table accepts. */
@@ -76,9 +77,11 @@ export function checkGuestName(
 }
 
 /** Settle-up text for the guests of a game: they have no account, so the host
- * squares up with them in person. Positive net = the host owes them. */
+ * squares up with them in person, food included (their result never has it in). */
 export function guestSettleLine(g: HistoricalPlayer): string {
-  const net = Math.round((g.cashOut - g.buyIn) * 100) / 100;
-  if (Math.abs(net) < 0.005) return "all square";
-  return net > 0 ? "host pays them" : "they pay the host";
+  const pence = (pounds: number) => Math.round(pounds * 100);
+  const due = pence(g.cashOut) - pence(g.buyIn) - pence(g.food);
+  const food = g.food > 0 ? `, with ${formatMoneyPence(pence(g.food))} of food` : "";
+  if (due === 0) return `all square${food}`;
+  return `${due > 0 ? "host pays them" : "they pay the host"} ${formatMoneyPence(Math.abs(due))}${food}`;
 }

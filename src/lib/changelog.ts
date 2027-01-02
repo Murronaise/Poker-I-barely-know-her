@@ -3,6 +3,16 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.235",
+    date: "January 2, 2027",
+    summary: "Money put right",
+    items: [
+      { type: "fix", category: "Games", text: "What a one-night guest has to settle now includes their food" },
+      { type: "fix", category: "Live table", text: "Splitting a food bill again replaces the first split, so correcting it doesn't count it twice. It says what the food comes to for the night" },
+      { type: "improvement", category: "Live table", text: "Counting up says you can share out a gap once everybody has an amount" },
+    ],
+  },
+  {
     version: "2.12.234",
     date: "January 2, 2027",
     summary: "Clearer for anyone new",

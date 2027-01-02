@@ -68,8 +68,13 @@ describe("checkGuestName", () => {
 
 describe("guestSettleLine", () => {
   it("says who pays whom", () => {
-    expect(guestSettleLine({ name: "a", buyIn: 25, cashOut: 50, food: 0 })).toBe("host pays them");
-    expect(guestSettleLine({ name: "a", buyIn: 25, cashOut: 0, food: 0 })).toBe("they pay the host");
+    expect(guestSettleLine({ name: "a", buyIn: 25, cashOut: 50, food: 0 })).toBe("host pays them £25.00");
+    expect(guestSettleLine({ name: "a", buyIn: 25, cashOut: 0, food: 0 })).toBe("they pay the host £25.00");
     expect(guestSettleLine({ name: "a", buyIn: 25, cashOut: 25, food: 0 })).toBe("all square");
+  });
+  it("takes their food off, which can turn a win into money owed", () => {
+    expect(guestSettleLine({ name: "a", buyIn: 25, cashOut: 0, food: 10 })).toBe("they pay the host £35.00, with £10.00 of food");
+    expect(guestSettleLine({ name: "a", buyIn: 25, cashOut: 30, food: 10 })).toBe("they pay the host £5.00, with £10.00 of food");
+    expect(guestSettleLine({ name: "a", buyIn: 25, cashOut: 38.5, food: 13.5 })).toBe("all square, with £13.50 of food");
   });
 });

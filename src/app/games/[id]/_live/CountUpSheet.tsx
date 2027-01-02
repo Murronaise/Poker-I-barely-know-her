@@ -305,7 +305,7 @@ export default function CountUpSheet({
             </button>
           ) : (
             totals.state !== "balanced" && (
-              <p className="text-center text-sm text-white/60">Close this any time. What you&apos;ve typed is kept.</p>
+              <p className="text-center text-sm text-white/60">Once everybody has an amount, even 0, you can share out a gap here. Close this any time: what you&apos;ve typed is kept.</p>
             )
           )}
         </div>

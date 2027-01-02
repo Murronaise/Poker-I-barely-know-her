@@ -438,7 +438,7 @@ function TheNight({ game, ranked, avatarMap, totalBuyIn, totalFood, foodPayer }:
               </li>
             ))}
           </ul>
-          <p className={`mt-2.5 ${QUIET}`}>{foodPayer} paid the bill, so everybody else&apos;s food is added in Payments. It isn&apos;t counted in the results.</p>
+          <p className={`mt-2.5 ${QUIET}`}>{foodPayer} paid the bill, so everybody else&apos;s food is added in Payments{guests.length > 0 && ", and a guest's is in what they settle in person"}. It isn&apos;t counted in the results.</p>
         </section>
       )}
     </>
