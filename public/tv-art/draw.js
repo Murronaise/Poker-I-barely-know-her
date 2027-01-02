@@ -162,13 +162,13 @@
       big: add(clockLayer, box(449, 744, 1022, 132, MIDDLE)), small: add(clockLayer, box(449, 872, 1022, 62, MIDDLE))
     };
     var stripBox = add(clockLayer, box(422, 960, LONG, 60));
-    var places = [[0, 263], [263, 275], [538, 275], [813, 263]], tubes = places.map(function (p) {
-      return { el: add(tubeBox, box(p[0], 0, p[1], 510, "overflow:hidden")), x: p[0], all: {}, on: "" };
+    var places = [[0, 263], [263, 275], [538, 275], [813, 263]], tubes = places.map(function (p, i) {
+      return { el: add(tubeBox, box(p[0], 0, p[1], 510, "overflow:hidden")), place: i, w: p[1], all: {}, on: "" };
     }), lit = null;
 
-    /** One figure in one tube. Each picture holds all four places, lit with the same number. "5-held" is a 5 turned right down. */
+    /** One figure in one tube. Every number has a picture for each of the four places. "5-held" is a 5 turned right down. */
     function figure(tube, n) {
-      if (!tube.all[n]) tube.all[n] = add(tube.el, box(-tube.x, 0, LONG, 510, "opacity:0"), picture(art("tube" + n + ".webp"), LONG, 510));
+      if (!tube.all[n]) tube.all[n] = add(tube.el, box(0, 0, tube.w, 510, "opacity:0"), picture(art("tube" + n + "-" + tube.place + ".webp"), tube.w, 510));
       return tube.all[n];
     }
     /** Light the tubes with four figures, or put them out with none. `held` dims them. */

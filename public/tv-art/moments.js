@@ -153,7 +153,7 @@
   /** The pictures a moment is about to need. With no moment, the ones for what's on. */
   function pictures(m, show) {
     var on = m.game || m.winner || show, list = [tv.art("table-" + on.look.cloth + ".webp")], time = on.show === "game" ? tv.figures(Math.ceil(on.clock.left / 1000)) : (on.starts || "").replace(":", "");
-    time.split("").forEach(function (n) { list.push(tv.art("tube" + n + (on.show === "game" && !on.clock.running ? "-held" : "") + ".webp")); });
+    time.split("").forEach(function (n, i) { list.push(tv.art("tube" + n + (on.show === "game" && !on.clock.running ? "-held" : "") + "-" + i + ".webp")); });
     if (on.show === "code") list.push(tv.art("back-" + on.look.cards + ".svg"));
     if (on.show === "winner") list.push(tv.vault("win/cup-lit.webp"));
     return list.concat((m.who ? [m.who] : on.players || on.people || on.winners || []).map(function (p) { return p.photo; }));

@@ -48,7 +48,9 @@ outside it. **Never move them in.**
 - **A new cloth or card back needs TV artwork:** `table-<name>.webp` (the clock on that cloth) and `back-<name>.svg` in
   `public/tv-art`, and a colour in `LIGHT` in `draw.js`. `tv-art.test.ts` fails until they're there. The clock pictures and the
   tubes come from `../scenes/redo/tvcloth.py`, which needs only Python.
-- **The tubes have soft edges,** or a good TV in a dark room shows a box round them. `tube5-held.webp` is a 5 on a paused clock.
+- **The tubes have soft edges,** or a good TV in a dark room shows a box round them. `tube5-held-0.webp` is a 5 on a
+  paused clock, in the first of the four places. Keep these and the tables at twice the size they are shown: at 1920 x 1080 they
+  looked soft on a real 4K TV.
 - **Never call `live-game-store.ts` or `live-spectator.ts` from the server.** They're "use client", and doing it once took down
   /admin. `tv-show.ts` has small server versions.
 

@@ -50,7 +50,7 @@ describe("the artwork", () => {
     const named = scripts.flatMap((name) => read(name).match(/(?<=")[a-z0-9-]+\.(?:webp|jpg|png|svg|mp4|webm)(?=")/g) ?? []);
     const wanted = [
       ...cloths.map((cloth) => `table-${cloth}.webp`),
-      ...[..."0123456789"].flatMap((n) => [`tube${n}.webp`, `tube${n}-held.webp`]),
+      ...[..."0123456789"].flatMap((n) => [0, 1, 2, 3].flatMap((place) => [`tube${n}-${place}.webp`, `tube${n}-held-${place}.webp`])),
       ...[...Object.keys(BACKS), ...Object.keys(NIGHTS)].map((back) => `back-${back}.svg`),
       ...(read("draw.js").match(/saira-[\w-]+/g) ?? []).map((font) => `${font}.woff`),
       ...named,

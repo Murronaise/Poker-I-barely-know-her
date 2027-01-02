@@ -3,6 +3,14 @@ import type { ChangelogEntry } from "./changelog-view";
 // Most recent first.
 export const changelog: ChangelogEntry[] = [
   {
+    version: "2.12.239",
+    date: "January 2, 2027",
+    summary: "A sharper clock on the TV",
+    items: [
+      { type: "improvement", category: "TV", text: "The glowing clock and the table on the TV are sharper, with more of the fine detail in the glass" },
+    ],
+  },
+  {
     version: "2.12.238",
     date: "January 2, 2027",
     summary: "The TV has the new look too",
