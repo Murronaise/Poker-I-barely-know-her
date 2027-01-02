@@ -109,10 +109,10 @@
     [9.68, "Jess only had £10, so Jess can only win £10 from each player. That’s the main pot."],
     [15.11, "Tap who won each pot, and it says who to push the chips to."]
   ] },
-  "food": { "secs": 13.42, "steps": [
-    [0, "Tap Food along the bottom, and type in the bill."],
-    [4.33, "Tap anybody who didn’t eat. The rest share it evenly."],
-    [8.37, "Put it on the table. Everybody’s share is added in when you settle up."]
+  "food": { "secs": 20.92, "steps": [
+    [0, "Tap Split food along the bottom, and type in what each person had."],
+    [7.45, "Leave it empty for anybody who didn’t eat. Check the total against the bill."],
+    [14.41, "Put it on the table, and it’s added in when you settle up. For one shared bill, there’s Split evenly."]
   ] },
   "fix": { "secs": 13.96, "steps": [
     [0, "Tapped the wrong thing? Tap More, then Fix a mistake."],

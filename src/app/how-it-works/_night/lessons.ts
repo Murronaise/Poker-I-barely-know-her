@@ -44,7 +44,7 @@ export const GROUPS: Group[] = [
       { id: "table", title: "Run the table", about: "Rebuys, busts", clip: "table" },
       { id: "who-won", title: "Who won it?", about: "Check a hand", clip: "keep" },
       { id: "side-pots", title: "Side pots", about: "An all-in hand", clip: "pots" },
-      { id: "food", title: "Split the food", about: "Share the bill", clip: "food" },
+      { id: "food", title: "Split the food", about: "Who had what", clip: "food" },
       { id: "fix", title: "Fix a mistake", about: "Undo a tap", clip: "fix" },
     ],
   },

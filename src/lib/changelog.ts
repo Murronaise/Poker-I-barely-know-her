@@ -9,6 +9,7 @@ export const changelog: ChangelogEntry[] = [
     items: [
       { type: "improvement", category: "Games", text: "Each box says who won, so nobody takes their winnings for the pot" },
       { type: "improvement", category: "Live table", text: "Pot is now Buy-ins, Food is now Split food, and the code in More says it's for following on a phone" },
+      { type: "improvement", category: "Live table", text: "Split food starts with what each person had, because some spend half what others do. Splitting one bill evenly is the second choice" },
       { type: "improvement", category: "New night", text: "Take somebody out by accident and you can undo it. What you've picked has a tick, and you can invite somebody from the list of players" },
       { type: "improvement", category: "Players", text: "A player's nights say 4th of 6, and their points say what they're for" },
       { type: "improvement", category: "Hand helper", text: "The first three spaces say Flop 1, 2 and 3" },
